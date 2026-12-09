@@ -111,6 +111,8 @@ h1,h2,h3,h4{margin:0;font-weight:600}
 .mc span{padding:4px 0;border-radius:50%}
 .mc button{padding:4px 0;border-radius:50%;border:0;background:transparent;color:inherit;font:inherit;font-size:11px;line-height:1;cursor:pointer;width:100%}
 .mc button:hover{outline:1px solid #888}
+.rpmbrk{display:none}
+@media (max-width:760px){.sh .sm2{flex-wrap:wrap}.rpmbrk{display:block;flex-basis:100%;height:0}.sh .sm2 .chip[data-a=repmo]{margin-top:6px}}
 .lt{width:100%;border-collapse:collapse;font-size:13px}
 .lt th{font-weight:400;color:var(--mu);font-size:11px;text-align:start;padding:6px 4px}
 .lt td{padding:8px 4px;border-top:1px solid var(--ln);vertical-align:top}
@@ -306,7 +308,7 @@ V.fitness=()=>{
   <div><div class="chs"><div class="cs">اتمرنت الأسبوع ده<b>${days} ${days===1?"يوم":"أيام"}</b><small>من ${S.goal} الهدف</small></div><div class="cs">أيام النشاط في ${MN[M]}<b>${mDays} يوم</b><small>من ${dim} يوم</small></div><div class="cs">أسابيع متتالية<b>${st} ${st===1?"أسبوع":"أسابيع"}</b><small>اتمرنت فيها</small></div><div class="cs">تقييم أداء ${MN[M]}<b style="color:${rc}">${rate===null?"—":rate+"%"}</b><small style="color:${rc};font-weight:600">${rl}</small></div></div>
   <div style="margin-top:10px"><button style="text-decoration:underline" data-a="goal">الهدف: ${S.goal} ${S.goal===1?"يوم":"أيام"} في الأسبوع</button> <span class="mu">${days>=S.goal?"وصلت للهدف 🎉":"فاضل "+(S.goal-days)+" "+(S.goal-days===1?"يوم":"أيام")}</span> <span class="sm2">· المخطط: ${D.length}/${E.length} خلصت</span></div>
   <div class="sb">${Object.keys(byT).map(t=>`<i style="width:${byT[t]/D.length*100}%;background:${tc(t)}"></i>`).join("")}</div><div class="lg" style="display:flex;gap:14px;flex-wrap:wrap">${Object.keys(byT).length?Object.keys(byT).map(t=>`<span><i class="d" style="background:${tc(t)}"></i> ${esc(t)} ${byT[t]}</span>`).join(""):"علّم على تمرينة إنها خلصت عشان تشوف أسبوعك."}</div></div></div></div>
-  <div class="g g2" style="margin-top:14px"><div class="card"><div class="sh"><b>سجل التمارين</b><span class="sm2">${days}/7 أيام نشاط <button class="chip" data-a="et">تعديل الأنواع</button> <button class="chip" data-a="repmo" title="كرّر جدول الأسبوع ده بنفس الأيام والتمارين لآخر الشهر">كرّر لآخر الشهر</button></span></div>
+  <div class="g g2" style="margin-top:14px"><div class="card"><div class="sh"><b>سجل التمارين</b><span class="sm2">${days}/7 أيام نشاط <button class="chip" data-a="et">تعديل الأنواع</button><i class="rpmbrk"></i> <button class="chip" data-a="repmo" title="كرّر جدول الأسبوع ده بنفس الأيام والتمارين لآخر الشهر">كرّر لآخر الشهر</button></span></div>
   ${ui.et?`<div class="pills" style="margin-top:10px">${S.tp.map(t=>`<span class="pill"><i class="d" style="background:${tc(t)}"></i>${esc(t)} <button data-a="rmtp" data-v="${esc(t)}" aria-label="شيل ${esc(t)}">×</button></span>`).join("")}</div>${frm('<input class="in" name="t" placeholder="نوع جديد" autocomplete="off">',"addtp")}`:""}
   ${wkForm(fd)}
   <div class="scr"><table class="lt"><tr><th>اليوم</th><th>النوع</th><th>اسم التمرينة</th><th>الميعاد</th><th>التمارين</th><th>ملاحظات</th><th></th></tr>${[...Array(7)].map((_,i)=>{const d=ad(w,i),l=S.wk.filter(x=>x.d===d).sort(byTime);return l.length?l.map((x,j)=>`<tr><td style="white-space:nowrap">${j?"":DS[i]+" "+P(d).getDate()}</td><td style="white-space:nowrap"><i class="d" style="background:${tc(x.tp)}"></i> ${esc(x.tp)}</td><td>${esc(x.name)}</td><td style="white-space:nowrap">${f12(x.time)}</td><td>${exList(x)}</td><td>${esc(x.n)}</td><td style="white-space:nowrap">${ck(x.x,"tog",'data-c="wk" data-id="'+x.id+'"')} <button class="dt" data-a="wkedit" data-id="${x.id}" aria-label="تعديل التمرينة" title="تعديل">✎</button> <button class="dt" data-a="wkdup" data-id="${x.id}" aria-label="تكرار في يوم تاني" title="تكرار في يوم تاني">⧉</button> <button class="dt" data-a="delwk" data-id="${x.id}" aria-label="مسح التمرينة">×</button></td></tr>`).join(""):`<tr><td style="white-space:nowrap">${DS[i]} ${P(d).getDate()}</td><td class="mu" colspan="6">راحة</td></tr>`}).join("")}</table></div></div>
@@ -432,6 +434,16 @@ document.addEventListener("mousedown",e=>{if(e.target.closest("[data-a=fmt]"))e.
 document.addEventListener("click",e=>{if(e.target.id==="md"){ui.open=null;ui.img=null;render();return}const b=e.target.closest("[data-a]");if(!b||!A[b.dataset.a])return;if(A[b.dataset.a](b)!==false){save();render()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(ui.open||ui.img)){ui.open=null;ui.img=null;render();return}if(e.key!=="Enter")return;const t=e.target;if(t.id==="tl"&&e.shiftKey)return;if(t.matches(".frm input[name]")){const f=t.closest(".frm"),bt=f.querySelector(".bk[data-a]")||f.querySelector("[data-a]");if(bt)bt.click()}else if(t.id==="tt"||t.id==="ttd"||t.id==="ttm"||t.id==="tte"||t.id==="tl"){e.preventDefault();if(A.addtask()!==false){save();render()}}});
 document.addEventListener("change",e=>{const t=e.target;if(t.matches("[data-exf]")){const f=t.files&&t.files[0],ph=t.closest(".ph");if(!f)return;ph.classList.add("busy");shrink(f).then(u=>{ph.querySelector("img").src=u;ph.classList.add("has")}).catch(()=>alert("مقدرتش أفتح الصورة دي، جرّب صورة JPG أو PNG")).finally(()=>ph.classList.remove("busy"));return}if(t.dataset.steps!==undefined){S.steps[t.dataset.steps]=t.value;save();render()}});
+(function(){var x0=0,y0=0,t0=0,tr=false;
+  addEventListener("touchstart",function(e){if(innerWidth>760||!e.touches||e.touches.length!==1){tr=false;return}var t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();tr=true},{passive:true});
+  addEventListener("touchend",function(e){if(!tr||innerWidth>760)return;tr=false;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0,dt=Date.now()-t0;
+    if(dt>600||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+    if(e.target&&e.target.closest&&e.target.closest("nav,.scr,input,textarea,canvas,#md,iframe,.seg"))return;
+    var tabs=TABS.map(function(a){return a[0]}),i=tabs.indexOf(ui.tab);if(i<0)return;
+    var ni=dx<0?i+1:i-1;if(ni<0||ni>=tabs.length)return;
+    ui.tab=tabs[ni];ui.menu=null;ui.wkmode=null;render();
+  },{passive:true});
+})();
 render();
 if(CLOUD){if(navigator.onLine)cloudPull();setInterval(function(){if(!dirty&&!document.hidden&&navigator.onLine)cloudPull()},20000);document.addEventListener("visibilitychange",function(){if(document.hidden){if(dirty)cloudPush()}else if(!dirty&&navigator.onLine)cloudPull()});window.addEventListener("online",function(){if(dirty)cloudPush();else cloudPull()});window.addEventListener("pagehide",function(){if(dirty)cloudPush()})}
 </script>
