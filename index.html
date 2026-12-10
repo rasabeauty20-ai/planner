@@ -184,7 +184,7 @@ textarea.in{resize:vertical;font-family:inherit;line-height:1.6}
 <header>
   <button class="av" data-a="tab" data-v="today" aria-label="الرئيسية" id="av"></button>
   <nav id="nav" aria-label="الأقسام"></nav>
-  <div class="hr"><button id="th" data-a="theme">فاتح</button><span id="sv">محفوظ</span></div>
+  <div class="hr"><button id="nb" data-a="notif" title="تفعيل التنبيهات" aria-label="تفعيل التنبيهات">🔕</button><button id="th" data-a="theme">فاتح</button><span id="sv">محفوظ</span></div>
 </header>
 <main id="m"></main>
 <div id="md" hidden></div>
@@ -206,7 +206,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const f12=t=>{if(!t)return"";let[h,m]=t.split(":").map(Number);const a=h>=12?"م":"ص";h=h%12||12;return h+":"+p2(m)+" "+a};
 const tmin=t=>{if(!t)return 9999;const[h,m]=t.split(":").map(Number);return h*60+m};
 const TODAY=K(new Date());
-const DEF={tasks:[],wk:[],tp:["يوجا","جيم","كارديو"],goal:5,steps:{},pages:[],rules:[],goals:[],theme:null,imgs:{}};
+const DEF={tasks:[],wk:[],tp:["يوجا","جيم","كارديو"],goal:5,steps:{},pages:[],rules:[],goals:[],theme:null,imgs:{},notif:false};
 let S=JSON.parse(JSON.stringify(DEF));
 try{Object.assign(S,JSON.parse(localStorage.getItem("rt-state")||"{}"))}catch(e){}
 (()=>{const pm={High:"عالية",Medium:"متوسطة",Low:"منخفضة",None:"بدون"};S.tasks.forEach(x=>{x.pri=pm[x.pri]||x.pri||"بدون"});if(S.events&&S.events.length){S.events.forEach(e=>S.tasks.push({id:e.id,d:e.d,t:e.t,time:"",pri:"بدون",x:false}));S.events=[]}})();
@@ -357,6 +357,11 @@ const find=(c,id)=>S[c].find(x=>x.id===id);
 const A={
   tab:b=>{ui.tab=b.dataset.v;ui.menu=null},
   theme:()=>{const dk=S.theme?S.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;S.theme=dk?"light":"dark";document.documentElement.dataset.theme=S.theme},
+  notif:()=>{if(!("Notification"in window)){alert("المتصفح ده مش بيدعم الإشعارات.");return false;}
+    if(Notification.permission==="granted"){S.notif=!S.notif;save();notifBell();if(S.notif){notifStart();nToast("التنبيهات اتفعّلت ✅");}else nToast("التنبيهات اتقفلت");return false;}
+    if(Notification.permission==="denied"){alert("الإشعارات متمنوعة للموقع ده من إعدادات المتصفح. فعّليها من إعدادات الموقع (علامة القفل جنب العنوان) وبعدين دوسي الجرس تاني.");return false;}
+    Notification.requestPermission().then(function(p){if(p==="granted"){S.notif=true;save();notifBell();notifStart();nToast("التنبيهات اتفعّلت ✅");}else{notifBell();alert("لازم تسمحي بالإشعارات عشان تشتغل.");}});
+    return false;},
   sel:b=>{ui.sel=b.dataset.k},go:b=>{ui.sel=b.dataset.k},
   wk:b=>{const w=b.dataset.w;if(w==="sel")ui.sel=ad(ui.sel,+b.dataset.n);else ui[w]=ad(ui[w],+b.dataset.n)},
   menu:b=>{const m=b.dataset.c+":"+b.dataset.id;ui.menu=ui.menu===m?null:m},
@@ -439,6 +444,20 @@ document.addEventListener("mousedown",e=>{if(e.target.closest("[data-a=fmt]"))e.
 document.addEventListener("click",e=>{if(e.target.id==="md"){ui.open=null;ui.img=null;render();return}const b=e.target.closest("[data-a]");if(!b||!A[b.dataset.a])return;if(A[b.dataset.a](b)!==false){save();render()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(ui.open||ui.img)){ui.open=null;ui.img=null;render();return}if(e.key!=="Enter")return;const t=e.target;if(t.id==="tl"&&e.shiftKey)return;if(t.matches(".frm input[name]")){const f=t.closest(".frm"),bt=f.querySelector(".bk[data-a]")||f.querySelector("[data-a]");if(bt)bt.click()}else if(t.id==="tt"||t.id==="ttd"||t.id==="ttm"||t.id==="tte"||t.id==="tl"){e.preventDefault();if(A.addtask()!==false){save();render()}}});
 document.addEventListener("change",e=>{const t=e.target;if(t.matches("[data-exf]")){const f=t.files&&t.files[0],ph=t.closest(".ph");if(!f)return;ph.classList.add("busy");shrink(f).then(u=>{ph.querySelector("img").src=u;ph.classList.add("has")}).catch(()=>alert("مقدرتش أفتح الصورة دي، جرّب صورة JPG أو PNG")).finally(()=>ph.classList.remove("busy"));return}if(t.dataset.steps!==undefined){S.steps[t.dataset.steps]=t.value;save();render()}});
+/* ===== in-app notifications (while open) ===== */
+var notifSet=(function(){try{var o=JSON.parse(localStorage.getItem("rt-notified")||"{}");if(o.d!==TODAY)o={d:TODAY,k:[]};return o;}catch(e){return{d:TODAY,k:[]};}})();
+function notifSaveSet(){try{localStorage.setItem("rt-notified",JSON.stringify(notifSet));}catch(e){}}
+function notifHas(k){return notifSet.d===TODAY&&notifSet.k.indexOf(k)>=0;}
+function notifMark(k){if(notifSet.d!==TODAY)notifSet={d:TODAY,k:[]};if(notifSet.k.indexOf(k)<0){notifSet.k.push(k);notifSaveSet();}}
+function nBeep(){try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var a=new A();if(a.state==="suspended")a.resume();[0,0.33].forEach(function(dt){var o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.type="sine";o.frequency.value=880;var t=a.currentTime+dt;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.start(t);o.stop(t+.3);});}catch(e){}}
+function nToast(t){try{var d=document.createElement("div");d.textContent=t;d.setAttribute("style","position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--btn);color:var(--bi);padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:999;font-size:14px;max-width:90%;text-align:center");document.body.appendChild(d);setTimeout(function(){d.remove();},6000);}catch(e){}}
+function notifFire(title,body,key){if("Notification"in window&&Notification.permission==="granted"){try{var n=new Notification(title,{body:body,tag:key,renotify:true});n.onclick=function(){try{window.focus();}catch(e){}n.close();};}catch(e){}}nBeep();if(document.visibilityState==="visible")nToast(title+(body?" · "+body:""));notifMark(key);}
+function notifTick(){if(!S.notif||!("Notification"in window)||Notification.permission!=="granted")return;var now=new Date(),today=K(now),hm=now.getHours()*60+now.getMinutes(),items=[];
+  S.tasks.forEach(function(x){if(x.d===today&&x.time&&x.st!=="done")items.push({t:"📋 "+x.t,time:x.time,id:"t"+x.id});});
+  S.wk.forEach(function(x){if(x.d===today&&x.time)items.push({t:"🏋️ "+esc(x.tp)+(x.name?" · "+x.name:""),time:x.time,id:"w"+x.id});});
+  items.forEach(function(it){var m=tmin(it.time),key=today+"|"+it.time+"|"+it.id;if(m<=hm&&hm-m<=1&&!notifHas(key))notifFire(it.t,f12(it.time),key);});}
+function notifBell(){var b=document.getElementById("nb");if(!b)return;var on=S.notif&&("Notification"in window)&&Notification.permission==="granted";b.textContent=on?"🔔":"🔕";b.title=on?"التنبيهات مفعّلة (اضغط للإيقاف)":"تفعيل التنبيهات";}
+var notifInt=null;function notifStart(){if(!notifInt){notifInt=setInterval(notifTick,30000);document.addEventListener("visibilitychange",function(){if(!document.hidden)notifTick();});}notifTick();}
 (function(){var x0=0,y0=0,t0=0,tr=false;
   addEventListener("touchstart",function(e){if(innerWidth>760||!e.touches||e.touches.length!==1){tr=false;return}var t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();tr=true},{passive:true});
   addEventListener("touchend",function(e){if(!tr||innerWidth>760)return;tr=false;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0,dt=Date.now()-t0;
@@ -450,6 +469,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.matches("[data-exf]
   },{passive:true});
 })();
 render();
+notifBell();if(S.notif&&("Notification"in window)&&Notification.permission==="granted")notifStart();
 if(CLOUD){if(navigator.onLine)cloudPull();setInterval(function(){if(!dirty&&!document.hidden&&navigator.onLine)cloudPull()},20000);document.addEventListener("visibilitychange",function(){if(document.hidden){if(dirty)cloudPush()}else if(!dirty&&navigator.onLine)cloudPull()});window.addEventListener("online",function(){if(dirty)cloudPush();else cloudPull()});window.addEventListener("pagehide",function(){if(dirty)cloudPush()})}
 </script>
 <script type="text/html" id="dfSrc"><!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
