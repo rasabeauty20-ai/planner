@@ -165,7 +165,10 @@ textarea.in{resize:vertical;font-family:inherit;line-height:1.6}
 .ph.has{border-style:solid}.ph.has img{display:block}.ph.has span{display:none}
 .th{width:34px;height:34px;border-radius:8px;object-fit:cover;display:block;flex:none}
 .th.l{width:72px;height:72px;border-radius:12px}
-.exs{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.exs{display:flex;flex-direction:column;align-items:stretch;gap:7px;margin-bottom:11px}
+.exnl{display:flex;align-items:center;gap:8px}
+.exw{width:100%;font-family:inherit;border:1.5px solid var(--or);border-radius:12px;padding:8px 11px;font-size:14px;font-weight:700;color:var(--ink);background:#fff}
+.exw::placeholder{color:#cdbfc0;font-weight:600}
 .exv{display:grid;gap:8px;padding:2px 0 12px;padding-inline-start:36px}
 .noimg{background:var(--trk)}
 .lt td .ck{width:24px;height:24px}
@@ -307,7 +310,8 @@ V.fitness=()=>{
   for(let d=1;d<=dim;d++){const dk=mpre+"-"+p2(d),l=S.wk.filter(x=>x.d===dk);const bg=l.some(x=>x.x)?"background:var(--gr)":l.length?"background:var(--or)":"";const ol=dk===ui.fsel?"outline:2px solid var(--or);outline-offset:-2px":dk===TODAY?"outline:1px solid #fff":"";mc+=`<button class="mcd" data-a="fday" data-k="${dk}" aria-label="تمارين ${dk}" style="${bg};${ol}">${d}</button>`}
   const fd=ui.fd||TODAY,byTime=(a,b)=>tmin(a.time)-tmin(b.time),tk=S.wk.filter(x=>x.d===TODAY).sort(byTime),td=P(TODAY);
   const fsel=ui.fsel||TODAY,ftk=S.wk.filter(x=>x.d===fsel).sort(byTime),fsd=P(fsel),fother=ui.fsel&&ui.fsel!==TODAY,flab=fother?`تمارين ${DF[wd(fsel)]} ${fsd.getDate()}/${p2(fsd.getMonth()+1)}`:"تمارين النهارده";
-  const exList=x=>x.ex.map((e,i)=>`<div class="exs">${exImg(x,i)}<span>${esc(e.n)}</span></div>`).join("");
+  const exItem=(x,i,cls)=>{const e=x.ex[i]||{};return `<div class="exs"><div class="exnl">${exImg(x,i,cls)}<span>${esc(e.n)}</span></div><input class="exw" data-wid="${esc(x.id)}" data-exi="${i}" value="${esc(e.w||"")}" placeholder="وزن النهاردة…"></div>`;};
+  const exList=x=>x.ex.map((e,i)=>exItem(x,i)).join("");
   return`${wkbar("fw",rng(w))}
   <div class="card"><div class="g fh"><div><div class="sm2">النهارده</div><div class="dn">${DF[wd(TODAY)]}</div><div class="dnum"><bdi dir="ltr">${p2(td.getDate())}/${p2(td.getMonth()+1)}/${td.getFullYear()}</bdi></div>
   <div class="wtd">${tk.length?tk.map(x=>`<span class="wtag" style="--c:${tc(x.tp)}"><i class="d" style="background:${tc(x.tp)}"></i>${esc(x.tp)}${x.name?" "+esc(x.name):""}${x.time?` <small>${f12(x.time)}</small>`:""}</span>`).join(""):'<span class="wtag" style="--c:var(--gy)">راحة / إجازة 😌</span>'}</div></div>
@@ -318,7 +322,7 @@ V.fitness=()=>{
   ${ui.et?`<div class="pills" style="margin-top:10px">${S.tp.map(t=>`<span class="pill"><i class="d" style="background:${tc(t)}"></i>${esc(t)} <button data-a="rmtp" data-v="${esc(t)}" aria-label="شيل ${esc(t)}">×</button></span>`).join("")}</div>${frm('<input class="in" name="t" placeholder="نوع جديد" autocomplete="off">',"addtp")}`:""}
   ${wkForm(fd)}
   <div class="scr"><table class="lt"><tr><th>اليوم</th><th>النوع</th><th>اسم التمرينة</th><th>الميعاد</th><th>التمارين</th><th>ملاحظات</th><th></th></tr>${[...Array(7)].map((_,i)=>{const d=ad(w,i),l=S.wk.filter(x=>x.d===d).sort(byTime);return l.length?l.map((x,j)=>`<tr><td style="white-space:nowrap">${j?"":DS[i]+" "+P(d).getDate()}</td><td style="white-space:nowrap"><i class="d" style="background:${tc(x.tp)}"></i> ${esc(x.tp)}</td><td>${esc(x.name)}</td><td style="white-space:nowrap">${f12(x.time)}</td><td>${exList(x)}</td><td>${esc(x.n)}</td><td style="white-space:nowrap">${ck(x.x,"tog",'data-c="wk" data-id="'+x.id+'"')} <button class="dt" data-a="wkedit" data-id="${x.id}" aria-label="تعديل التمرينة" title="تعديل">✎</button> <button class="dt" data-a="wkdup" data-id="${x.id}" aria-label="تكرار في يوم تاني" title="تكرار في يوم تاني">⧉</button> <button class="dt" data-a="delwk" data-id="${x.id}" aria-label="مسح التمرينة">×</button></td></tr>`).join(""):`<tr><td style="white-space:nowrap">${DS[i]} ${P(d).getDate()}</td><td class="mu" colspan="6">راحة</td></tr>`}).join("")}</table></div></div>
-  <div class="g"><div class="card sm"><div class="sh"><b style="font-size:16px">${flab}</b><span class="sm2">${fother?`<button class="chip" data-a="fday" data-k="${TODAY}">النهارده</button> `:""}${ftk.filter(x=>x.x).length}/${ftk.length} خلصت</span></div>${ftk.length?ftk.map(x=>`<div class="row ${x.x?"x":""}">${ck(x.x,"tog",'data-c="wk" data-id="'+x.id+'"')}<span class="nm"><b>${esc(x.tp)}${x.name?" · "+esc(x.name):""}</b><div class="sm2">${f12(x.time)||"من غير ميعاد"}${x.ex.length?" · "+x.ex.length+" تمارين":""}</div>${x.n?`<div class="sm2">${esc(x.n)}</div>`:""}</span>${dots("wk",x.id)}</div>${mrow("wk",x.id,`<button data-a="wkedit" data-id="${x.id}">تعديل</button><button data-a="wkdup" data-id="${x.id}">تكرار في يوم تاني</button>`)}${x.ex.length?`<div class="exv">${x.ex.map((e,i)=>`<div class="exs">${exImg(x,i,"l")}<span>${esc(e.n)}</span></div>`).join("")}</div>`:""}`).join(""):`<div class="empty">${fother?"مفيش تمارين في اليوم ده.":"النهارده راحة 😌 مفيش تمارين متسجلة."}</div>`}</div>
+  <div class="g"><div class="card sm"><div class="sh"><b style="font-size:16px">${flab}</b><span class="sm2">${fother?`<button class="chip" data-a="fday" data-k="${TODAY}">النهارده</button> `:""}${ftk.filter(x=>x.x).length}/${ftk.length} خلصت</span></div>${ftk.length?ftk.map(x=>`<div class="row ${x.x?"x":""}">${ck(x.x,"tog",'data-c="wk" data-id="'+x.id+'"')}<span class="nm"><b>${esc(x.tp)}${x.name?" · "+esc(x.name):""}</b><div class="sm2">${f12(x.time)||"من غير ميعاد"}${x.ex.length?" · "+x.ex.length+" تمارين":""}</div>${x.n?`<div class="sm2">${esc(x.n)}</div>`:""}</span>${dots("wk",x.id)}</div>${mrow("wk",x.id,`<button data-a="wkedit" data-id="${x.id}">تعديل</button><button data-a="wkdup" data-id="${x.id}">تكرار في يوم تاني</button>`)}${x.ex.length?`<div class="exv">${x.ex.map((e,i)=>exItem(x,i,"l")).join("")}</div>`:""}`).join(""):`<div class="empty">${fother?"مفيش تمارين في اليوم ده.":"النهارده راحة 😌 مفيش تمارين متسجلة."}</div>`}</div>
   <div class="card sm dk"><div class="sh"><b style="font-size:16px">أيام التمرين</b><span class="sm2" style="color:#bbb">${MN[M]}</span></div><div class="mc">${mc}</div></div></div></div>`};
 V.notebook=()=>{
   const pg=S.pages.find(p=>p.id===ui.page)||S.pages[0],B=(c,l,a,x)=>`<button data-a="fmt" data-cmd="${c}" aria-label="${a||l}" ${x||""}>${l}</button>`;
@@ -407,7 +411,7 @@ const A={
     if(!plan.length){alert("مفيش تمارين في الأسبوع ده عشان تتكرر. اعرض الأسبوع اللي فيه جدولك الأول.");return false;}
     if(!confirm("هيتكرر جدول الأسبوع ده بنفس الأيام والتمارين والصور على باقي أيام الشهر، وأيام الراحة تفضل راحة. الأيام اللي فيها تمارين بالفعل مش هتتغير. تمام؟"))return false;
     let added=0,days=0;
-    plan.forEach(([d0,src])=>{let t=ad(d0,7);while(t<=end){if(t.slice(0,7)===mp&&!S.wk.some(y=>y.d===t)){src.forEach(x=>{S.wk.push({...x,id:uid(),d:t,ex:(x.ex||[]).map(e=>({...e})),x:false})});added+=src.length;days++;}t=ad(t,7);}});
+    plan.forEach(([d0,src])=>{let t=ad(d0,7);while(t<=end){if(t.slice(0,7)===mp&&!S.wk.some(y=>y.d===t)){src.forEach(x=>{S.wk.push({...x,id:uid(),d:t,ex:(x.ex||[]).map(e=>({...e,w:""})),x:false})});added+=src.length;days++;}t=ad(t,7);}});
     if(!added){alert("باقي أيام الشهر فيها تمارين بالفعل — مفيش حاجة اتكررت.");return false;}
     save();alert("تمام! اتكرر الجدول على "+days+" يوم لحد آخر الشهر ("+added+" تمرينة). تقدري تعدّلي أو تمسحي أي يوم عادي.");},
   wkedit:b=>{ui.wkmode="edit";ui.wkid=b.dataset.id;ui.menu=null},
@@ -417,7 +421,7 @@ const A={
     if(f.querySelector(".ph.busy")){alert("استنى ثانية لحد ما الصورة تخلص تحميل");return false}
     const ex=[...f.querySelectorAll(".exr")].map(r=>{const im=r.querySelector(".ph.has img");return{n:r.querySelector(".exn").value.trim(),img:im?internImg(im.getAttribute("src")):""}}).filter(e=>e.n||e.img);
     const data={d,tp:fv(b,"tp"),name:fv(b,"wn"),time:fv(b,"time"),n:fv(b,"n"),ex};
-    if(ui.wkmode==="edit"&&ui.wkid){const w=find("wk",ui.wkid);if(!w){ui.wkmode=null;ui.wkid=null;return false}const bk=JSON.stringify({tp:w.tp,name:w.name,time:w.time,n:w.n,d:w.d,ex:w.ex});Object.assign(w,data);if(!save()){Object.assign(w,JSON.parse(bk));alert("المساحة المتاحة للحفظ خلصت، الصور كتير. جرّب صور أقل أو امسح تمارين قديمة فيها صور.");return false}}
+    if(ui.wkmode==="edit"&&ui.wkid){const w=find("wk",ui.wkid);if(!w){ui.wkmode=null;ui.wkid=null;return false}const bk=JSON.stringify({tp:w.tp,name:w.name,time:w.time,n:w.n,d:w.d,ex:w.ex});data.ex.forEach(function(ne){var o=(w.ex||[]).filter(function(oe){return oe.n===ne.n;})[0];if(o&&o.w)ne.w=o.w;});Object.assign(w,data);if(!save()){Object.assign(w,JSON.parse(bk));alert("المساحة المتاحة للحفظ خلصت، الصور كتير. جرّب صور أقل أو امسح تمارين قديمة فيها صور.");return false}}
     else{S.wk.push({id:uid(),...data,x:false});if(!save()){S.wk.pop();alert("المساحة المتاحة للحفظ خلصت، الصور كتير. جرّب صور أقل أو امسح تمارين قديمة فيها صور.");return false}}
     ui.fd=d;ui.wkmode=null;ui.wkid=null},
   addrule:b=>{const t=fv(b,"t");if(!t)return false;S.rules.push({id:uid(),t})},
@@ -444,7 +448,7 @@ function nbMount(){
 document.addEventListener("mousedown",e=>{if(e.target.closest("[data-a=fmt]"))e.preventDefault()});
 document.addEventListener("click",e=>{if(e.target.id==="md"){ui.open=null;ui.img=null;render();return}const b=e.target.closest("[data-a]");if(!b||!A[b.dataset.a])return;if(A[b.dataset.a](b)!==false){save();render()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(ui.open||ui.img)){ui.open=null;ui.img=null;render();return}if(e.key!=="Enter")return;const t=e.target;if(t.id==="tl"&&e.shiftKey)return;if(t.matches(".frm input[name]")){const f=t.closest(".frm"),bt=f.querySelector(".bk[data-a]")||f.querySelector("[data-a]");if(bt)bt.click()}else if(t.id==="tt"||t.id==="ttd"||t.id==="ttm"||t.id==="tte"||t.id==="tl"){e.preventDefault();if(A.addtask()!==false){save();render()}}});
-document.addEventListener("change",e=>{const t=e.target;if(t.matches("[data-exf]")){const f=t.files&&t.files[0],ph=t.closest(".ph");if(!f)return;ph.classList.add("busy");shrink(f).then(u=>{ph.querySelector("img").src=u;ph.classList.add("has")}).catch(()=>alert("مقدرتش أفتح الصورة دي، جرّب صورة JPG أو PNG")).finally(()=>ph.classList.remove("busy"));return}if(t.dataset.steps!==undefined){S.steps[t.dataset.steps]=t.value;save();render()}});
+document.addEventListener("change",e=>{const t=e.target;if(t.matches(".exw")){const w=find("wk",t.dataset.wid),i=+t.dataset.exi;if(w&&w.ex&&w.ex[i]){w.ex[i].w=t.value;save();}return;}if(t.matches("[data-exf]")){const f=t.files&&t.files[0],ph=t.closest(".ph");if(!f)return;ph.classList.add("busy");shrink(f).then(u=>{ph.querySelector("img").src=u;ph.classList.add("has")}).catch(()=>alert("مقدرتش أفتح الصورة دي، جرّب صورة JPG أو PNG")).finally(()=>ph.classList.remove("busy"));return}if(t.dataset.steps!==undefined){S.steps[t.dataset.steps]=t.value;save();render()}});
 /* ===== in-app notifications (while open) ===== */
 var notifSet=(function(){try{var o=JSON.parse(localStorage.getItem("rt-notified")||"{}");if(o.d!==TODAY)o={d:TODAY,k:[]};return o;}catch(e){return{d:TODAY,k:[]};}})();
 function notifSaveSet(){try{localStorage.setItem("rt-notified",JSON.stringify(notifSet));}catch(e){}}
