@@ -205,6 +205,7 @@ const shiftM=(k,n)=>{const d=P(k);return K(new Date(d.getFullYear(),d.getMonth()
 const uid=()=>Math.random().toString(36).slice(2,9);
 const f12=t=>{if(!t)return"";let[h,m]=t.split(":").map(Number);const a=h>=12?"م":"ص";h=h%12||12;return h+":"+p2(m)+" "+a};
 const tmin=t=>{if(!t)return 9999;const[h,m]=t.split(":").map(Number);return h*60+m};
+const isMissed=x=>!x.x&&(x.d<TODAY||(x.d===TODAY&&!!x.time&&tmin(x.end||x.time)<(new Date().getHours()*60+new Date().getMinutes())));
 const TODAY=K(new Date());
 const DEF={tasks:[],wk:[],tp:["يوجا","جيم","كارديو"],goal:5,steps:{},pages:[],rules:[],goals:[],theme:null,imgs:{},notif:false};
 let S=JSON.parse(JSON.stringify(DEF));
@@ -331,8 +332,8 @@ V.goals=()=>{
   <div class="card" style="margin-top:14px"><h3 style="font-size:18px">هدف جديد</h3>${frm('<input class="in" name="t" placeholder="إيه هدفك السنة دي؟" autocomplete="off"><input class="in" name="n" placeholder="تفاصيل أو خطة (اختياري)" autocomplete="off">',"addgoal")}</div>
   <div class="g g3" style="margin-top:14px">${G.length?G.map(g=>`<div class="card gl"><div class="sh"><h4>${esc(g.t)}</h4>${dots("goals",g.id)}</div>${g.n?`<div class="sm2">${esc(g.n)}</div>`:""}<div class="bar" style="margin-top:12px"><i style="width:${g.p}%;background:${g.p>=100?"var(--gr)":"var(--or)"}"></i></div><div class="sm2">${g.p}%</div><div class="gb"><button class="chip" data-a="gp" data-id="${g.id}" data-n="-10">−10%</button><button class="chip" data-a="gp" data-id="${g.id}" data-n="10">+10%</button><button class="chip" data-a="gfin" data-id="${g.id}">${g.p>=100?"رجّعه":"اتحقق ✓"}</button></div>${mrow("goals",g.id)}</div>`).join(""):'<div class="card gl"><div class="empty">مفيش أهداف للسنة دي لسه. اكتب هدفك الأول من فوق.</div></div>'}</div>`};
 V.missed=()=>{
-  const L=S.tasks.filter(x=>x.d<TODAY&&!x.x).sort((a,b)=>a.d.localeCompare(b.d)||tmin(a.time)-tmin(b.time));let g="",last="";
-  L.forEach(x=>{if(x.d!==last){last=x.d;const n=Math.round((P(TODAY)-P(x.d))/864e5);g+=`<div class="dh"><b>${DF[wd(x.d)]}، ${md(x.d)} ${P(x.d).getFullYear()}</b><span class="sm2">${n===1?"من امبارح":"من "+n+" يوم"}</span></div>`}g+=taskRow(x,false,true)});
+  const L=S.tasks.filter(isMissed).sort((a,b)=>a.d.localeCompare(b.d)||tmin(a.time)-tmin(b.time));let g="",last="";
+  L.forEach(x=>{if(x.d!==last){last=x.d;const n=Math.round((P(TODAY)-P(x.d))/864e5);g+=`<div class="dh"><b>${DF[wd(x.d)]}، ${md(x.d)} ${P(x.d).getFullYear()}</b><span class="sm2">${n===0?"النهارده":n===1?"من امبارح":"من "+n+" يوم"}</span></div>`}g+=taskRow(x,false,true)});
   return`<div class="card hero"><div><h2>اللي فاتني</h2><div class="sub">المهام اللي اليوم عدّى عليها من غير ما تخلص</div></div>${stones(110)}<div><div class="pc">${L.length}</div><div class="lg">مهمة فاتت</div></div></div><div class="card" style="margin-top:14px">${L.length?g:'<div class="empty">مفيش مهام فاتتك. كل اللي عدّى عليه اليوم خلص.</div>'}</div><div class="hint">لما تخلّص مهمة من هنا بتختفي من القائمة وبتفضل محفوظة في تاريخها، وتقدر تفتحها من التقويم.</div>`};
 const modal=()=>{const x=find("tasks",ui.open);if(!x)return"";const L=lnks(x.link);return`<div class="mdl" role="dialog" aria-modal="true" aria-label="تفاصيل المهمة"><div class="sh"><h3 style="font-size:20px">تفاصيل المهمة</h3><button class="rb" data-a="close" aria-label="إغلاق">×</button></div>
 <label class="lb" for="mt">العنوان</label><input class="in" id="mt" value="${esc(x.t)}" autocomplete="off">
@@ -344,7 +345,7 @@ const modal=()=>{const x=find("tasks",ui.open);if(!x)return"";const L=lnks(x.lin
 <div class="frm"><button class="bk" data-a="msave" style="flex:1">حفظ</button><button class="chip" data-a="mdel">مسح المهمة</button></div></div>`};
 const imgBox=()=>{const x=find("wk",ui.img.id),e=x&&x.ex[ui.img.i],s=e&&imgSrc(e);if(!e||!s)return"";return`<div class="mdl" role="dialog" aria-modal="true" aria-label="صورة التمرين" style="max-width:720px"><div class="sh"><h3 style="font-size:20px">${esc(e.n||"صورة التمرين")}</h3><button class="rb" data-a="close" aria-label="إغلاق">×</button></div><div class="sm2">${esc(x.tp)}${x.name?" · "+esc(x.name):""} · ${md(x.d)}</div><img src="${esc(s)}" alt="${esc(e.n)}" style="width:100%;border-radius:18px;margin-top:12px;display:block"></div>`};
 function render(){
-  const ms=S.tasks.filter(x=>x.d<TODAY&&!x.x).length;
+  const ms=S.tasks.filter(isMissed).length;
   $("#nav").innerHTML=TABS.map(t=>`<button class="${ui.tab===t[0]?"on":""}" data-a="tab" data-v="${t[0]}">${t[1]}${t[0]==="missed"&&ms?`<span class="bdg">${ms}</span>`:""}</button>`).join("");
   $("#av").innerHTML=stones(28);
   const dk=S.theme?S.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
