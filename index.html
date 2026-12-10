@@ -169,6 +169,7 @@ textarea.in{resize:vertical;font-family:inherit;line-height:1.6}
 .exnl{display:flex;align-items:center;gap:8px}
 .exw{width:100%;font-family:inherit;border:1.5px solid var(--or);border-radius:12px;padding:8px 11px;font-size:14px;font-weight:700;color:var(--ink);background:#fff}
 .exw::placeholder{color:#cdbfc0;font-weight:600}
+.exsl{display:flex;align-items:center;gap:8px;margin-bottom:5px}
 .exv{display:grid;gap:8px;padding:2px 0 12px;padding-inline-start:36px}
 .noimg{background:var(--trk)}
 .lt td .ck{width:24px;height:24px}
@@ -311,7 +312,7 @@ V.fitness=()=>{
   const fd=ui.fd||TODAY,byTime=(a,b)=>tmin(a.time)-tmin(b.time),tk=S.wk.filter(x=>x.d===TODAY).sort(byTime),td=P(TODAY);
   const fsel=ui.fsel||TODAY,ftk=S.wk.filter(x=>x.d===fsel).sort(byTime),fsd=P(fsel),fother=ui.fsel&&ui.fsel!==TODAY,flab=fother?`تمارين ${DF[wd(fsel)]} ${fsd.getDate()}/${p2(fsd.getMonth()+1)}`:"تمارين النهارده";
   const exItem=(x,i,cls)=>{const e=x.ex[i]||{};return `<div class="exs"><div class="exnl">${exImg(x,i,cls)}<span>${esc(e.n)}</span></div><input class="exw" data-wid="${esc(x.id)}" data-exi="${i}" value="${esc(e.w||"")}" placeholder="وزن النهاردة…"></div>`;};
-  const exList=x=>x.ex.map((e,i)=>exItem(x,i)).join("");
+  const exList=x=>x.ex.map((e,i)=>`<div class="exsl">${exImg(x,i)}<span>${esc(e.n)}</span></div>`).join("");
   return`${wkbar("fw",rng(w))}
   <div class="card"><div class="g fh"><div><div class="sm2">النهارده</div><div class="dn">${DF[wd(TODAY)]}</div><div class="dnum"><bdi dir="ltr">${p2(td.getDate())}/${p2(td.getMonth()+1)}/${td.getFullYear()}</bdi></div>
   <div class="wtd">${tk.length?tk.map(x=>`<span class="wtag" style="--c:${tc(x.tp)}"><i class="d" style="background:${tc(x.tp)}"></i>${esc(x.tp)}${x.name?" "+esc(x.name):""}${x.time?` <small>${f12(x.time)}</small>`:""}</span>`).join(""):'<span class="wtag" style="--c:var(--gy)">راحة / إجازة 😌</span>'}</div></div>
