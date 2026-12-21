@@ -730,15 +730,21 @@ function asSplit(reply){
 }
 async function asGemini(){
   var key=asKey();if(!key)throw {kind:"nokey"};
-  var model="gemini-3.8-flash";
-  var url="https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key);
+  var models=["gemini-3.8-flash","gemini-flash-lite-latest"];
+  var base="https://generativelanguage.googleapis.com/v1beta/models/";
   var contents=ASST.msgs.slice(-16).map(function(m){return {role:m.role==="a"?"model":"user",parts:[{text:m.text}]};});while(contents.length&&contents[0].role==="model")contents.shift();
   var sys=AS_SYS+(asTasksOn()?("\n\n"+asTaskCtx()):"");
   var body={system_instruction:{parts:[{text:sys}]},contents:contents,generationConfig:{temperature:.85,maxOutputTokens:400}};
   var opt={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)};
-  var r=await fetch(url,opt);
-  if(!r.ok&&r.status>=500){await new Promise(function(res){setTimeout(res,1300);});r=await fetch(url,opt);}
-  if(!r.ok){var tx="";try{tx=await r.text();}catch(e){}throw {kind:"http",status:r.status,text:tx};}
+  var r=null,st=0,tx="";
+  for(var mi=0;mi<models.length;mi++){
+    r=await fetch(base+models[mi]+":generateContent?key="+encodeURIComponent(key),opt);
+    if(r.ok)break;
+    st=r.status;try{tx=await r.text();}catch(e){}
+    if(st<500&&st!==404)break;
+    if(mi<models.length-1){await new Promise(function(res){setTimeout(res,600);});}
+  }
+  if(!r.ok){throw {kind:"http",status:st,text:tx};}
   var j=await r.json();
   var parts=((((j.candidates||[])[0]||{}).content||{}).parts)||[];
   var out=parts.map(function(p){return p.text||"";}).join("").trim();
