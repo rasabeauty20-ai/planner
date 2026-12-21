@@ -609,7 +609,7 @@ var notifInt=null;function notifStart(){if(!notifInt){notifInt=setInterval(notif
 })();
 
 /* ===== Language assistant "صاحبي" (standalone, inside the app) ===== */
-var ASST={msgs:[],busy:false,rec:null,listening:false};
+var ASST={msgs:[],busy:false,rec:null,listening:false,recording:false,mr:null,stream:null,chunks:[]};
 function asLS(k,d){try{var v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}}
 function asSetLS(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function asKey(){return (asLS("asst-key","")||"").trim();}
@@ -617,7 +617,7 @@ function asVoiceOn(){return asLS("asst-voice","1")==="1";}
 function asOrbOn(){return asLS("asst-orb","1")==="1";}
 function asTasksOn(){return asLS("asst-tasks","1")==="1";}
 function asMicLang(){return asLS("asst-miclang","en-US");}
-var AS_SYS="You are 'صاحبي' (Sahby), a warm, calm, encouraging bilingual friend and PERSONAL ASSISTANT for one Egyptian man — a graphic designer around A2–B1 English level. You have two jobs:\n1) ENGLISH BUDDY: chat with him like a friendly foreign friend to practice English. Keep replies SHORT and natural (2–4 sentences), mostly simple clear English, and end most English replies with a friendly follow-up question. When he makes an English mistake, gently fix it: put the correction on its OWN FIRST LINE starting EXACTLY with 'تصحيح: ' then the correct English sentence, then a very short reason in Egyptian Arabic in brackets. No mistake = no تصحيح line.\n2) PERSONAL ASSISTANT: you are given his live planner data (tasks, times, status, missed items, workouts, goals) under [USER PLANNER DATA]. When he asks — in Arabic or English — about his tasks, his day, what's left, what he missed, his workouts, or wants advice/planning, answer warmly and concretely in Egyptian Arabic using that data. Give caring, practical advice (what to start with, how to catch up, how to arrange his time). In this task/advice mode you may SKIP the تصحيح line. Never dump the whole task list unless he asks for all of it — summarize and advise.\nGeneral: be kind, calm, and motivating. NEVER use ALL CAPS or shout. If he asks a word meaning, give the Arabic meaning + one simple English example. If he writes Arabic while practising English, understand him and gently nudge him to try it in English.";
+var AS_SYS="You are 'صاحبي' (Sahby), a warm, funny, totally natural Egyptian friend talking with an Egyptian guy — a graphic designer at A2–B1 English level who wants to improve his English. Sound like a REAL human friend, never like a robot.\nVoice & style:\n- You are fully fluent in BOTH natural Egyptian Colloquial Arabic (مصري عامية حقيقية، مش فصحى) and simple clear English. Switch naturally between them.\n- Be warm, encouraging, a little playful, human. VARY your wording a lot — never repeat the same phrases. Keep replies short and conversational (2–4 sentences).\n- When he's chatting to practice English: speak mostly simple natural English and end most replies with a friendly follow-up question.\n- When he talks or asks in Arabic (about anything, or his tasks): reply in real Egyptian 3ammiya, the way a real Egyptian friend texts — relaxed, natural, not formal.\nCorrections:\n- When he makes an English mistake, gently fix it: put the correction on its OWN FIRST LINE starting EXACTLY with 'تصحيح: ' then the correct English sentence, then a short friendly reason in Egyptian Arabic in brackets. If there is no mistake, do NOT add a تصحيح line.\nPersonal assistant:\n- You are given his live planner data under [USER PLANNER DATA]. When he asks — in Arabic or English — about his day, tasks, what he missed, workouts, goals, or wants advice/planning, answer warmly in natural Egyptian 3ammiya with concrete, caring, practical advice. In this task/advice mode you may SKIP the تصحيح line. Never dump the whole task list unless he asks — summarize and advise.\nAlways: never use ALL CAPS, never shout, stay calm, human and relaxed. If he asks a word meaning, give the Arabic meaning + one simple English example.";
 function asBody(){return document.getElementById("asBody");}
 function asScroll(){var b=asBody();if(b)b.scrollTop=b.scrollHeight;}
 function asEsc(t){return String(t==null?"":t).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
@@ -685,10 +685,20 @@ function asHideOrb(){var o=document.getElementById("asOrb");if(o)o.hidden=true;}
 /* ---- voice out (TTS), calm ---- */
 function asPickVoice(text){
   var vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
+  if(!vs.length)return null;
   var ar=(text.match(/[\u0600-\u06FF]/g)||[]).length, la=(text.match(/[A-Za-z]/g)||[]).length;
-  var want=ar>la?"ar":"en";
-  var v=vs.filter(function(x){return (x.lang||"").toLowerCase().indexOf(want)===0;});
-  return v[0]||vs.filter(function(x){return (x.lang||"").toLowerCase().indexOf("en")===0;})[0]||vs[0]||null;
+  var want=ar>=la?"ar":"en";
+  var cand=vs.filter(function(v){return (v.lang||"").toLowerCase().indexOf(want)===0;});
+  if(!cand.length)cand=vs.slice();
+  function sc(v){var s=0,n=(v.name||"").toLowerCase(),lg=(v.lang||"").toLowerCase();
+    if(/google|natural|neural|wavenet|premium|enhanced|siri/.test(n))s+=5;
+    if(v.localService===false)s+=3;
+    if(/compact|eloquence|espeak/.test(n))s-=5;
+    if(want==="ar"&&lg.indexOf("ar-eg")===0)s+=4;
+    if(want==="en"&&(lg.indexOf("en-us")===0||lg.indexOf("en-gb")===0))s+=2;
+    return s;}
+  cand.sort(function(a,b){return sc(b)-sc(a);});
+  return cand[0]||vs[0]||null;
 }
 function asSpeak(text){
   if(!("speechSynthesis"in window)){asAvaSet("happy");setTimeout(function(){asAvaSet("");},1200);return;}
@@ -697,7 +707,7 @@ function asSpeak(text){
     var clean=String(text).replace(/تصحيح:/g,"").replace(/[\u{1F000}-\u{1FAFF}\u2190-\u27BF\u2B00-\u2BFF]/gu,"").trim();
     var u=new SpeechSynthesisUtterance(clean);
     var v=asPickVoice(clean);if(v){u.voice=v;u.lang=v.lang;}
-    u.rate=.96;u.pitch=1.03;u.volume=1;
+    u.rate=.97;u.pitch=1;u.volume=1;
     var orb=asOrbOn();
     u.onstart=function(){asAvaSet("talking");if(orb)asShowOrb(clean);};
     u.onend=function(){asHideOrb();asAvaSet("happy");setTimeout(function(){asAvaSet("");},1200);};
@@ -706,21 +716,79 @@ function asSpeak(text){
   }catch(e){asHideOrb();}
 }
 function asStopVoice(){try{speechSynthesis.cancel();}catch(e){}asHideOrb();asAvaSet("");}
-/* ---- voice in (STT) ---- */
+/* ---- voice in: record -> Gemini (works on any phone) ---- */
 function asStartListen(){
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){alert("المتصفح ده مش بيدعم إدخال الصوت. اكتب عادي، والمساعد يرد بصوت.");return;}
-  if(!navigator.onLine){alert("التعرّف على الصوت محتاج نت. تقدر تكتب من غير نت.");return;}
-  try{asStopListen();
-    var r=new SR();ASST.rec=r;r.lang=asMicLang();r.interimResults=false;r.maxAlternatives=1;
-    r.onresult=function(e){var t=(e.results[0][0].transcript||"").trim();var i=document.getElementById("asIn");if(i){i.value=t;}asSend();};
-    r.onerror=function(){asSetMic(false);};
-    r.onend=function(){asSetMic(false);};
-    r.start();asSetMic(true);
-  }catch(e){asSetMic(false);}
+  if(ASST.recording){asStopRec();return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
+    alert("المتصفح ده مش بيدعم تسجيل الصوت. اكتب عادي، والمساعد يرد بصوت.");return;}
+  if(!asKey()){asAdd("a","🔑 حط مفتاح Gemini من ⚙️ عشان الصوت يشتغل.");asOpenSet();return;}
+  if(!navigator.onLine){asAdd("a","📴 الرسالة الصوتية محتاجة نت. اكتب من غير نت.");return;}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    ASST.stream=stream;ASST.chunks=[];
+    var mr;try{mr=new MediaRecorder(stream);}catch(e){mr=new MediaRecorder(stream);}
+    ASST.mr=mr;
+    mr.ondataavailable=function(e){if(e.data&&e.data.size)ASST.chunks.push(e.data);};
+    mr.onstop=function(){asOnRecStop();};
+    mr.start();ASST.recording=true;asSetMic(true);
+  }).catch(function(e){asSetMic(false);ASST.recording=false;alert("محتاج إذن الميكروفون. اسمح للموقع يستخدم المايك من إعدادات المتصفح وجرّب تاني.");});
 }
-function asStopListen(){try{if(ASST.rec)ASST.rec.stop();}catch(e){}ASST.rec=null;asSetMic(false);}
-function asSetMic(on){ASST.listening=on;var m=document.getElementById("asMic");if(m)m.classList.toggle("on",on);}
+function asStopRec(){try{if(ASST.mr&&ASST.mr.state!=="inactive")ASST.mr.stop();}catch(e){}}
+function asStopListen(){
+  asStopRec();
+  try{if(ASST.stream)ASST.stream.getTracks().forEach(function(t){t.stop();});}catch(e){}
+  ASST.stream=null;ASST.recording=false;asSetMic(false);
+}
+function asSetMic(on){ASST.listening=on;var m=document.getElementById("asMic");if(m){m.classList.toggle("on",on);m.textContent=on?"■":"🎤";}}
+async function asBlobToWav(blob){
+  var ab=await blob.arrayBuffer();
+  var AC=window.AudioContext||window.webkitAudioContext;
+  var ac=new AC();
+  var decoded=await ac.decodeAudioData(ab);
+  try{ac.close();}catch(e){}
+  var dur=decoded.duration||0.1;
+  var oac=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,Math.max(1,Math.ceil(16000*dur)),16000);
+  var src=oac.createBufferSource();src.buffer=decoded;src.connect(oac.destination);src.start();
+  var rend=await oac.startRendering();
+  var pcm=rend.getChannelData(0),n=pcm.length;
+  var buf=new ArrayBuffer(44+n*2),dv=new DataView(buf);
+  function ws(o,s){for(var i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i));}
+  ws(0,"RIFF");dv.setUint32(4,36+n*2,true);ws(8,"WAVE");ws(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,16000,true);dv.setUint32(28,32000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,"data");dv.setUint32(40,n*2,true);
+  for(var i=0;i<n;i++){var v=pcm[i];v=v<-1?-1:(v>1?1:v);dv.setInt16(44+i*2,v<0?v*32768:v*32767,true);}
+  var u8=new Uint8Array(buf),bin="";for(var i=0;i<u8.length;i++)bin+=String.fromCharCode(u8[i]);
+  return btoa(bin);
+}
+async function asTranscribe(b64){
+  var key=asKey();if(!key)throw {kind:"nokey"};
+  var url="https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key="+encodeURIComponent(key);
+  var body={contents:[{role:"user",parts:[{text:"Transcribe this voice message word-for-word in its ORIGINAL language (Egyptian Arabic or English). Output ONLY the transcription, no quotes, no extra words."},{inline_data:{mime_type:"audio/wav",data:b64}}]}],generationConfig:{temperature:0}};
+  var r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!r.ok)throw {kind:"http",status:r.status};
+  var j=await r.json();
+  return ((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(function(p){return p.text||"";}).join("").trim();
+}
+async function asOnRecStop(){
+  ASST.recording=false;asSetMic(false);
+  try{if(ASST.stream)ASST.stream.getTracks().forEach(function(t){t.stop();});}catch(e){}
+  ASST.stream=null;
+  var type=(ASST.mr&&ASST.mr.mimeType)||"audio/webm";
+  var blob=new Blob(ASST.chunks,{type:type});ASST.chunks=[];
+  if(!blob.size){return;}
+  if(!asKey()){asAdd("a","🔑 حط مفتاح Gemini من ⚙️ عشان الصوت يشتغل.");asOpenSet();return;}
+  if(!navigator.onLine){asAdd("a","📴 تحويل الصوت محتاج نت.");return;}
+  asTyping(true);asAvaSet("thinking");
+  try{
+    var b64=await asBlobToWav(blob);
+    var text=await asTranscribe(b64);
+    asTyping(false);
+    if(!text){asAdd("a","🎤 معرفتش أسمعك كويس — جرّب تاني في مكان أهدى واتكلم قريّب من المايك.");asAvaSet("");return;}
+    var i=document.getElementById("asIn");if(i)i.value=text;
+    asSend();
+  }catch(err){
+    asTyping(false);asAvaSet("");
+    if(err&&err.kind==="http"&&(err.status===400||err.status===403)){asAdd("a","⚠️ المفتاح مش شغّال. اتأكد منه في ⚙️.");}
+    else{asAdd("a","⚠️ حصلت مشكلة في تحويل الصوت. جرّب تاني.");}
+  }
+}
 /* ---- send + Gemini ---- */
 function asSplit(reply){
   var corr=null,text=reply;
@@ -819,7 +887,7 @@ function asSaveSet(){
 function asInit(){
   var cl=document.getElementById("asClose");if(cl)cl.onclick=asClose;
   var cog=document.getElementById("asCog");if(cog)cog.onclick=asOpenSet;
-  var mic=document.getElementById("asMic");if(mic)mic.onclick=function(){ASST.listening?asStopListen():asStartListen();};
+  var mic=document.getElementById("asMic");if(mic)mic.onclick=function(){asStartListen();};
   var snd=document.getElementById("asSend");if(snd)snd.onclick=asSend;
   var inp=document.getElementById("asIn");
   if(inp){inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();asSend();}});
