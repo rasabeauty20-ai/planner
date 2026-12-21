@@ -735,7 +735,9 @@ async function asGemini(){
   var contents=ASST.msgs.slice(-16).map(function(m){return {role:m.role==="a"?"model":"user",parts:[{text:m.text}]};});while(contents.length&&contents[0].role==="model")contents.shift();
   var sys=AS_SYS+(asTasksOn()?("\n\n"+asTaskCtx()):"");
   var body={system_instruction:{parts:[{text:sys}]},contents:contents,generationConfig:{temperature:.85,maxOutputTokens:400}};
-  var r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  var opt={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)};
+  var r=await fetch(url,opt);
+  if(!r.ok&&r.status>=500){await new Promise(function(res){setTimeout(res,1300);});r=await fetch(url,opt);}
   if(!r.ok){var tx="";try{tx=await r.text();}catch(e){}throw {kind:"http",status:r.status,text:tx};}
   var j=await r.json();
   var parts=((((j.candidates||[])[0]||{}).content||{}).parts)||[];
