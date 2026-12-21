@@ -343,7 +343,7 @@ const f12=t=>{if(!t)return"";let[h,m]=t.split(":").map(Number);const a=h>=12?"م
 const tmin=t=>{if(!t)return 9999;const[h,m]=t.split(":").map(Number);return h*60+m};
 const isMissed=x=>!x.x&&(x.d<TODAY||(x.d===TODAY&&!!x.time&&tmin(x.end||x.time)<(new Date().getHours()*60+new Date().getMinutes())));
 const TODAY=K(new Date());
-const DEF={tasks:[],wk:[],tp:["يوجا","جيم","كارديو"],goal:5,steps:{},pages:[],rules:[],goals:[],theme:null,imgs:{},notif:false};
+const DEF={tasks:[],wk:[],tp:["يوجا","جيم","كارديو"],goal:5,steps:{},pages:[],rules:[],goals:[],theme:null,imgs:{},notif:false,achat:[]};
 let S=JSON.parse(JSON.stringify(DEF));
 try{Object.assign(S,JSON.parse(localStorage.getItem("rt-state")||"{}"))}catch(e){}
 (()=>{const pm={High:"عالية",Medium:"متوسطة",Low:"منخفضة",None:"بدون"};S.tasks.forEach(x=>{x.pri=pm[x.pri]||x.pri||"بدون"});if(S.events&&S.events.length){S.events.forEach(e=>S.tasks.push({id:e.id,d:e.d,t:e.t,time:"",pri:"بدون",x:false}));S.events=[]}})();
@@ -359,7 +359,7 @@ const setSync=(t,err)=>{const sv=$("#sv");if(sv){sv.textContent=t;sv.style.color
 function gcImgs(){if(!S.imgs)return;var used={};S.wk.forEach(function(w){(w.ex||[]).forEach(function(e){if(e.img&&e.img.indexOf("data:")!==0)used[e.img]=1;});});var np={};Object.keys(S.imgs).forEach(function(k){if(used[k])np[k]=S.imgs[k];});S.imgs=np;}
 const save=()=>{try{gcImgs()}catch(e){}try{localStorage.setItem("rt-state",JSON.stringify(S))}catch(e){}markDirty();return true};
 function markDirty(){dirty=true;setSync(navigator.onLine?"بيحفظ…":"محفوظ محلي");clearTimeout(pushTimer);pushTimer=setTimeout(cloudPush,1200)}
-function cloudPull(){if(!navigator.onLine)return;fetch(EXEC_URL+"?action=load&t="+Date.now(),{credentials:"omit"}).then(function(r){return r.json()}).then(function(res){if(!res)return;var ae=document.activeElement,busy=ae&&(ae.isContentEditable||(ae.matches&&ae.matches("input,textarea,select")));if(res.rev>localRev&&!dirty&&!busy){try{var incoming=JSON.parse(res.data||"{}");S=Object.assign(JSON.parse(JSON.stringify(DEF)),incoming);localRev=res.rev;localStorage.setItem("rt-state",JSON.stringify(S));localStorage.setItem("rt-rev",String(localRev));render();setSync("اتحدّث من جهاز تاني")}catch(e){}}else if(res.rev>localRev&&dirty){cloudPush()}else if((res.rev||0)===0){var hasLocal=(S.tasks&&S.tasks.length)||(S.pages&&S.pages.length)||(S.wk&&S.wk.length)||(S.goals&&S.goals.length)||(S.rules&&S.rules.length);if(hasLocal)cloudPush();else if(!dirty)setSync("متزامن ✓")}else if(!dirty){setSync("متزامن ✓")}}).catch(function(){setSync("مفيش نت – محفوظ محلي",true)})}
+function cloudPull(){if(!navigator.onLine)return;fetch(EXEC_URL+"?action=load&t="+Date.now(),{credentials:"omit"}).then(function(r){return r.json()}).then(function(res){if(!res)return;var ae=document.activeElement,busy=ae&&(ae.isContentEditable||(ae.matches&&ae.matches("input,textarea,select")));if(res.rev>localRev&&!dirty&&!busy){try{var incoming=JSON.parse(res.data||"{}");S=Object.assign(JSON.parse(JSON.stringify(DEF)),incoming);localRev=res.rev;localStorage.setItem("rt-state",JSON.stringify(S));localStorage.setItem("rt-rev",String(localRev));render();try{asSyncFromState()}catch(e){}setSync("اتحدّث من جهاز تاني")}catch(e){}}else if(res.rev>localRev&&dirty){cloudPush()}else if((res.rev||0)===0){var hasLocal=(S.tasks&&S.tasks.length)||(S.pages&&S.pages.length)||(S.wk&&S.wk.length)||(S.goals&&S.goals.length)||(S.rules&&S.rules.length);if(hasLocal)cloudPush();else if(!dirty)setSync("متزامن ✓")}else if(!dirty){setSync("متزامن ✓")}}).catch(function(){setSync("مفيش نت – محفوظ محلي",true)})}
 function cloudPush(){if(!navigator.onLine){dirty=true;setSync("محفوظ محلي – هيزامن لما النت يرجع");return}if(pushing)return;pushing=true;dirty=false;setSync("بيزامن…");var payload=JSON.stringify({data:JSON.stringify(S),baseRev:localRev});fetch(EXEC_URL,{method:"POST",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:payload}).then(function(r){return r.json().then(function(j){return j}).catch(function(){return null})}).then(function(res){pushing=false;if(res&&res.rev){localRev=res.rev;localStorage.setItem("rt-rev",String(localRev));setSync(dirty?"بيحفظ…":"متزامن ✓")}else{setSync(dirty?"بيحفظ…":"متزامن ✓");cloudPull()}if(dirty)cloudPush()}).catch(function(){pushing=false;dirty=true;setSync("هيتزامن لما النت يرجع",true)})}
 const shrink=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.72))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u});
 const exRow=(e)=>`<div class="exr"><input class="in exn" value="${e?esc(e.n||""):""}" placeholder="اسم التمرين (مثلاً بنش برس)" autocomplete="off"><label class="ph${e&&imgSrc(e)?" has":""}" title="أضف صورة"><input type="file" accept="image/*" data-exf hidden><img alt=""${e&&imgSrc(e)?` src="${esc(imgSrc(e))}"`:""}><span aria-hidden="true">📷</span></label><button class="rb" data-a="rmex" aria-label="شيل التمرين ده">×</button></div>`;
@@ -658,20 +658,23 @@ function asTaskCtx(){
     return "[USER PLANNER DATA — his real tasks right now; use it to answer about his day and advise him in Egyptian Arabic. Don't repeat the whole list unless asked.]\n"+L.join("\n");
   }catch(e){return "";}
 }
-function asOpen(){var a=document.getElementById("asst");if(!a)return;a.hidden=false;if(!ASST.msgs.length)asGreet();setTimeout(function(){var i=document.getElementById("asIn");if(i)i.focus();},60);asScroll();}
+function asOpen(){var a=document.getElementById("asst");if(!a)return;a.hidden=false;if(!ASST.msgs.length)asGreet();else if(asBody()&&!asBody().children.length)asRenderAll();setTimeout(function(){var i=document.getElementById("asIn");if(i)i.focus();},60);asScroll();}
 function asClose(){var a=document.getElementById("asst");if(a)a.hidden=true;asStopVoice();asStopListen();}
 function asGreet(){
-  asAdd("a","أهلاً يا نجم! 🌍 أنا صاحبي — مساعدك الشخصي.\nأقدر أتكلم معاك إنجليزي وأصحّح غلطاتك بلطف، وكمان أعرف مهامك وأنصحك فيها. اسألني عن يومك، أو قوللي \"Let's practice English\". 💪");
-  if(!asKey())asAdd("a","🔑 عشان المحادثة الذكية تشتغل، دوس على ⚙️ فوق وحط مفتاح Gemini المجاني مرة واحدة.");
+  asAdd("a","أهلاً يا نجم! 🌍 أنا صاحبي — مساعدك الشخصي.\nأقدر أتكلم معاك إنجليزي وأصحّح غلطاتك بلطف، وكمان أعرف مهامك وأنصحك فيها. اسألني عن يومك، أو قوللي \"Let's practice English\". 💪",null,true);
+  if(!asKey())asAdd("a","🔑 عشان المحادثة الذكية تشتغل، دوس على ⚙️ فوق وحط مفتاح Gemini المجاني مرة واحدة.",null,true);
 }
-function asAdd(role,text,corr){
+function asPersist(){try{S.achat=ASST.msgs.slice(-40).map(function(m){return {r:m.role,t:m.text};});if(typeof save==="function")save();}catch(e){}}
+function asRenderAll(){var b=asBody();if(!b)return;b.innerHTML="";ASST.msgs.forEach(function(m){var d=document.createElement("div");d.className="as-msg "+(m.role==="a"?"a":"u");d.innerHTML=asEsc(m.text)+(m.role==="a"?' <span class="sp" title="اسمعها">🔊</span>':"");if(m.role==="a"){var sp=d.querySelector(".sp");if(sp)sp.onclick=(function(t){return function(){asSpeak(t);};})(m.text);}b.appendChild(d);});asScroll();}
+function asSyncFromState(){try{var arr=(typeof S!=="undefined"&&S.achat)||[];var cur=ASST.msgs.map(function(m){return m.role+"|"+m.text;}).join("\n");var inc=arr.map(function(m){return m.r+"|"+m.t;}).join("\n");if(inc===cur)return;ASST.msgs=arr.map(function(m){return {role:m.r,text:m.t};});var a=document.getElementById("asst");if(a&&!a.hidden)asRenderAll();}catch(e){}}
+function asAdd(role,text,corr,noSave){
   ASST.msgs.push({role:role,text:text});
-  var b=asBody();if(!b)return;
+  var b=asBody();if(!b){if(!noSave)asPersist();return;}
   if(corr){var c=document.createElement("div");c.className="as-corr";c.textContent="✏️ "+corr;b.appendChild(c);}
   var d=document.createElement("div");d.className="as-msg "+(role==="a"?"a":"u");
   d.innerHTML=asEsc(text)+(role==="a"?' <span class="sp" title="اسمعها">🔊</span>':"");
   if(role==="a"){var sp=d.querySelector(".sp");if(sp)sp.onclick=function(){asSpeak(text);};}
-  b.appendChild(d);asScroll();
+  b.appendChild(d);asScroll();if(!noSave)asPersist();
 }
 function asTyping(on){
   var b=asBody();if(!b)return;
@@ -863,7 +866,7 @@ function asQuick(k){
   var i=document.getElementById("asIn");if(i)i.value=txt;
   asSend();
 }
-function asClearChat(){ASST.msgs=[];asStopVoice();var b=asBody();if(b)b.innerHTML="";asGreet();var ov=document.getElementById("asSet");if(ov)ov.hidden=true;}
+function asClearChat(){ASST.msgs=[];asStopVoice();var b=asBody();if(b)b.innerHTML="";try{S.achat=[];if(typeof save==="function")save();}catch(e){}asGreet();var ov=document.getElementById("asSet");if(ov)ov.hidden=true;}
 /* ---- settings ---- */
 function asOpenSet(){
   var ov=document.getElementById("asSet");if(!ov)return;
@@ -907,7 +910,7 @@ function asInit(){
 
 render();
 notifBell();if(S.notif&&("Notification"in window)&&Notification.permission==="granted")notifStart();
-try{asInit();}catch(e){}
+try{asInit();asSyncFromState();}catch(e){}
 if(CLOUD){if(navigator.onLine)cloudPull();setInterval(function(){if(!dirty&&!document.hidden&&navigator.onLine)cloudPull()},20000);document.addEventListener("visibilitychange",function(){if(document.hidden){if(dirty)cloudPush()}else if(!dirty&&navigator.onLine)cloudPull()});window.addEventListener("online",function(){if(dirty)cloudPush();else cloudPull()});window.addEventListener("pagehide",function(){if(dirty)cloudPush()})}
 </script>
 <script type="text/html" id="dfSrc"><!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
