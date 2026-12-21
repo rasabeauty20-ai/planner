@@ -730,7 +730,7 @@ function asSplit(reply){
 }
 async function asGemini(){
   var key=asKey();if(!key)throw {kind:"nokey"};
-  var model="gemini-2.0-flash";
+  var model="gemini-3.8-flash";
   var url="https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key);
   var contents=ASST.msgs.slice(-16).map(function(m){return {role:m.role==="a"?"model":"user",parts:[{text:m.text}]};});while(contents.length&&contents[0].role==="model")contents.shift();
   var sys=AS_SYS+(asTasksOn()?("\n\n"+asTaskCtx()):"");
@@ -762,6 +762,8 @@ async function asSend(){
     if(err&&err.kind==="nokey"){asAdd("a","🔑 حط المفتاح من ⚙️ عشان نتكلم.");asOpenSet();}
     else if(err&&err.kind==="http"&&(err.status===400||err.status===403)){asAdd("a","⚠️ المفتاح مش شغّال أو مرفوض. اتأكد إنك نسخت مفتاح Gemini صح من AI Studio وحطّه تاني في ⚙️.");asOpenSet();}
     else if(err&&err.kind==="http"&&err.status===429){asAdd("a","⏳ وصلت للحد اليومي المجاني (نادر). استنى شوية أو جرّب بكرة.");}
+    else if(err&&err.kind==="http"&&err.status>=500){asAdd("a","⏳ سيرفر Gemini مزحوم شوية دلوقتي. جرّب تاني بعد دقيقة.");}
+    else if(err&&err.kind==="http"&&err.status===404){asAdd("a","⚠️ محتاج تحديث بسيط للمساعد (الموديل اتغيّر). قوللي عشان أظبطه.");}
     else{asAdd("a","⚠️ حصلت مشكلة في الاتصال. اتأكد من النت وجرّب تاني.");}
   }
   ASST.busy=false;asSetSend(true);
