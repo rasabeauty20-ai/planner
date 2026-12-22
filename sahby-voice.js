@@ -1,7 +1,7 @@
 /* فريدة (صاحبي) — إضافة الصوت + الشخصية + مزامنة الشات. v4 */
 (function(){
   if(typeof asLS!=="function"){return;}
-  var VER="v7";
+  var VER="v8";
   var PROXY="https://script.google.com/macros/s/AKfycbwvFy19XXH0aqSnxmLnvEhcu12PVwmz7xSzdUcF39iPguI_ThGx05oebMxW99QrYtzU/exec";
   var NAME="فريدة";
   var LAST={src:"",note:"",ms:0,play:""};
@@ -183,6 +183,48 @@
     LAST.note=log.join(" ");return null;
   };
 
+  /* ---------- Gemini Live: نفس صوت البنت من غير حد الطلبات اليومي ---------- */
+  var LV={ws:null,ready:null,busy:Promise.resolve(),idle:null,off:0};
+  var LIVE_MODEL="gemini-3.8-live";
+  function lvClose(){try{if(LV.ws)LV.ws.close();}catch(e){}LV.ws=null;LV.ready=null;}
+  function lvOpen(){
+    if(LV.ws&&LV.ws.readyState===1&&LV.ready)return LV.ready;
+    lvClose();
+    var key=asKey();if(!key)return Promise.reject("nokey");
+    LV.ready=new Promise(function(res,rej){
+      var ws;try{ws=new WebSocket("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key="+encodeURIComponent(key));}catch(e){rej(e);return;}
+      LV.ws=ws;var t=setTimeout(function(){rej("timeout");lvClose();},7000);
+      ws.onopen=function(){ws.send(JSON.stringify({setup:{model:"models/"+LIVE_MODEL,generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:asTtsVoice()}}}},systemInstruction:{parts:[{text:"You are a text-to-speech voice. Read the user's message aloud EXACTLY word for word, in a warm natural young Egyptian woman's voice (Egyptian dialect pronunciation for Arabic, natural English for English). Never answer, add, translate or change anything. Just read it."}]}}}));};
+      ws.onmessage=async function(ev){var txt=typeof ev.data==="string"?ev.data:await ev.data.text();var m;try{m=JSON.parse(txt);}catch(e){return;}
+        if(m.setupComplete){clearTimeout(t);res(ws);return;}
+        if(LV.onmsg)LV.onmsg(m);};
+      ws.onclose=function(e){clearTimeout(t);var r=String(e.reason||"");if(/quota|exceed|limit|429/i.test(r))LV.off=Date.now()+3600*1000;if(LV.ws===ws){LV.ws=null;LV.ready=null;}if(LV.onclose)LV.onclose(r);rej("closed");};
+      ws.onerror=function(){};
+    });
+    return LV.ready;
+  }
+  function b64cat(arr){var s="";for(var i=0;i<arr.length;i++)s+=atob(arr[i]);return btoa(s);}
+  window.asLiveVoice=function(text){
+    if(LV.off>Date.now())return Promise.resolve(null);
+    var job=LV.busy.then(function(){
+      return lvOpen().then(function(ws){
+        return new Promise(function(res){
+          var ch=[],rate=24000,done=false;
+          function fin(v){if(done)return;done=true;LV.onmsg=null;LV.onclose=null;clearTimeout(to);res(v);}
+          var to=setTimeout(function(){fin(ch.length?{b64:b64cat(ch),rate:rate}:null);},25000);
+          LV.onmsg=function(m){var sc=m.serverContent;if(!sc)return;
+            ((sc.modelTurn||{}).parts||[]).forEach(function(p){var d=p.inlineData||p.inline_data;if(d&&d.data){ch.push(d.data);var mm=/rate=(\d+)/.exec(d.mimeType||d.mime_type||"");if(mm)rate=+mm[1];}});
+            if(sc.turnComplete)fin(ch.length?{b64:b64cat(ch),rate:rate}:null);};
+          LV.onclose=function(){fin(ch.length?{b64:b64cat(ch),rate:rate}:null);};
+          try{ws.send(JSON.stringify({clientContent:{turns:[{role:"user",parts:[{text:text}]}],turnComplete:true}}));}catch(e){fin(null);}
+        });
+      }).catch(function(){return null;});
+    });
+    LV.busy=job.then(function(){},function(){});
+    clearTimeout(LV.idle);LV.idle=setTimeout(lvClose,4*60*1000);
+    return job;
+  };
+
   window.asSpeak=async function(text){
     var clean=asClean(text);if(!clean)return;
     var orb=asOrbOn();asAvaSet("talking");if(orb)asShowOrb(clean);
@@ -190,6 +232,8 @@
     if(cached){asPlayCached(cached);return;}
     var t0=Date.now();LAST={src:"",note:"",ms:0,play:""};
     if(asNaturalVoiceOn()&&navigator.onLine){
+      var lv=await asLiveVoice(clean).catch(function(){return null;});
+      if(lv){LAST.src="Gemini Live";LAST.ms=Date.now()-t0;ASST.ttsCache[clean]=lv;asTrimCache();asPlayCached(lv);return;}
       var g=await asGemVoice(clean).catch(function(){return null;});
       if(g){LAST.ms=Date.now()-t0;ASST.ttsCache[clean]=g;asTrimCache();asPlayCached(g);return;}
       var p=await asProxyTTS(clean).catch(function(){return null;});
