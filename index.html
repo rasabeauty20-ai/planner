@@ -308,7 +308,7 @@ textarea.in{resize:vertical;font-family:inherit;line-height:1.6}
       <input class="as-inp" id="asKey" type="password" placeholder="AIza… أو المفتاح بتاعك" autocomplete="off">
       <div class="as-hint">هتجيبه مجاني من <span class="as-link" id="asKeyLink">Google AI Studio</span>. مش هيتبعت لحد غيرك.</div>
       <div class="as-row"><span class="as-lbl" style="margin:0">المساعد يرد بصوت 🔊</span><button class="as-sw" id="asVoice" aria-label="صوت"></button></div>
-      <div class="as-row"><span class="as-lbl" style="margin:0">صوت بنت طبيعي 👧 (اقفله = صوت الجهاز)</span><button class="as-sw" id="asNatural" aria-label="صوت طبيعي"></button></div>
+      <div class="as-row"><span class="as-lbl" style="margin:0">صوت بنت طبيعي 👧 (أحلى بس محدود يوميًا · مقفول = صوت الجهاز سريع وبدون حدود)</span><button class="as-sw" id="asNatural" aria-label="صوت طبيعي"></button></div>
       <div class="as-row"><span class="as-lbl" style="margin:0">يكلمني لوحده ويفكّرني بالمهام 🔔</span><button class="as-sw" id="asProactive" aria-label="تواصل تلقائي"></button></div>
       <div class="as-row"><span class="as-lbl" style="margin:0">يعرف مهامي وينصحني 📋</span><button class="as-sw" id="asTasks" aria-label="مهام"></button></div>
       <div class="as-row"><span class="as-lbl" style="margin:0">يظهر في نص الشاشة وهو بيتكلم 🌈</span><button class="as-sw" id="asOrbSw" aria-label="أوربة"></button></div>
@@ -620,7 +620,7 @@ function asOrbOn(){return asLS("asst-orb","1")==="1";}
 function asTasksOn(){return asLS("asst-tasks","1")==="1";}
 function asMicLang(){return asLS("asst-miclang","en-US");}
 function asTtsVoice(){return asLS("asst-ttsvoice","Aoede");}
-function asNaturalVoiceOn(){return asLS("asst-natural","1")==="1";}
+function asNaturalVoiceOn(){return asLS("asst-natural","0")==="1";}
 function asTrimCache(){try{var k=Object.keys(ASST.ttsCache);while(k.length>12){delete ASST.ttsCache[k[0]];k=Object.keys(ASST.ttsCache);}}catch(e){}}
 function asProactiveOn(){return asLS("asst-proactive","1")==="1";}
 function asPick(a){return a[Math.floor(Math.random()*a.length)];}
