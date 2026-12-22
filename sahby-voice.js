@@ -42,17 +42,36 @@
     }catch(e){return null;}
   };
 
+  var TTS_MODELS=["gemini-3.8-flash-lite-tts","gemini-3.8-flash-tts","gemini-3.1-flash-tts-preview","gemini-2.5-flash-preview-tts"];
+  function ttsOff(){try{return JSON.parse(localStorage.getItem("asst-ttsoff")||"{}")||{};}catch(e){return {};}}
+  function ttsSetOff(m,ms){try{var o=ttsOff();o[m]=Date.now()+ms;localStorage.setItem("asst-ttsoff",JSON.stringify(o));}catch(e){}}
+  function retryMs(msg){var h=/(\d+)h/.exec(msg),m=/(\d+)m(?!s)/.exec(msg),sc=/([\d.]+)s/.exec(msg);var t=(h?+h[1]*3600:0)+(m?+m[1]*60:0)+(sc?+sc[1]:0);return t>0?(t+5)*1000:3*3600*1000;}
+  window.asGemVoice=async function(text){
+    var key=asKey();if(!key)return null;var off=ttsOff(),now=Date.now();
+    for(var i=0;i<TTS_MODELS.length;i++){
+      var md=TTS_MODELS[i];if(off[md]&&off[md]>now)continue;
+      try{
+        var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+md+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:asTtsVoice()}}}}})});
+        if(r.status===429){var ej=await r.json().catch(function(){return {};});ttsSetOff(md,retryMs((ej.error&&ej.error.message)||""));continue;}
+        if(!r.ok){ttsSetOff(md,30*60*1000);continue;}
+        var j=await r.json();var p=((((j.candidates||[])[0]||{}).content||{}).parts||[])[0]||{};
+        var inl=p.inlineData||p.inline_data;if(!inl||!inl.data)continue;
+        var mime=(inl.mimeType||inl.mime_type||"").toLowerCase();
+        if(mime.indexOf("l16")>=0||mime.indexOf("pcm")>=0){var rate=24000,mm=/rate=(\d+)/.exec(mime);if(mm)rate=+mm[1];return {b64:inl.data,rate:rate};}
+        return {mp3:inl.data};
+      }catch(e){}
+    }
+    return null;
+  };
+
   window.asSpeak=async function(text){
     var clean=asClean(text);if(!clean)return;
     var orb=asOrbOn();asAvaSet("talking");if(orb)asShowOrb(clean);
     var cached=ASST.ttsCache[clean];
     if(cached){asPlayCached(cached);return;}
     if(asNaturalVoiceOn()&&navigator.onLine){
-      if(!ASST._ttsDisabled&&asKey()){
-        var g=await asGeminiTTS(clean).catch(function(){return null;});
-        if(g&&g.b64){ASST.ttsCache[clean]=g;asTrimCache();asPlayPcm(g.b64,g.rate);return;}
-        if(g==="limit"){ASST._ttsDisabled=true;if(!ASST._limitNoted){ASST._limitNoted=true;asAdd("a","ℹ️ خلص حد صوت Gemini النهاردة — هكمّل بصوت جوجل التاني (برضه حلو وبلا حدود). 👍",null,true);}}
-      }
+      var g=await asGemVoice(clean).catch(function(){return null;});
+      if(g){ASST.ttsCache[clean]=g;asTrimCache();asPlayCached(g);return;}
       if(asProxyUrl()){
         var p=await asProxyTTS(clean).catch(function(){return null;});
         if(p&&p.parts&&p.parts.length){ASST.ttsCache[clean]={parts:p.parts};asTrimCache();asPlaySeq(p.parts);return;}
