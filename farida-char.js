@@ -21,24 +21,23 @@
 /* map: x=dist y=material (1 fur, 2 face, 3 eye) */
 "vec2 map(vec3 p){",
 " vec3 q=toBody(p);vec3 h=toHead(q);",
-" float hood=sdE(h,vec3(1.2,1.08,1.02));",
-" hood=smin(hood,sdE(h-vec3(0.,-.66,-.05),vec3(.8,.42,.68)),.25);",                 /* hood flows into neck */
-" hood=smax(hood,-sdE(h-vec3(0.,-.06,.94),vec3(.78,.68,.44)),.09);",                   /* face opening */
+" float hood=sdE(h,vec3(1.0,.96,.86));",
+" vec3 bq=h-vec3(0.,.04,.92);vec3 bd=abs(bq)-vec3(.45,.28,.4);float opn=length(max(bd,0.))+min(max(bd.x,max(bd.y,bd.z)),0.)-.27;",
+" hood=smax(hood,-opn,.07);",
 " float d=hood;float m=1.;",
 " if(uHeadOnly<.5){",
-"  float b=sdE(q-vec3(0.,-1.3,0.),vec3(.8,.84,.72));",
-"  b=smin(b,sdE(q-vec3(0.,-1.75,.02),vec3(.8,.55,.72)),.3);",
-"  b=smin(b,sdC(q,uSL,uEL,.19),.16);b=smin(b,sdC(q,uEL,uHL,.18),.08);b=smin(b,length(q-uHL)-.215,.07);",
-"  b=smin(b,sdC(q,uSR,uER,.19),.16);b=smin(b,sdC(q,uER,uHR,.18),.08);b=smin(b,length(q-uHR)-.215,.07);",
-"  vec3 hl=vec3(-.36,-2.0,0.),hr=vec3(.36,-2.0,0.);",
-"  b=smin(b,sdC(q,hl,uFL,.23),.18);b=smin(b,sdE(q-uFL-vec3(0.,0.,.08),vec3(.27,.19,.33)),.1);",
-"  b=smin(b,sdC(q,hr,uFR,.23),.18);b=smin(b,sdE(q-uFR-vec3(0.,0.,.08),vec3(.27,.19,.33)),.1);",
-"  d=smin(d,b,.2);",
+"  float b=sdE(q-vec3(0.,-1.0,0.),vec3(1.08,1.15,.88));",
+"  d=smin(d,b,.85);",
+"  d=smin(d,sdC(q,uSL,uEL,.27),.22);d=smin(d,sdC(q,uEL,uHL,.26),.1);d=smin(d,sdE(q-uHL,vec3(.29,.31,.27)),.08);",
+"  d=smin(d,sdC(q,uSR,uER,.27),.22);d=smin(d,sdC(q,uER,uHR,.26),.1);d=smin(d,sdE(q-uHR,vec3(.29,.31,.27)),.08);",
+"  vec3 hl=vec3(-.46,-1.85,0.),hr=vec3(.46,-1.85,0.);",
+"  d=smin(d,sdC(q,hl,uFL,.33),.2);d=smin(d,sdE(q-uFL-vec3(0.,-.04,.03),vec3(.35,.2,.37)),.12);",
+"  d=smin(d,sdC(q,hr,uFR,.33),.2);d=smin(d,sdE(q-uFR-vec3(0.,-.04,.03),vec3(.35,.2,.37)),.12);",
 " }",
-" float f=sdE(h-vec3(0.,-.06,.47),vec3(.74,.64,.44));",
+" float f=sdE(h-vec3(0.,.04,.42),vec3(.8,.72,.4));",
 " if(f<d){d=f;m=2.;}",
-" vec3 ep=vec3(.28,.04+uFace.w*.04,.86);float eo=max(uFace.x*step(uFace.y,.5),.001);",
-" float e=min(sdE(h-vec3(-ep.x+uFace.z*.1,ep.y,ep.z),vec3(.105,.125*eo,.06)),sdE(h-vec3(ep.x+uFace.z*.1,ep.y,ep.z),vec3(.105,.125*eo,.06)));",
+" vec3 ep=vec3(.35,.08+uFace.w*.03,.765);float eo=max(uFace.x*step(uFace.y,.5),.001);",
+" float e=min(sdE(h-vec3(-ep.x+uFace.z*.08,ep.y,ep.z),vec3(.08,.09*eo,.045)),sdE(h-vec3(ep.x+uFace.z*.08,ep.y,ep.z),vec3(.08,.09*eo,.045)));",
 " if(eo>.05&&e<d){d=e;m=3.;}",
 " return vec2(d,m);",
 "}",
@@ -53,54 +52,54 @@
 " vec3 ww=normalize(ta-ro),uu=normalize(cross(ww,vec3(0,1,0))),vv=cross(uu,ww);",
 " vec3 rd=normalize(uv.x*uu+uv.y*vv+uCam.z*ww);",
 " float t=0.,minD=1e3,tMin=0.;vec2 r=vec2(1e3,0.);bool hit=false;",
-" vec3 bc=vec3(0.,uCam.w,0.);float br=uHeadOnly>.5?1.75:2.9;",
+" vec3 bc=vec3(0.,uCam.w,0.);float br=uHeadOnly>.5?1.6:3.1;",
 " vec3 oc=ro-bc;float bb=dot(oc,rd),cc=dot(oc,oc)-br*br,disc=bb*bb-cc;",
 " vec4 col=vec4(0.);",
 " if(disc>0.){t=max(-bb-sqrt(disc),0.);float tE=-bb+sqrt(disc);",
 "  for(int i=0;i<90;i++){vec3 p=ro+rd*t;r=map(p);if(r.x<minD){minD=r.x;tMin=t;}if(r.x<.0012){hit=true;break;}t+=r.x*.92;if(t>tE)break;}",
 " }",
 " vec3 L=normalize(vec3(-.55,.75,.65)),L2=normalize(vec3(.7,.15,.5));",
-" vec3 fur=vec3(.97,.91,.8),furS=vec3(.7,.55,.43),peach=vec3(1.,.9,.82);",
+" vec3 fur=vec3(.87,.81,.72),furS=vec3(.78,.7,.62),peach=vec3(.98,.92,.83);",
 " if(hit){",
 "  vec3 p=ro+rd*t;vec3 n=nrm(p);vec3 q=toBody(p);vec3 h=toHead(q);",
 "  vec3 alb;float spec=0.,sh=16.;",
 "  if(r.y<1.5){",
-"   vec3 fq=q*26.;float e=.07;",
+"   vec3 fq=q*30.;float e=.06;",
 "   vec3 g=vec3(fbm(fq+vec3(e,0,0))-fbm(fq-vec3(e,0,0)),fbm(fq+vec3(0,e,0))-fbm(fq-vec3(0,e,0)),fbm(fq+vec3(0,0,e))-fbm(fq-vec3(0,0,e)))/(2.*e);",
-"   n=normalize(n+g*.05);float tuft=fbm(q*9.);",
-"   alb=fur*(.9+.16*tuft)*(.92+.1*vn(q*60.));",
+"   n=normalize(n+g*.13);float tuft=fbm(q*7.);",
+"   alb=fur*(.94+.1*tuft)*(.88+.16*vn(q*vec3(140.,60.,140.)));",
 "  }else if(r.y<2.5){",
 "   alb=peach;vec2 f=h.xy;",
-"   float bl=1.-smoothstep(.2,1.,ell(f,vec2(-.44,-.2),vec2(.15,.09)));bl=max(bl,1.-smoothstep(.2,1.,ell(f,vec2(.44,-.2),vec2(.15,.09))));",
-"   alb=mix(alb,vec3(1.,.58,.56),bl*.55);",
+"   float bl=1.-smoothstep(.0,1.,ell(f,vec2(-.47,-.1),vec2(.17,.12)));bl=max(bl,1.-smoothstep(.0,1.,ell(f,vec2(.47,-.1),vec2(.17,.12))));",
+"   alb=mix(alb,vec3(1.,.66,.64),bl*.45);",
 /* happy eyes ^^ */
-"   if(uFace.y>.02){for(int s=0;s<2;s++){vec2 c=vec2(s==0?-.28:.28,.0);vec2 d2=f-c;float a=length(vec2(d2.x,d2.y*1.)-vec2(0.,-.07))-.1;",
+"   if(uFace.y>.02){for(int s=0;s<2;s++){vec2 c=vec2(s==0?-.35:.35,.06);vec2 d2=f-c;float a=length(vec2(d2.x,d2.y*1.)-vec2(0.,-.06))-.085;",
 "     float arc=1.-smoothstep(.012,.024,abs(a));arc*=step(-.04,d2.y);alb=mix(alb,vec3(.07),arc*step(.5,uFace.y));}}",
 /* mouth */
-"   vec2 mc=vec2(uFace.z*.06,-.3);vec2 mp=f-mc;",
+"   vec2 mc=vec2(uFace.z*.05,-.1);vec2 mp=f-mc;",
 "   float mo=uMouth.x;",
-"   float sm=abs(length(mp-vec2(0.,.12))-.12);float smile=(1.-smoothstep(.011,.022,sm))*step(mp.y,.06)*step(abs(mp.x),.095)*(1.-smoothstep(.05,.2,mo));",
+"   float sm=abs(length(mp-vec2(0.,.1))-.1);float smile=(1.-smoothstep(.009,.018,sm))*step(mp.y,.05)*step(abs(mp.x),.075)*(1.-smoothstep(.05,.2,mo));",
 "   alb=mix(alb,vec3(.22,.13,.11),smile);",
-"   float om=ell(mp,vec2(0.,-.015),vec2(.07+.02*mo,.015+.065*mo));",
+"   float om=ell(mp,vec2(0.,-.02),vec2(.06+.02*mo,.012+.055*mo));",
 "   float inside=1.-smoothstep(.85,1.,om);float tg=1.-smoothstep(.5,1.,ell(mp,vec2(0.,-.05*mo-.02),vec2(.05,.03*mo+.005)));",
 "   alb=mix(alb,mix(vec3(.33,.12,.12),vec3(.93,.45,.45),tg),inside*smoothstep(.04,.12,mo));",
-"   if(uFace.x<.4&&uFace.y<.5){float cl=1.-uFace.x/.4;for(int s=0;s<2;s++){vec2 d2=f-vec2(s==0?-.28:.28,.03);float a=abs(length(d2-vec2(0.,.12))-.12);float ln=(1.-smoothstep(.014,.026,a))*step(d2.y,.0)*step(abs(d2.x),.1);alb=mix(alb,vec3(.08),ln*cl);}}",
+"   if(uFace.x<.4&&uFace.y<.5){float cl=1.-uFace.x/.4;for(int s=0;s<2;s++){vec2 d2=f-vec2(s==0?-.35:.35,.09);float a=abs(length(d2-vec2(0.,.1))-.1);float ln=(1.-smoothstep(.012,.022,a))*step(d2.y,.0)*step(abs(d2.x),.085);alb=mix(alb,vec3(.08),ln*cl);}}",
 "   spec=.06;",
 "  }else{alb=vec3(.035,.03,.035);spec=1.3;sh=90.;}",
-"  float dif=clamp((dot(n,L)+.35)/1.35,0.,1.);float dif2=clamp(dot(n,L2),0.,1.);",
+"  float dif=clamp((dot(n,L)+.6)/1.6,0.,1.);float dif2=clamp(dot(n,L2),0.,1.);",
 "  float occ=ao(p,n);vec3 v=-rd;float fr=pow(1.-clamp(dot(n,v),0.,1.),2.5);",
 "  vec3 lin=vec3(1.,.96,.9)*dif*1.05+vec3(.55,.62,.75)*dif2*.35+vec3(.45,.42,.4)*occ;",
-"  vec3 c=r.y>1.5&&r.y<2.5?alb*mix(vec3(.88,.72,.66),vec3(1.),dif)*(lin*.55+.42):alb*mix(furS*.92,vec3(1.),dif)*lin*.97;",
-"  c*=mix(.72,1.,occ);",
-"  if(r.y<1.5)c+=vec3(1.,.95,.85)*fr*.42*occ;else if(r.y<2.5)c+=vec3(1.,.9,.85)*fr*.12;",
+"  vec3 c=r.y>1.5&&r.y<2.5?alb*mix(vec3(.93,.84,.78),vec3(1.),dif)*(lin*.35+.66)*mix(.85,1.,occ):alb*mix(furS*.92,vec3(1.),dif)*lin*.97;",
+"  c*=mix(.8,1.,occ);",
+"  if(r.y<1.5)c+=vec3(1.,.96,.9)*fr*.32*occ;else if(r.y<2.5)c+=vec3(1.,.9,.85)*fr*.12;",
 "  vec3 hv=normalize(L+v);c+=spec*pow(clamp(dot(n,hv),0.,1.),sh)*vec3(1.);",
 "  if(r.y>2.5){c+=vec3(.9)*pow(clamp(dot(n,normalize(vec3(-.3,.5,1.))),0.,1.),220.)*1.4;}",
 "  col=vec4(pow(c,vec3(.95)),1.);",
-" }else if(minD<.09){",
+" }else if(minD<.11){",
 /* fluffy edge: fine strands just outside the silhouette */
 "  vec3 p=ro+rd*tMin;vec3 q=toBody(p);float s=vn(q*70.)*.7+vn(q*140.)*.3;",
-"  float a=smoothstep(.09,0.,minD)*smoothstep(.3,.75,s+.38-minD*5.);",
-"  vec3 c=fur*vec3(.98,.95,.9)*.9;a*=.85;col=vec4(c*a,a);",
+"  float a=smoothstep(.11,0.,minD)*smoothstep(.3,.75,s+.4-minD*4.5);",
+"  vec3 c=fur*1.02;a*=.8;col=vec4(c*a,a);",
 " }",
 /* contact shadow on the floor */
 " if(uHeadOnly<.5&&col.a<1.){float tp=(-2.5-ro.y)/rd.y;if(tp>0.){vec3 gp=ro+rd*tp;float lift=max(uRootT.y,0.);",
@@ -149,21 +148,21 @@
       if(act!==mem.act){mem.act=act;mem.tA=t;}
       var ts=t-mem.tS,ta=t-mem.tA,br=Math.sin(t*1.75);
       /* idle: breathing + soft sway + wandering eyes */
-      g.sq=1+.018*br;g.rz=.035*Math.sin(t*.9);g.tilt=.05*Math.sin(t*.7+1);g.aLs=.3+.04*br;g.aRs=.3+.04*br;g.aLe=.35;g.aRe=.35;
+      g.sq=1+.018*br;g.rz=.035*Math.sin(t*.9);g.tilt=.05*Math.sin(t*.7+1);g.aLs=.24+.03*br;g.aRs=.24+.03*br;g.aLe=.08;g.aRe=.08;
       if(t>mem.lookT){mem.lookT=t+1.5+Math.random()*2.5;mem.look=Math.random()<.4?[0,0]:[(Math.random()*2-1)*.8,(Math.random()*2-1)*.5];}
       g.lx=mem.look[0];g.ly=mem.look[1];g.turn=mem.look[0]*.12;
       if(st==="talk"||act==="fd-a-dance"){
         var b=t*Math.PI*2/1.1,s=Math.sin(b),bt=Math.abs(Math.sin(b));
         g.x=.16*s;g.rz=-.11*s;g.y=.12*bt;g.sq=1-.05*(1-bt)+.02;g.tilt=.13*s;g.nod=-.05*bt;
-        g.aLs=1.25+.25*Math.max(0,-s);g.aLe=1.75-.3*Math.max(0,s);g.aLf=.35;
-        g.aRs=1.25+.25*Math.max(0,s);g.aRe=1.75-.3*Math.max(0,-s);g.aRf=.35;
+        g.aLs=1.0+.25*Math.max(0,-s);g.aLe=1.85-.3*Math.max(0,s);g.aLf=.45;
+        g.aRs=1.0+.25*Math.max(0,s);g.aRe=1.85-.3*Math.max(0,-s);g.aRf=.45;
         g.lL=.28*Math.max(0,Math.sin(b+Math.PI/2));g.lR=.28*Math.max(0,-Math.sin(b+Math.PI/2));
         g.lx=0;g.ly=.15;g.turn=.08*s;
         if(st==="talk"){mem.mouthN+=( .2+.8*Math.abs(Math.sin(t*9.3)*Math.sin(t*5.1+1))-mem.mouthN)*.5;g.mo=mem.mouthN;}
       }else if(st==="listen"){
-        g.tilt=.2;g.nod=.06+.05*Math.sin(t*3.6);g.aRs=.55;g.aRe=2.45;g.aRf=.55;g.lx=-.2;g.ly=.2;g.eo=1.12;g.rz=-.04;
+        g.tilt=.2;g.nod=.06+.05*Math.sin(t*3.6);g.aRs=.5;g.aRe=2.4;g.aRf=.7;g.lx=-.2;g.ly=.2;g.eo=1.12;g.rz=-.04;
       }else if(st==="think"){
-        g.tilt=-.14;g.lx=.7;g.ly=.8;g.aLs=.35;g.aLe=2.75;g.aLf=.75;g.chin=1;g.nod=-.08;g.rz=.03*Math.sin(t*1.2);
+        g.tilt=-.14;g.lx=.7;g.ly=.8;g.aLs=.3;g.aLe=2.6;g.aLf=.8;g.chin=1;g.nod=-.08;g.rz=.03*Math.sin(t*1.2);
       }else if(st==="happy"){
         var j=Math.max(0,Math.sin(Math.min(ts/.6,1)*Math.PI));g.y=.55*j;g.sq=1+.08*j-(ts<.12?.08:0);
         g.aLs=2.25;g.aRs=2.25;g.aLe=.45;g.aRe=.45;g.aLf=.4;g.aRf=.4;g.hap=1;g.mo=.35;g.lL=.2*j;g.lR=.2*j;
@@ -193,25 +192,25 @@
       gl.uniform2f(U.uRes,w,h);
       gl.uniformMatrix3fv(U.uRootInv,false,m3(0,P.ry,P.rz));
       gl.uniform3f(U.uRootT,P.x,P.y,0);gl.uniform1f(U.uSq,P.sq);
-      gl.uniformMatrix3fv(U.uHeadInv,false,m3(P.nod,P.turn,P.tilt));
-      gl.uniform3f(U.uHeadC,0,.32,0);
+      gl.uniformMatrix3fv(U.uHeadInv,false,m3(P.nod*.6,P.turn*.6,P.tilt*.55));
+      gl.uniform3f(U.uHeadC,0,.6,0);
       function arm(side,s,e,f){
-        var S=[side*.7,-.82,.05];
+        var S=[side*.86,-.22,.02];
         var u=[side*Math.sin(s),-Math.cos(s),0];u=[u[0]*Math.cos(f),u[1]*Math.cos(f)+0,Math.sin(f)*.9];
         var n=Math.hypot(u[0],u[1],u[2]);u=[u[0]/n,u[1]/n,u[2]/n];
-        var E=[S[0]+u[0]*.5,S[1]+u[1]*.5,S[2]+u[2]*.5];
+        var E=[S[0]+u[0]*.7,S[1]+u[1]*.7,S[2]+u[2]*.7];
         var a2=s+e;var v=[side*Math.sin(a2),-Math.cos(a2),Math.sin(f)*.6];n=Math.hypot(v[0],v[1],v[2]);v=[v[0]/n,v[1]/n,v[2]/n];
-        var H=[E[0]+v[0]*.46,E[1]+v[1]*.46,E[2]+v[2]*.46];
+        var H=[E[0]+v[0]*.6,E[1]+v[1]*.6,E[2]+v[2]*.6];
         return [S,E,H];
       }
       var L=arm(-1,P.aLs,P.aLe,P.aLf),R=arm(1,P.aRs,P.aRe,P.aRf);
-      if(P.chin>.01){var hc=[-.1,-.3,.82];var k2=Math.min(P.chin,1);L[2]=[L[2][0]+(hc[0]-L[2][0])*k2,L[2][1]+(hc[1]-L[2][1])*k2,L[2][2]+(hc[2]-L[2][2])*k2];}
+      if(P.chin>.01){var hc=[-.2,.08,.82];var k2=Math.min(P.chin,1);L[2]=[L[2][0]+(hc[0]-L[2][0])*k2,L[2][1]+(hc[1]-L[2][1])*k2,L[2][2]+(hc[2]-L[2][2])*k2];}
       gl.uniform3fv(U.uSL,L[0]);gl.uniform3fv(U.uEL,L[1]);gl.uniform3fv(U.uHL,L[2]);
       gl.uniform3fv(U.uSR,R[0]);gl.uniform3fv(U.uER,R[1]);gl.uniform3fv(U.uHR,R[2]);
-      gl.uniform3f(U.uFL,-.4,-2.28+P.lL,.12*P.lL/.28);gl.uniform3f(U.uFR,.4,-2.28+P.lR,.12*P.lR/.28);
+      gl.uniform3f(U.uFL,-.47,-2.2+P.lL,.12*P.lL/.28);gl.uniform3f(U.uFR,.47,-2.2+P.lR,.12*P.lR/.28);
       gl.uniform4f(U.uFace,Math.min(P.eo,1.15),Math.min(P.hap,1),P.lx*.6,P.ly*.6);
       gl.uniform4f(U.uMouth,Math.max(P.mo,0),0,0,0);
-      if(headOnly)gl.uniform4f(U.uCam,.2,7.2,5.6,.25);else gl.uniform4f(U.uCam,-.5,9.5,3.35,-.5);
+      if(headOnly)gl.uniform4f(U.uCam,.6,7.2,5.1,.6);else gl.uniform4f(U.uCam,-.42,9.5,3.45,-.45);
       gl.uniform1f(U.uT,t);gl.uniform1f(U.uHeadOnly,headOnly?1:0);
       gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
     }
