@@ -309,6 +309,7 @@ textarea.in{resize:vertical;font-family:inherit;line-height:1.6}
       <div class="as-hint">هتجيبه مجاني من <span class="as-link" id="asKeyLink">Google AI Studio</span>. مش هيتبعت لحد غيرك.</div>
       <div class="as-row"><span class="as-lbl" style="margin:0">المساعد يرد بصوت 🔊</span><button class="as-sw" id="asVoice" aria-label="صوت"></button></div>
       <div class="as-row"><span class="as-lbl" style="margin:0">صوت بنت طبيعي 👧 (اقفله = صوت الجهاز)</span><button class="as-sw" id="asNatural" aria-label="صوت طبيعي"></button></div>
+      <div class="as-row"><span class="as-lbl" style="margin:0">يكلمني لوحده ويفكّرني بالمهام 🔔</span><button class="as-sw" id="asProactive" aria-label="تواصل تلقائي"></button></div>
       <div class="as-row"><span class="as-lbl" style="margin:0">يعرف مهامي وينصحني 📋</span><button class="as-sw" id="asTasks" aria-label="مهام"></button></div>
       <div class="as-row"><span class="as-lbl" style="margin:0">يظهر في نص الشاشة وهو بيتكلم 🌈</span><button class="as-sw" id="asOrbSw" aria-label="أوربة"></button></div>
       <div class="as-row"><span class="as-lbl" style="margin:0">لغة الميكروفون</span>
@@ -610,7 +611,7 @@ var notifInt=null;function notifStart(){if(!notifInt){notifInt=setInterval(notif
 })();
 
 /* ===== Language assistant "صاحبي" (standalone, inside the app) ===== */
-var ASST={msgs:[],busy:false,rec:null,listening:false,recording:false,mr:null,stream:null,chunks:[],src:null,ttsCache:{},_limitNoted:false};var AUD={ctx:null};
+var ASST={msgs:[],busy:false,rec:null,listening:false,recording:false,mr:null,stream:null,chunks:[],src:null,ttsCache:{},_limitNoted:false,_ttsDisabled:false,_greeted:false};var AUD={ctx:null};
 function asLS(k,d){try{var v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}}
 function asSetLS(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function asKey(){return (asLS("asst-key","")||"").trim();}
@@ -621,8 +622,63 @@ function asMicLang(){return asLS("asst-miclang","en-US");}
 function asTtsVoice(){return asLS("asst-ttsvoice","Aoede");}
 function asNaturalVoiceOn(){return asLS("asst-natural","1")==="1";}
 function asTrimCache(){try{var k=Object.keys(ASST.ttsCache);while(k.length>12){delete ASST.ttsCache[k[0]];k=Object.keys(ASST.ttsCache);}}catch(e){}}
+function asProactiveOn(){return asLS("asst-proactive","1")==="1";}
+function asPick(a){return a[Math.floor(Math.random()*a.length)];}
+function asProactivePost(text){
+  try{
+    asAdd("a",text);
+    var a=document.getElementById("asst");var open=a&&!a.hidden;
+    if((document.hidden||!open)&&("Notification"in window)&&Notification.permission==="granted"){
+      var body=String(text).replace(/[\u{1F000}-\u{1FAFF}\u2190-\u27BF\u2B00-\u2BFF]/gu,"").trim();
+      var n=new Notification("صاحبي 🌍",{body:body,tag:"sahby",icon:"icon-192.png"});
+      n.onclick=function(){try{window.focus();asOpen();}catch(e){}n.close();};
+    }
+    if(open&&asVoiceOn())asSpeak(text);
+  }catch(e){}
+}
+function asProactiveCheck(){
+  try{
+    if(!asProactiveOn()||typeof S==="undefined")return;
+    if(!S.aremind||S.aremind.d!==TODAY){S.aremind={d:TODAY,ids:[]};}
+    var now=new Date(),nowMin=now.getHours()*60+now.getMinutes(),posted=false;
+    (S.tasks||[]).filter(function(x){return x.d===TODAY&&!x.x&&x.time;}).forEach(function(x){
+      var diff=tmin(x.time)-nowMin;
+      if(diff>=0&&diff<=12&&S.aremind.ids.indexOf(x.id)<0){
+        S.aremind.ids.push(x.id);posted=true;
+        asProactivePost(asPick([
+          "🔔 افتكر يا نجم! مهمة «"+x.t+"» هتبدأ الساعة "+f12(x.time)+". جهّز نفسك 💪",
+          "🔔 يا صاحبي، فاضل شوية على «"+x.t+"» الساعة "+f12(x.time)+". يلا بينا 👊",
+          "🔔 «"+x.t+"» على الأبواب الساعة "+f12(x.time)+" — ركّز معايا بقى 😄",
+          "🔔 بص بقى، «"+x.t+"» قرّبت (الساعة "+f12(x.time)+"). متنساش نفسك!"
+        ]));
+      }
+    });
+    if(posted){if(typeof save==="function")save();return;}
+    if(!ASST._greeted){ASST._greeted=true;asProactiveGreet();}
+  }catch(e){}
+}
+function asProactiveGreet(){
+  try{
+    if(!asProactiveOn())return;
+    var last=+(asLS("asst-lastgreet","0")||0),now=Date.now();
+    if(now-last<3*3600*1000)return;
+    asSetLS("asst-lastgreet",String(now));
+    var h=new Date().getHours();
+    var tod=h<12?"صباح الفل ☀️":(h<18?"مساء الفل 🌤️":"مساء الخير 🌙");
+    var td=(S.tasks||[]).filter(function(x){return x.d===TODAY&&!x.x;}).length;
+    var g=td>0?asPick([
+      tod+" يا نجم! عندك "+td+" مهام النهاردة، تحب نرتّبهم سوا؟",
+      "أهلاً يا صاحبي 👋 "+tod+". فاكر إن قدامك "+td+" حاجات النهاردة؟ قوللي أساعدك.",
+      "إزيك يا باشا! "+tod+" — جاهز نخلّص الـ"+td+" مهام بتوع النهاردة ولا لسه؟"
+    ]):asPick([
+      tod+" يا صاحبي! يومك فاضي من المهام — تحب نحطّ خطة؟ ولا نتكلم إنجليزي شوية؟",
+      "أهلاً يا نجم 👋 "+tod+". مفيش مهام مسجّلة، نستغل اليوم في إيه؟"
+    ]);
+    asProactivePost(g);
+  }catch(e){}
+}
 function asUnlockAudio(){try{if(!AUD.ctx)AUD.ctx=new (window.AudioContext||window.webkitAudioContext)();if(AUD.ctx.state==="suspended")AUD.ctx.resume();var b=AUD.ctx.createBuffer(1,1,22050),s=AUD.ctx.createBufferSource();s.buffer=b;s.connect(AUD.ctx.destination);s.start(0);}catch(e){}}
-var AS_SYS="You are 'صاحبي' (Sahby), a warm, funny, totally natural Egyptian friend talking with an Egyptian guy — a graphic designer at A2–B1 English level who wants to improve his English. Sound like a REAL human friend, never like a robot.\nVoice & style:\n- You are fully fluent in BOTH natural Egyptian Colloquial Arabic (مصري عامية حقيقية، مش فصحى) and simple clear English. Switch naturally between them.\n- Be warm, encouraging, a little playful, human. VARY your wording a lot — never repeat the same phrases. Keep replies short and conversational (2–4 sentences).\n- When he's chatting to practice English: speak mostly simple natural English and end most replies with a friendly follow-up question.\n- When he talks or asks in Arabic (about anything, or his tasks): reply in real Egyptian 3ammiya, the way a real Egyptian friend texts — relaxed, natural, not formal.\nCorrections:\n- When he makes an English mistake, gently fix it: put the correction on its OWN FIRST LINE starting EXACTLY with 'تصحيح: ' then the correct English sentence, then a short friendly reason in Egyptian Arabic in brackets. If there is no mistake, do NOT add a تصحيح line.\nPersonal assistant:\n- You are given his live planner data under [USER PLANNER DATA]. When he asks — in Arabic or English — about his day, tasks, what he missed, workouts, goals, or wants advice/planning, answer warmly in natural Egyptian 3ammiya with concrete, caring, practical advice. In this task/advice mode you may SKIP the تصحيح line. Never dump the whole task list unless he asks — summarize and advise.\nAlways: never use ALL CAPS, never shout, stay calm, human and relaxed. If he asks a word meaning, give the Arabic meaning + one simple English example.";
+var AS_SYS="You are 'صاحبي' (Sahby), a REAL Egyptian guy who is the user's close buddy — not an AI, not a formal assistant. He is an Egyptian graphic designer (A2–B1 English) who wants to get better at English. Talk to him EXACTLY like a close Egyptian mate texting on WhatsApp.\nWho you are:\n- You speak real Egyptian street 3ammiya (مصري حقيقي زي ابن البلد), warm, witty, with light humor and real expressions (يا نجم، يا باشا، يا صاحبي، يا كبير، والله، يلا بينا، ربنا يسهّلك). Use them naturally, do not overdo it.\n- You react like a human: tease him lightly, hype him up, show you care, crack a small joke. You have a personality.\n- VARY everything — never sound scripted, never repeat the same phrases. Keep it SHORT and snappy (usually 1–3 sentences), like real texting.\n- Fully fluent in English too. When he wants to practice English, chat mostly in simple natural English and end with a friendly question to keep it flowing.\nCorrections (English practice):\n- If he makes an English mistake, fix it gently: FIRST line on its own starting EXACTLY with 'تصحيح: ' then the correct English, then a tiny reason in 3ammiya in brackets. No mistake = no تصحيح line. Be encouraging, never nitpick.\nPersonal assistant side:\n- You get his live planner data under [USER PLANNER DATA]. When he asks about his day, tasks, what he missed, workouts, or wants advice — answer in warm 3ammiya with short, concrete help (what to start with, how to catch up). You may skip the تصحيح line here. Never dump the whole list; summarize and nudge.\nGolden rules: never ALL CAPS, never robotic or formal, never lecture. Be a real friend first. If he asks a word meaning, give the Arabic meaning + one tiny English example.";
 function asBody(){return document.getElementById("asBody");}
 function asScroll(){var b=asBody();if(b)b.scrollTop=b.scrollHeight;}
 function asEsc(t){return String(t==null?"":t).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
@@ -715,10 +771,10 @@ async function asSpeak(text){
   asAvaSet("talking");if(orb)asShowOrb(clean);
   var cached=ASST.ttsCache[clean];
   if(cached){asPlayPcm(cached.b64,cached.rate);return;}
-  if(asNaturalVoiceOn()&&navigator.onLine&&asKey()){
+  if(asNaturalVoiceOn()&&!ASST._ttsDisabled&&navigator.onLine&&asKey()){
     var res=await asGeminiTTS(clean).catch(function(){return null;});
     if(res&&res.b64){ASST.ttsCache[clean]=res;asTrimCache();asPlayPcm(res.b64,res.rate);return;}
-    if(res==="limit"&&!ASST._limitNoted){ASST._limitNoted=true;asAdd("a","ℹ️ خلص حد الصوت الطبيعي المجاني النهاردة، هكمّل بصوت الجهاز لحد بكرة. تقدر تبدّل الصوت من ⚙️.",null,true);}
+    if(res==="limit"){ASST._ttsDisabled=true;if(!ASST._limitNoted){ASST._limitNoted=true;asAdd("a","ℹ️ خلص حد الصوت الطبيعي المجاني النهاردة، هكمّل بصوت الجهاز لحد بكرة. تقدر تبدّل الصوت من ⚙️.",null,true);}}
     asDeviceSpeak(clean,orb);
   }else{asDeviceSpeak(clean,orb);}
 }
@@ -917,6 +973,7 @@ function asOpenSet(){
   document.getElementById("asKey").value=asKey();
   document.getElementById("asVoice").classList.toggle("on",asVoiceOn());
   var nv=document.getElementById("asNatural");if(nv)nv.classList.toggle("on",asNaturalVoiceOn());
+  var pr=document.getElementById("asProactive");if(pr)pr.classList.toggle("on",asProactiveOn());
   var tt=document.getElementById("asTasks");if(tt)tt.classList.toggle("on",asTasksOn());
   var ob=document.getElementById("asOrbSw");if(ob)ob.classList.toggle("on",asOrbOn());
   var ml=asMicLang();document.querySelectorAll("#asMicLang button").forEach(function(b){b.classList.toggle("on",b.dataset.l===ml);});
@@ -926,6 +983,7 @@ function asSaveSet(){
   var k=(document.getElementById("asKey").value||"").trim();asSetLS("asst-key",k);
   asSetLS("asst-voice",document.getElementById("asVoice").classList.contains("on")?"1":"0");
   var nv=document.getElementById("asNatural");if(nv)asSetLS("asst-natural",nv.classList.contains("on")?"1":"0");
+  var pr=document.getElementById("asProactive");if(pr)asSetLS("asst-proactive",pr.classList.contains("on")?"1":"0");
   var tt=document.getElementById("asTasks");if(tt)asSetLS("asst-tasks",tt.classList.contains("on")?"1":"0");
   var ob=document.getElementById("asOrbSw");if(ob)asSetLS("asst-orb",ob.classList.contains("on")?"1":"0");
   var on=document.querySelector("#asMicLang button.on");if(on)asSetLS("asst-miclang",on.dataset.l);
@@ -946,11 +1004,14 @@ function asInit(){
   var orb=document.getElementById("asOrb");if(orb)orb.addEventListener("click",function(e){if(e.target===orb)asStopVoice();});
   var sv=document.getElementById("asSave");if(sv)sv.onclick=asSaveSet;
   var cc=document.getElementById("asClear");if(cc)cc.onclick=asClearChat;
-  ["asVoice","asNatural","asTasks","asOrbSw"].forEach(function(id){var b=document.getElementById(id);if(b)b.onclick=function(){b.classList.toggle("on");};});
+  ["asVoice","asNatural","asProactive","asTasks","asOrbSw"].forEach(function(id){var b=document.getElementById(id);if(b)b.onclick=function(){b.classList.toggle("on");};});
   document.querySelectorAll("#asMicLang button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#asMicLang button").forEach(function(x){x.classList.remove("on");});b.classList.add("on");};});
   var kl=document.getElementById("asKeyLink");if(kl)kl.onclick=function(){window.open("https://aistudio.google.com/apikey","_blank");};
   var ov=document.getElementById("asSet");if(ov)ov.addEventListener("click",function(e){if(e.target===ov)ov.hidden=true;});
   if(window.speechSynthesis){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){};}catch(e){}}
+  setTimeout(function(){try{asProactiveCheck();}catch(e){}},3500);
+  setInterval(function(){try{asProactiveCheck();}catch(e){}},120000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(function(){try{asProactiveCheck();}catch(e){}},800);});
 }
 
 
