@@ -3,7 +3,7 @@
   if(typeof asLS!=="function"){return;}
 
   window.asNaturalVoiceOn=function(){return asLS("asst-natural","1")==="1";};
-  window.asProxyUrl=function(){return (asLS("asst-proxyurl","")||"").trim();};
+  window.asProxyUrl=function(){return (asLS("asst-proxyurl","")||"https://script.google.com/macros/s/AKfycbwvFy19XXH0aqSnxmLnvEhcu12PVwmz7xSzdUcF39iPguI_ThGx05oebMxW99QrYtzU/exec").trim();};
 
   window.asPlayMp3=async function(b64){
     try{
