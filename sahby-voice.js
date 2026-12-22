@@ -1,7 +1,7 @@
 /* فريدة (صاحبي) — إضافة الصوت + الشخصية + مزامنة الشات. v4 */
 (function(){
   if(typeof asLS!=="function"){return;}
-  var VER="v8";
+  var VER="v9";
   var PROXY="https://script.google.com/macros/s/AKfycbwvFy19XXH0aqSnxmLnvEhcu12PVwmz7xSzdUcF39iPguI_ThGx05oebMxW99QrYtzU/exec";
   var NAME="فريدة";
   var LAST={src:"",note:"",ms:0,play:""};
@@ -104,7 +104,7 @@
   function done(){asHideOrb();asAvaSet("happy");setTimeout(function(){asAvaSet("");},1000);}
   function stopCur(){try{if(ASST.src){ASST.src.onended=null;ASST.src.stop();}}catch(e){}try{if(ASST.el){ASST.el.onended=null;ASST.el.pause();ASST.el=null;}}catch(e){}}
   function pcmWav(b64,rate){
-    var pcm=b64bytes(b64),n=pcm.length,u8=new Uint8Array(44+n),dv=new DataView(u8.buffer);rate=rate||24000;
+    var pcm=(typeof b64==="string")?b64bytes(b64):b64,n=pcm.length,u8=new Uint8Array(44+n),dv=new DataView(u8.buffer);rate=rate||24000;
     function w(o,t){for(var i=0;i<t.length;i++)u8[o+i]=t.charCodeAt(i);}
     w(0,"RIFF");dv.setUint32(4,36+n,true);w(8,"WAVEfmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
     dv.setUint32(24,rate,true);dv.setUint32(28,rate*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,"data");dv.setUint32(40,n,true);u8.set(pcm,44);
@@ -204,6 +204,81 @@
     return LV.ready;
   }
   function b64cat(arr){var s="";for(var i=0;i<arr.length;i++)s+=atob(arr[i]);return btoa(s);}
+  /* بث: بيبعت كل حتة صوت أول ما توصل (onChunk) */
+  function asLiveStream(text,onChunk,ctl){
+    if(LV.off>Date.now())return Promise.resolve(null);
+    var job=LV.busy.then(function(){
+      return lvOpen().then(function(ws){
+        return new Promise(function(res){
+          var ch=[],rate=24000,fin0=false;
+          function fin(v){if(fin0)return;fin0=true;LV.onmsg=null;LV.onclose=null;clearTimeout(to);clearTimeout(first);if(ctl)ctl.abort=null;res(v);}
+          function out(){return ch.length?{b64:b64cat(ch),rate:rate}:null;}
+          var to=setTimeout(function(){fin(out());},30000);
+          var first=setTimeout(function(){if(!ch.length){fin(null);lvClose();}},8000);
+          if(ctl)ctl.abort=function(){fin(null);lvClose();};
+          LV.onmsg=function(m){var sc=m.serverContent;if(!sc)return;
+            ((sc.modelTurn||{}).parts||[]).forEach(function(p){var d=p.inlineData||p.inline_data;if(d&&d.data){var mm=/rate=(\d+)/.exec(d.mimeType||d.mime_type||"");if(mm)rate=+mm[1];ch.push(d.data);if(ch.length===1)clearTimeout(first);try{onChunk&&onChunk(d.data,rate);}catch(e){}}});
+            if(sc.turnComplete)fin(out());};
+          LV.onclose=function(){fin(out());};
+          try{ws.send(JSON.stringify({clientContent:{turns:[{role:"user",parts:[{text:text}]}],turnComplete:true}}));}catch(e){fin(null);}
+        });
+      }).catch(function(){return null;});
+    });
+    LV.busy=job.then(function(){},function(){});
+    clearTimeout(LV.idle);LV.idle=setTimeout(lvClose,4*60*1000);
+    return job;
+  }
+  window.asLiveWarm=function(){if(LV.off>Date.now()||!asKey()||!navigator.onLine)return;try{if(!asNaturalVoiceOn())return;}catch(e){}lvOpen().catch(function(){});clearTimeout(LV.idle);LV.idle=setTimeout(lvClose,4*60*1000);};
+
+  /* مشغّل بالبث: كمبيوتر = WebAudio بجدولة متصلة؛ موبايل = عنصر صوت على مقاطع */
+  var SP=null;
+  function spStop(){if(SP){var p=SP;SP=null;p.stopped=true;try{p.ctl.abort&&p.ctl.abort();}catch(e){}
+    p.srcs.forEach(function(x){try{x.onended=null;x.stop();}catch(e){}});
+    if(p.el){try{p.el.onended=null;p.el.pause();}catch(e){}}}}
+  function i16f(u8){var n=u8.length>>1,f=new Float32Array(n),dv=new DataView(u8.buffer,u8.byteOffset,n*2);for(var i=0;i<n;i++)f[i]=dv.getInt16(i*2,true)/32768;return f;}
+  function catU8(a){var n=0,i;for(i=0;i<a.length;i++)n+=a[i].length;var o=new Uint8Array(n),k=0;for(i=0;i<a.length;i++){o.set(a[i],k);k+=a[i].length;}return o;}
+  function quietCut(u8,minB){ /* أهدى نقطة في آخر 0.25ث عشان القطع ميبانش */
+    var n=u8.length>>1,dv=new DataView(u8.buffer,u8.byteOffset,n*2),from=Math.max(minB>>1,n-6000),best=n,bv=1e9,w=120;
+    for(var i=from;i+w<n;i+=40){var s=0;for(var j=0;j<w;j+=8)s+=Math.abs(dv.getInt16((i+j)*2,true));if(s<bv){bv=s;best=i+(w>>1);}}
+    return best*2;}
+  function newPlayer(mode){
+    var p={mode:mode,srcs:[],next:0,live:0,ended:false,stopped:false,acc:[],accN:0,playing:false,el:null,rate:24000,ctl:{},first:true,odd:null};
+    function finish(){if(p.stopped)return;if(SP===p)SP=null;done();}
+    p.check=function(){if(p.stopped)return;if(p.mode==="ctx"){if(p.ended&&p.live<=0)finish();}else{if(!p.playing){if(p.accN&&(p.ended||p.accN>=p.rate*2*(p.first?0.8:0.35)))p.seg();else if(p.ended&&!p.accN)finish();}}};
+    p.push=function(b64,rate){if(p.stopped)return;p.rate=rate||24000;var u8=b64bytes(b64);
+      if(p.odd){u8=catU8([p.odd,u8]);p.odd=null;}if(u8.length&1){p.odd=u8.slice(u8.length-1);u8=u8.slice(0,u8.length-1);}
+      if(!u8.length)return;
+      if(p.mode==="ctx"){var f=i16f(u8),ctx=AUD.ctx,b=ctx.createBuffer(1,f.length,p.rate);b.copyToChannel?b.copyToChannel(f,0):b.getChannelData(0).set(f);
+        var sn=ctx.createBufferSource();sn.buffer=b;sn.connect(ctx.destination);var t=Math.max(ctx.currentTime+(p.first?0.03:0.01),p.next);
+        if(p.first)LAST.play="بث مباشر ✓";p.first=false;sn.start(t);p.next=t+b.duration;p.live++;p.srcs.push(sn);ASST.src=sn;
+        sn.onended=function(){p.live--;var k=p.srcs.indexOf(sn);if(k>=0)p.srcs.splice(k,1);p.check();};}
+      else{p.acc.push(u8);p.accN+=u8.length;p.check();}};
+    p.seg=function(){var all=catU8(p.acc),cut=all.length;
+      if(!p.ended&&all.length>p.rate*2*0.5){cut=quietCut(all,Math.floor(all.length*0.7));}
+      var seg=all.slice(0,cut),rest=all.slice(cut);p.acc=rest.length?[rest]:[];p.accN=rest.length;
+      var wav=pcmWav(seg,p.rate);
+      var el=MOB?elGet():(p.el||new Audio());p.el=el;ASST.el=el;p.playing=true;
+      el.onended=function(){p.playing=false;p.check();};el.onerror=function(){p.playing=false;p.check();};
+      el.src=URL.createObjectURL(new Blob([wav],{type:"audio/wav"}));
+      var pr=el.play();if(pr&&pr.then)pr.then(function(){ELOK=true;if(p.first){LAST.play="بث مقاطع ✓";p.first=false;}}).catch(function(){LAST.play="مقفول — دوس على الشاشة وجرّب تاني";spStop();done();});};
+    p.end=function(){p.ended=true;if(p.odd)p.odd=null;p.check();};
+    return p;
+  }
+  async function asLiveSpeak(clean,t0){
+    stopCur();spStop();
+    var mode="el";
+    if(!MOB){try{await ctxReady();}catch(e){}if(AUD.ctx&&AUD.ctx.state==="running")mode="ctx";}
+    var p=newPlayer(mode);SP=p;var got=false;
+    var r=await asLiveStream(clean,function(b64,rate){if(!got){got=true;LAST.src="Gemini Live";LAST.ms=Date.now()-t0;}p.push(b64,rate);},p.ctl).catch(function(){return null;});
+    if(p.stopped)return true;
+    if(!got||!r){if(SP===p)SP=null;return false;}
+    ASST.ttsCache[clean]=r;asTrimCache();p.end();return true;
+  }
+  var _sv2=window.asStopVoice;
+  window.asStopVoice=function(){spStop();return _sv2.apply(this,arguments);};
+  var _sl=window.asStartListen;
+  if(typeof _sl==="function")window.asStartListen=function(){try{asLiveWarm();}catch(e){}return _sl.apply(this,arguments);};
+
   window.asLiveVoice=function(text){
     if(LV.off>Date.now())return Promise.resolve(null);
     var job=LV.busy.then(function(){
@@ -229,11 +304,11 @@
     var clean=asClean(text);if(!clean)return;
     var orb=asOrbOn();asAvaSet("talking");if(orb)asShowOrb(clean);
     var cached=ASST.ttsCache[clean];
-    if(cached){asPlayCached(cached);return;}
+    if(cached){spStop();asPlayCached(cached);return;}
     var t0=Date.now();LAST={src:"",note:"",ms:0,play:""};
     if(asNaturalVoiceOn()&&navigator.onLine){
-      var lv=await asLiveVoice(clean).catch(function(){return null;});
-      if(lv){LAST.src="Gemini Live";LAST.ms=Date.now()-t0;ASST.ttsCache[clean]=lv;asTrimCache();asPlayCached(lv);return;}
+      var ok=await asLiveSpeak(clean,t0).catch(function(){return false;});
+      if(ok)return;
       var g=await asGemVoice(clean).catch(function(){return null;});
       if(g){LAST.ms=Date.now()-t0;ASST.ttsCache[clean]=g;asTrimCache();asPlayCached(g);return;}
       var p=await asProxyTTS(clean).catch(function(){return null;});
