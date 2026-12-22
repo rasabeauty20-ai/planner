@@ -1,10 +1,13 @@
 /* فريدة (صاحبي) — إضافة الصوت + الشخصية + مزامنة الشات. v4 */
 (function(){
   if(typeof asLS!=="function"){return;}
-  var VER="v4";
+  var VER="v5";
   var PROXY="https://script.google.com/macros/s/AKfycbwvFy19XXH0aqSnxmLnvEhcu12PVwmz7xSzdUcF39iPguI_ThGx05oebMxW99QrYtzU/exec";
   var NAME="فريدة";
-  var LAST={src:"",note:"",ms:0};
+  var LAST={src:"",note:"",ms:0,play:""};
+  var MOB=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||""));
+  var EL=null,ELOK=false,SIL="data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YSADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
+  function elGet(){if(!EL){EL=new Audio();EL.preload="auto";EL.setAttribute("playsinline","");EL.volume=1;}return EL;}
 
   /* ---------- الشخصية ---------- */
   try{
@@ -56,28 +59,52 @@
   function b64bytes(b64){var bin=atob(b64),len=bin.length,u8=new Uint8Array(len);for(var i=0;i<len;i++)u8[i]=bin.charCodeAt(i);return u8;}
   function decode(u8){return new Promise(function(res,rej){try{var p=AUD.ctx.decodeAudioData(u8.buffer.slice(0),res,rej);if(p&&p.catch)p.catch(rej);}catch(e){rej(e);}});}
   function done(){asHideOrb();asAvaSet("happy");setTimeout(function(){asAvaSet("");},1000);}
-  function stopCur(){try{if(ASST.src){ASST.src.onended=null;ASST.src.stop();}}catch(e){}try{if(ASST.el){ASST.el.pause();ASST.el=null;}}catch(e){}}
-  function playEl(list,i){
+  function stopCur(){try{if(ASST.src){ASST.src.onended=null;ASST.src.stop();}}catch(e){}try{if(ASST.el){ASST.el.onended=null;ASST.el.pause();ASST.el=null;}}catch(e){}}
+  function pcmWav(b64,rate){
+    var pcm=b64bytes(b64),n=pcm.length,u8=new Uint8Array(44+n),dv=new DataView(u8.buffer);rate=rate||24000;
+    function w(o,t){for(var i=0;i<t.length;i++)u8[o+i]=t.charCodeAt(i);}
+    w(0,"RIFF");dv.setUint32(4,36+n,true);w(8,"WAVEfmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+    dv.setUint32(24,rate,true);dv.setUint32(28,rate*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,"data");dv.setUint32(40,n,true);u8.set(pcm,44);
+    return u8;
+  }
+  function playEl(list,i,onFail){
     if(i>=list.length){done();return;}
     try{
-      var u8=b64bytes(list[i]);var wav=(u8[0]===82&&u8[1]===73);
-      var el=new Audio(URL.createObjectURL(new Blob([u8],{type:wav?"audio/wav":"audio/mpeg"})));
-      ASST.el=el;el.onended=function(){playEl(list,i+1);};el.onerror=function(){LAST.note="تشغيل فشل";done();};
-      var pr=el.play();if(pr&&pr.catch)pr.catch(function(){LAST.note="الصوت مقفول — دوس على الشاشة";done();});
-    }catch(e){LAST.note="تشغيل فشل";done();}
+      var u8=(typeof list[i]==="string")?b64bytes(list[i]):list[i];var wav=(u8[0]===82&&u8[1]===73);
+      var el=MOB?elGet():new Audio();
+      ASST.el=el;el.onended=function(){playEl(list,i+1);};el.onerror=function(){LAST.play="فشل";done();};
+      el.src=URL.createObjectURL(new Blob([u8],{type:wav?"audio/wav":"audio/mpeg"}));
+      var pr=el.play();
+      if(pr&&pr.then)pr.then(function(){ELOK=true;LAST.play="مباشر ✓";}).catch(function(){if(onFail&&i===0){onFail();}else{LAST.play="مقفول — دوس على الشاشة وجرّب تاني";done();}});
+    }catch(e){LAST.play="فشل";done();}
+  }
+  async function playCtx(parts){
+    try{
+      await ctxReady();
+      var bufs=[];for(var i=0;i<parts.length;i++){bufs.push(await decode((typeof parts[i]==="string")?b64bytes(parts[i]):parts[i]));}
+      LAST.play="ويب أوديو ("+AUD.ctx.state+")";
+      var idx=0;(function next(){if(idx>=bufs.length){done();return;}var sn=AUD.ctx.createBufferSource();sn.buffer=bufs[idx++];sn.connect(AUD.ctx.destination);sn.onended=next;ASST.src=sn;sn.start();})();
+    }catch(e){LAST.play="فشل";done();}
   }
   window.asPlaySeq=async function(parts){
-    try{
-      await ctxReady();stopCur();
-      if(AUD.ctx.state!=="running"){playEl(parts,0);return;}
-      var bufs=[];for(var i=0;i<parts.length;i++){bufs.push(await decode(b64bytes(parts[i])));}
-      var idx=0;(function next(){if(idx>=bufs.length){done();return;}var s=AUD.ctx.createBufferSource();s.buffer=bufs[idx++];s.connect(AUD.ctx.destination);s.onended=next;ASST.src=s;s.start();})();
-    }catch(e){stopCur();playEl(parts,0);}
+    stopCur();
+    if(MOB){playEl(parts,0,function(){playCtx(parts);});return;}
+    try{await ctxReady();}catch(e){}
+    if(!AUD.ctx||AUD.ctx.state!=="running"){playEl(parts,0,function(){playCtx(parts);});return;}
+    playCtx(parts);
+  };
+  var _pcm=window.asPlayPcm;
+  window.asPlayPcm=function(b64,rate){if(MOB){try{asPlaySeq([pcmWav(b64,rate)]);return;}catch(e){}}return _pcm.apply(this,arguments);};
+  var _unl=window.asUnlockAudio;
+  window.asUnlockAudio=function(){
+    try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(e){}
+    try{if(_unl)_unl.apply(this,arguments);}catch(e){}
+    if(MOB&&!ELOK){try{var el=elGet();if(el.paused){el.src=SIL;var p=el.play();if(p&&p.then)p.then(function(){ELOK=true;}).catch(function(){});}}catch(e){}}
   };
   window.asPlayMp3=function(b64){return asPlaySeq([b64]);};
   window.asPlayCached=function(c){if(c.parts)asPlaySeq(c.parts);else if(c.mp3)asPlaySeq([c.mp3]);else asPlayPcm(c.b64,c.rate);};
   var _stop=window.asStopVoice;
-  if(typeof _stop==="function"){window.asStopVoice=function(){try{if(ASST.el){ASST.el.pause();ASST.el=null;}}catch(e){}return _stop.apply(this,arguments);};}
+  if(typeof _stop==="function"){window.asStopVoice=function(){try{if(ASST.el){ASST.el.onended=null;ASST.el.pause();ASST.el=null;}}catch(e){}return _stop.apply(this,arguments);};}
 
   /* ---------- مصادر الصوت ---------- */
   window.asProxyTTS=async function(text){
@@ -118,7 +145,7 @@
     var orb=asOrbOn();asAvaSet("talking");if(orb)asShowOrb(clean);
     var cached=ASST.ttsCache[clean];
     if(cached){asPlayCached(cached);return;}
-    var t0=Date.now();LAST={src:"",note:"",ms:0};
+    var t0=Date.now();LAST={src:"",note:"",ms:0,play:""};
     if(asNaturalVoiceOn()&&navigator.onLine){
       var g=await asGemVoice(clean).catch(function(){return null;});
       if(g){LAST.ms=Date.now()-t0;ASST.ttsCache[clean]=g;asTrimCache();asPlayCached(g);return;}
@@ -171,8 +198,8 @@
       btn.onclick=async function(){
         asUnlockAudio();res.textContent="بجرّب…";
         var phrase="أهلاً، أنا "+NAME+". الصوت شغّال تمام.";delete ASST.ttsCache[asClean(phrase)];
-        await asSpeak(phrase);
-        res.textContent="الإصدار "+VER+" · المصدر: "+(LAST.src||"؟")+(LAST.ms?" · "+(LAST.ms/1000).toFixed(1)+"ث":"")+(LAST.note?" · "+LAST.note:"")+" · السماعة: "+(AUD.ctx?AUD.ctx.state:"—");
+        await asSpeak(phrase);await new Promise(function(z){setTimeout(z,1500);});
+        res.textContent="الإصدار "+VER+" · المصدر: "+(LAST.src||"؟")+(LAST.ms?" · "+(LAST.ms/1000).toFixed(1)+"ث":"")+(LAST.note?" · "+LAST.note:"")+" · التشغيل: "+(LAST.play||"—")+" · "+(MOB?"موبايل":"كمبيوتر");
       };
       if(anchor&&anchor.parentNode){anchor.parentNode.insertBefore(res,anchor.nextSibling);anchor.parentNode.insertBefore(btn,anchor.nextSibling);}
       else{set.appendChild(btn);set.appendChild(res);}
