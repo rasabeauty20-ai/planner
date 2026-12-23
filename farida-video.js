@@ -1,4 +1,4 @@
-/* فريدة — الشخصية الفيديو + البوق بياخد شكل الحرف اللي بيتنطق (أشكال من فيديو Kling). v5 */
+/* فريدة — الشخصية الفيديو + البوق بياخد شكل الحرف اللي بيتنطق (أشكال من فيديو Kling). v6 */
 (function(){
   if(window.__fdv)return;window.__fdv=1;
   var stage=document.getElementById("fdStage"),head=document.getElementById("fdHead");
@@ -109,7 +109,7 @@
     function size(){var rw=cv.offsetWidth,rh=cv.offsetHeight;if(!rw)return false;var d=Math.min(window.devicePixelRatio||1,2);var w=Math.round(rw*d),h=Math.round(rh*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}gl.viewport(0,0,cv.width,cv.height);return true;}
     function one(v,k){if(!v||v.readyState<2||k<=0)return;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v);gl.uniform1f(uk,k);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
     /* برنامج البوق */
-    var MV="attribute vec2 p;varying vec2 q;varying vec2 f;uniform vec4 R;uniform vec4 c;void main(){q=vec2(p.x*.5+.5,.5-p.y*.5);f=R.xy+q*R.zw;vec2 s=(f-c.xy)/c.zw;gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0.,1.);}";
+    var MV="attribute vec2 p;varying vec2 q;varying vec2 f;uniform mediump vec4 R;uniform vec4 c;void main(){q=vec2(p.x*.5+.5,.5-p.y*.5);f=R.xy+q*R.zw;vec2 s=(f-c.xy)/c.zw;gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0.,1.);}";
     var MF="precision mediump float;varying vec2 q;varying vec2 f;uniform sampler2D t;uniform sampler2D m;uniform vec4 R;uniform float i0;uniform float i1;uniform float fr;uniform float n;uniform vec3 r0;uniform vec3 r1;uniform float k;uniform vec2 w0;uniform vec2 w1;"+
       "vec3 sm(vec2 o){vec2 z=R.xy+R.zw*(.5+.45*o);return texture2D(t,vec2(z.x,z.y*.5)).rgb;}"+
       "vec2 wp(vec2 s){vec2 d=q-.5;float rr=length(d*2.);vec2 sc=mix(vec2(1.),s,1.-smoothstep(.55,1.,rr));return clamp(.5+d/sc,vec2(.01),vec2(.99));}"+
