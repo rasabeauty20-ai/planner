@@ -73,7 +73,7 @@
     var tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
     [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(function(k){gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);});
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    function size(){var r=cv.getBoundingClientRect();if(!r.width)return false;var d=Math.min(window.devicePixelRatio||1,2);var w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}gl.viewport(0,0,cv.width,cv.height);return true;}
+    function size(){var rw=cv.offsetWidth,rh=cv.offsetHeight;if(!rw)return false;var d=Math.min(window.devicePixelRatio||1,2);var w=Math.round(rw*d),h=Math.round(rh*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}gl.viewport(0,0,cv.width,cv.height);return true;}
     function one(v,k){if(!v||v.readyState<2||k<=0)return;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v);gl.uniform1f(uk,k);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
     /* برنامج البوق */
     var MV="attribute vec2 p;varying vec2 q;varying vec2 f;uniform vec4 R;uniform vec4 c;void main(){q=vec2(p.x*.5+.5,.5-p.y*.5);f=R.xy+q*R.zw;vec2 s=(f-c.xy)/c.zw;gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0.,1.);}";
