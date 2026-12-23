@@ -1,4 +1,4 @@
-/* فريدة — الشخصية الفيديو + البوق بياخد شكل الحرف اللي بيتنطق (أشكال من فيديو Kling). v4 */
+/* فريدة — الشخصية الفيديو + البوق بياخد شكل الحرف اللي بيتنطق (أشكال من فيديو Kling). v5 */
 (function(){
   if(window.__fdv)return;window.__fdv=1;
   var stage=document.getElementById("fdStage"),head=document.getElementById("fdHead");
@@ -69,21 +69,22 @@
   }
   /* نماذج الحروف في مساحة (فرق النطاقات): آ ، و ، ي ، م */
   var PROTO=[[3,-33],[-3.5,-19],[-22,0],[-26,-7]];
-  var W=[1,0,0,0,0,0,0,0],MO={a:0,b:0,fr:0},LV=0,VW=[.25,.25,.25,.25];
+  var PK=-40,W=[1,0,0,0,0,0,0,0],MO={a:0,b:0,fr:0},LV=0,VW=[.25,.25,.25,.25];
   function sig(x){return 1/(1+Math.exp(-x));}
   function mouth(now,dt){var R=rawLevel(now);
     if(R)lastAud=now;
-    var o=R&&R.r>0?Math.max(0,Math.min(1,(20*Math.log(R.r)/Math.LN10+44)/30)):0;
+    var db=R&&R.r>0?20*Math.log(R.r)/Math.LN10:-90;if(db>PK)PK=db;else PK=Math.max(-40,PK-dt*6);var o=R&&R.r>0?Math.max(0,Math.min(1,(db-PK+20)/16)):0;
     LV+=(o-LV)*Math.min(1,dt*(o>LV?30:16));
     var fr=0;
     if(R&&R.f){var vw=PROTO.map(function(p){var dx=(R.f[0]-p[0])/7,dy=(R.f[1]-p[1])/7;return Math.exp(-(dx*dx+dy*dy)/2)+.02;}),sm=vw[0]+vw[1]+vw[2]+vw[3];
       for(var q=0;q<4;q++)VW[q]+=(vw[q]/sm-VW[q])*Math.min(1,dt*22);fr=sig((R.f[2]+4)/3);}
     var sil=1-Math.min(1,LV*8),sp=1-sil,v=(1-fr)*sp;
     var T=[0,0,0,0,0,0,0,0];
-    T[0]=sil+v*VW[3];
-    var a=v*VW[0];T[1]+=a*Math.max(0,1-Math.abs(LV-.2)/.3);T[2]+=a*Math.max(0,1-Math.abs(LV-.55)/.3);T[3]+=a*Math.max(0,Math.min(1,(LV-.55)/.3));
-    var u=v*VW[1];T[4]+=u*Math.max(0,1-LV/.6);T[5]+=u*Math.min(1,LV/.6);
-    T[6]+=v*VW[2];T[7]+=fr*sp;
+    var vb=[VW[0]+.6,VW[1]*.8,VW[2]*.8,VW[3]*.6],vs=vb[0]+vb[1]+vb[2]+vb[3];
+    T[0]=sil+v*vb[3]/vs;
+    var a=v*vb[0]/vs;T[1]+=a*Math.max(0,1-Math.abs(LV-.2)/.3);T[2]+=a*Math.max(0,1-Math.abs(LV-.55)/.3);T[3]+=a*Math.max(0,Math.min(1,(LV-.55)/.3));
+    var u=v*vb[1]/vs;T[4]+=u*Math.max(0,1-LV/.6);T[5]+=u*Math.min(1,LV/.6);
+    T[6]+=v*vb[2]/vs;T[7]+=fr*sp;
     var tot=0;for(var c=0;c<8;c++)tot+=T[c];if(tot<1e-4){T[0]=1;tot=1;}
     var best1=0,best2=1;for(c=0;c<8;c++){W[c]+=(T[c]/tot-W[c])*Math.min(1,dt*18);}
     for(c=0;c<8;c++)if(W[c]>W[best1])best1=c;best2=best1===0?1:0;for(c=0;c<8;c++)if(c!==best1&&W[c]>W[best2])best2=c;
