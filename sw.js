@@ -1,5 +1,5 @@
-const CACHE="rt-planner-v22";
-const SHELL=["./","./index.html","./manifest.json"];
+const CACHE="rt-planner-v23";
+const SHELL=["./","./index.html","./manifest.json","./dash-skin.css?v=1","./dash-skin.js?v=1","./dash-scene-day.webp","./dash-scene-night.webp","./dash-font-ar-400.woff2","./dash-font-ar-500.woff2","./dash-font-ar-600.woff2","./dash-font-ar-700.woff2","./dash-font-la-400.woff2","./dash-font-la-500.woff2","./dash-font-la-600.woff2","./dash-font-la-700.woff2"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{
