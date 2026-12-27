@@ -727,3 +727,21 @@
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(boot,1500)});else setTimeout(boot,1500);
   window.vpPushTest=function(){return post({a:"test"})};
 })();
+/* إظهار الشكل الجديد على طول (من غير ما القديم يبان الأول) + فريدة ترد أسرع (بنجهّز صوتها قبل ما تبعت) */
+(function(){
+  if(window.__vpReady)return;window.__vpReady=1;
+  var de=document.documentElement;
+  function ready(){var h=document.getElementById("vpHost");if(h&&h.shadowRoot&&h.shadowRoot.querySelector(".app")){
+      requestAnimationFrame(function(){requestAnimationFrame(function(){de.classList.add("vp-on");try{var bg=getComputedStyle(document.body).backgroundColor;if(bg&&bg!=="rgba(0, 0, 0, 0)")localStorage.setItem("vp-bg",bg)}catch(e){}})});
+      new MutationObserver(function(){try{var bg=getComputedStyle(document.body).backgroundColor;if(bg&&bg!=="rgba(0, 0, 0, 0)")localStorage.setItem("vp-bg",bg)}catch(e){}}).observe(document.body,{attributes:true,attributeFilter:["style"]});return}
+    setTimeout(ready,40)}
+  ready();setTimeout(function(){de.classList.add("vp-on")},5000);
+  /* فريدة: نفتح خط الصوت بدري عشان الرد يطلع بسرعة */
+  var lastW=0;function warm(){var n=Date.now();if(n-lastW<20000)return;lastW=n;try{if(typeof window.asLiveWarm==="function")window.asLiveWarm()}catch(e){}}
+  function hook(){var o=window.asOpen;if(typeof o!=="function")return setTimeout(hook,500);if(o.__vpw)return;var w=function(){var r=o.apply(this,arguments);warm();return r};w.__vpw=1;window.asOpen=w}
+  hook();
+  document.addEventListener("focusin",function(e){if(e.target&&e.target.id==="asIn")warm()},true);
+  document.addEventListener("input",function(e){if(e.target&&e.target.id==="asIn")warm()},true);
+  document.addEventListener("pointerdown",function(e){var t=e.target;if(t&&t.closest&&t.closest("#fdHead,#asstFab,.fd-hbub,#asst"))warm()},true);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden){var a=document.getElementById("asst");if(a&&!a.hidden)warm()}});
+})();
