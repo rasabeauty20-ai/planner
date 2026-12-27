@@ -1,7 +1,7 @@
 /* المخطط — التنقل بالسحب على الموبايل: حرّك صباعك يمين أو شمال تتنقل بين الصفحات */
 (function(){
   if(window.__vpSwipe)return;window.__vpSwipe=1;
-  var ORDER=["home","cal","study","miss","nb","gym","goals","work","rules","look","week","vision","games"];
+  var ORDER=["home","cal","study","miss","nb","gym","goals","look","week","vision","games"];
   var NAMES={home:["الرئيسية","Home"],cal:["التقويم","Calendar"],study:["المذاكرة","Study"],miss:["اللي فاتني","Missed"],nb:["الدفتر","Notebook"],gym:["التمرين","Workout"],goals:["الأهداف","Goals"],work:["الأعمال","Work"],rules:["القواعد","Rules"],look:["المظهر","Appearance"],week:["أسبوعي","My week"],vision:["لوحة الأحلام","Vision"],games:["الألعاب","Games"]};
   function boot(){
     var host=document.getElementById("vpHost");if(!host||!host.shadowRoot){return setTimeout(boot,300)}
@@ -264,4 +264,13 @@
   function tick(){show()}
   function boot(){if(!document.getElementById("fdHead"))return setTimeout(boot,500);setTimeout(tick,1500);setInterval(tick,30000);document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(tick,800)})}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+/* شيل قائمة الأعمال وقائمة القواعد من الواجهة (البيانات نفسها متمسحتش) */
+(function(){
+  if(window.__vpHideWR)return;window.__vpHideWR=1;
+  function boot(){var h=document.getElementById("vpHost");if(!h||!h.shadowRoot)return setTimeout(boot,300);var R=h.shadowRoot;
+    var st=document.createElement("style");st.textContent='[data-go="work"],[data-go="rules"],#p-work,#p-rules{display:none!important}';R.appendChild(st);
+    function chk(){var p=R.querySelector("#p-work.on,#p-rules.on");if(p){var b=document.createElement("button");b.dataset.go="home";b.hidden=true;R.appendChild(b);b.click();b.remove()}}
+    ["p-work","p-rules"].forEach(function(id){var p=R.getElementById(id);if(p)new MutationObserver(chk).observe(p,{attributes:true,attributeFilter:["class"]})});chk()}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(boot,400)});else setTimeout(boot,400);
 })();
