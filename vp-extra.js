@@ -318,6 +318,7 @@
       math:'<path d="M5 7h6M8 4v6M14 7h5M5 17l5-5M10 17l-5-5M14 15h5M14 19h5"/>',
       sim:'<circle cx="8" cy="8" r="4"/><circle cx="16" cy="8" r="4"/><circle cx="8" cy="16" r="4"/><circle cx="16" cy="16" r="4"/>',
       lo:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',
+      ws:'<path d="M6 3v15a3 3 0 0 0 6 0V3M14 3v15a3 3 0 0 0 6 0V3M5 3h8M13 3h8M6 12h6M14 15h6"/>',
       ms:'<circle cx="12" cy="13" r="6"/><path d="M12 3v4M12 19v2M4 13H2M22 13h-2M6.3 7.3 5 6M17.7 7.3 19 6"/><circle cx="10" cy="11" r="1.2" fill="currentColor"/>'
     };
     var svg=function(k,s){return '<svg viewBox="0 0 24 24" width="'+(s||20)+'" height="'+(s||20)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICO[k]+'</svg>'};
@@ -350,14 +351,15 @@
         {n:4,k:5,d:T("4×4 أصعب","Harder 4×4")},{n:5,k:4,d:T("5×5","5×5")},{n:3,k:3,x:1,d:T("الضغطة بتقلب الأركان مش الجنب","A tap flips the diagonals instead")},
         {n:5,k:6,d:T("5×5 أصعب","Harder 5×5")},{n:4,k:5,x:1,d:T("4×4 بالأركان","4×4 diagonal")},{n:5,k:8,d:T("5×5 صعب","5×5 hard")},
         {n:6,k:7,d:T("6×6","6×6")},{n:5,k:6,x:1,d:T("5×5 بالأركان","5×5 diagonal")},{n:6,k:10,d:T("الأخير: 6×6 صعب","Final: hard 6×6")}],
+      ws:[{c:3,e:2,d:T("3 ألوان — للتسخين","3 colours — warm-up")},{c:4,e:2,d:T("4 ألوان","4 colours")},{c:5,e:2,d:T("5 ألوان","5 colours")},{c:6,e:2,d:T("6 ألوان","6 colours")},{c:4,e:1,d:T("أنبوبة فاضية واحدة بس","Only one empty tube")},{c:7,e:2,d:T("7 ألوان","7 colours")},{c:5,e:2,hid:1,d:T("الألوان اللي تحت مستخبية، وبتبان لما توصلها","Lower colours are hidden until you reach them")},{c:8,e:2,d:T("8 ألوان","8 colours")},{c:6,e:1,d:T("6 ألوان وأنبوبة فاضية واحدة","6 colours, one empty tube")},{c:9,e:2,d:T("9 ألوان","9 colours")},{c:8,e:2,hid:1,d:T("8 ألوان ومستخبية","8 hidden colours")},{c:10,e:2,cap:5,d:T("الأخير: 10 ألوان وكل أنبوبة بتشيل 5","Final: 10 colours, tubes hold 5")}],
       ms:[{r:6,c:6,m:4},{r:7,c:7,m:6},{r:8,c:8,m:9},{r:8,c:8,m:11},{r:9,c:9,m:12},{r:10,c:8,m:14},{r:10,c:10,m:16},{r:12,c:9,m:19},{r:12,c:10,m:22},{r:14,c:10,m:26},{r:14,c:10,m:30},{r:16,c:10,m:36}]
     };
     L.ms.forEach(function(x){x.d=T(x.r+"×"+x.c+" وفيه "+x.m+" ألغام",x.r+"×"+x.c+" with "+x.m+" mines")});
-    var LIST=[["pz",T("بازل الصورة","Picture puzzle")],["mem",T("الذاكرة","Memory")],["sud",T("سودوكو","Sudoku")],["g48","2048"],["math",T("حساب سريع","Quick math")],["sim",T("ذاكرة الألوان","Colour memory")],["lo",T("اطفي النور","Lights out")],["ms",T("كاسحة الألغام","Minesweeper")]];
+    var LIST=[["pz",T("بازل الصورة","Picture puzzle")],["mem",T("الذاكرة","Memory")],["sud",T("سودوكو","Sudoku")],["g48","2048"],["math",T("حساب سريع","Quick math")],["sim",T("ذاكرة الألوان","Colour memory")],["lo",T("اطفي النور","Lights out")],["ms",T("كاسحة الألغام","Minesweeper")],["ws",T("رتّب الألوان","Colour sort")]];
     var HEAD={mem:[T("لعبة الذاكرة","Memory"),T("اقلب كارتين ولاقي الأشكال اللي شبه بعض","Flip two cards and find matching pairs")],sud:[T("سودوكو","Sudoku"),T("كل صف وعمود ومربع فيه كل الأرقام من غير تكرار","Every row, column and box holds each number once")],
       g48:["2048",T("زق المربعات، كل رقمين زي بعض بيتجمعوا","Slide tiles; equal numbers merge")],math:[T("حساب سريع","Quick math"),T("جاوب أكتر عدد صح في دقيقة","As many right answers as you can in a minute")],
       sim:[T("ذاكرة الألوان","Colour memory"),T("شوف الألوان بتنوّر وكرّرها بنفس الترتيب","Watch the colours light up, then repeat them")],lo:[T("اطفي النور","Lights out"),T("خلّي كل المربعات مطفية بأقل ضغطات","Turn every light off in as few taps as you can")],
-      ms:[T("كاسحة الألغام","Minesweeper"),T("افتح كل المربعات من غير ما تدوس على لغم. الرقم بيقولك كام لغم جنبه","Open every safe square; numbers count nearby mines")]};
+      ws:[T("رتّب الألوان","Colour sort"),T("صب الألوان لحد ما كل أنبوبة يبقى فيها لون واحد بس","Pour until every tube holds a single colour")],ms:[T("كاسحة الألغام","Minesweeper"),T("افتح كل المربعات من غير ما تدوس على لغم. الرقم بيقولك كام لغم جنبه","Open every safe square; numbers count nearby mines")]};
     /* ---------- styles ---------- */
     var st=document.createElement("style");
     st.textContent=".gmTabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 16px 14px}.gmTabs::-webkit-scrollbar{display:none}"+
@@ -404,6 +406,9 @@
       ".msG button.o{background:var(--card);box-shadow:none}.msG button.f{background:color-mix(in srgb,#f2b53c 45%,var(--card2))}.msG button.b{background:#d8455d}.msG .n1{color:#3f7fb4}.msG .n2{color:#4f9a4a}.msG .n3{color:#d8455d}.msG .n4{color:#6b4fb0}.msG .n5{color:#a0522d}.msG .n6{color:#2a9d8f}.msG .n7,.msG .n8{color:#333}"+
       ".msMode{display:flex;gap:8px;justify-content:center;margin-top:12px}.msMode button{min-height:46px;padding:0 18px;border-radius:99px;background:var(--card2);font-weight:700}.msMode button.on{background:var(--pill);color:var(--pillInk)}"+
       ".gPick{display:flex;justify-content:center;margin-top:12px}"+
+      ".wsG{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:16px 10px;padding:16px 0 4px;min-height:300px}.wsT{width:46px;display:flex;flex-direction:column-reverse;justify-content:flex-start;gap:2px;padding:4px 4px 6px;border:3px solid color-mix(in srgb,var(--ink) 30%,transparent);border-top-width:0;border-radius:4px 4px 24px 24px;background:color-mix(in srgb,var(--card) 60%,transparent);transition:transform .18s cubic-bezier(.3,1.4,.5,1),box-shadow .2s;position:relative}"+
+      ".wsT i{display:block;height:32px;flex:none;border-radius:5px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.25)}.wsT i:first-child{border-radius:5px 5px 18px 18px}.wsT i.hid{background:repeating-linear-gradient(45deg,#9a95a3,#9a95a3 5px,#88838f 5px,#88838f 10px);color:#fff;font-weight:800;font-style:normal;display:grid;place-items:center}"+
+      ".wsT.sel{transform:translateY(-16px);box-shadow:0 10px 18px rgba(0,0,0,.18)}.wsT.hint{box-shadow:0 0 0 3px var(--acc);animation:wsH 1s ease-in-out infinite}@keyframes wsH{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 40%,transparent)}}.wsT.hfrom{transform:translateY(-8px)}.wsT.ok{border-color:#7fb56a}.wsT.ok::after{content:\"✓\";position:absolute;top:-24px;left:50%;transform:translateX(-50%);color:#7fb56a;font-weight:800}.wsT.pour i:last-child{animation:g4n .3s}.wsT.no{animation:mmBad .35s}"+
       "@media (min-width:900px){.gW{margin-inline:28px}.gmTabs{padding-inline:28px}}";
     R.appendChild(st);
     /* ---------- shell: tabs + panels ---------- */
@@ -690,6 +695,56 @@
         if(b.dataset.msm){mode=b.dataset.msm;P.querySelectorAll("[data-msm]").forEach(function(x){x.classList.toggle("on",x===b)});return}$("msWin").classList.remove("on");start()},true);
     })();
 
+    /* =========================== WATER SORT (رتّب الألوان) =========================== */
+    (function(){
+      var id="ws",D=L.ws,COL=["#e9548a","#f2b53c","#4f8fd8","#5fb24f","#9c6fe0","#f07b3b","#20a8a0","#e3d84a","#8b5a3c","#56607a"];
+      var P=panel(id,card(id,stat("wsM",T("حركة","moves"))+stat("wsU",T("رجوع","undos"))+stat("wsH",T("مساعدة","hints")),'<button class="btn lt" data-wsu aria-label="'+T("رجوع خطوة","Undo")+'">↩︎</button><button class="btn lt" data-wsh aria-label="'+T("مساعدة","Hint")+'">💡</button><button class="btn" data-wsnew>'+T("من الأول","Restart")+'</button>','<div class="wsG" id="wsG"></div>','<p class="mute sm" style="text-align:center;margin:10px 0 0">'+T("دوس على أنبوبة، وبعدين على اللي عاوز تصب فيها. اللون بيتصب بس فوق نفس اللون أو في أنبوبة فاضية","Tap a tube, then the tube to pour into. Colour only pours onto the same colour or into an empty tube")+'</p>'));
+      var lv=curLv(id,D.length),g=null,sel=-1,hint=null,plan=null,KEY="vp-g3-ws";
+      function d(){return D[lv-1]}
+      function C(){return d().cap||4}
+      function cols(ts){return ts.map(function(t){return t.map(function(b){return b[0]})})}
+      function solve(tubes,Cp,limit){var seen={},nodes=0,path=[];
+        function key(ts){return ts.map(function(t){return t.join(",")}).sort().join("|")}
+        function done(ts){return ts.every(function(t){return !t.length||(t.length===Cp&&t.every(function(x){return x===t[0]}))})}
+        function rec(ts){if(done(ts))return true;if(++nodes>limit)return false;var k=key(ts);if(seen[k])return false;seen[k]=1;var mv=[];
+          for(var a=0;a<ts.length;a++){var A=ts[a];if(!A.length)continue;var c=A[A.length-1],r=0;for(var i=A.length-1;i>=0&&A[i]===c;i--)r++;if(r===A.length&&A.length===Cp)continue;var te=false;
+            for(var b=0;b<ts.length;b++){if(a===b)continue;var B=ts[b];if(B.length>=Cp)continue;if(!B.length){if(r===A.length||te)continue;te=true;mv.push([a,b,2])}else if(B[B.length-1]===c)mv.push([a,b,(Cp-B.length>=r)?0:1])}}
+          mv.sort(function(x,y){return x[2]-y[2]});
+          for(var m=0;m<mv.length;m++){var a2=mv[m][0],b2=mv[m][1],nt=ts.map(function(t){return t.slice()}),A2=nt[a2],B2=nt[b2],c2=A2[A2.length-1];while(A2.length&&A2[A2.length-1]===c2&&B2.length<Cp)B2.push(A2.pop());
+            path.push([a2,b2]);if(rec(nt))return true;path.pop();if(nodes>limit)return false}return false}
+        return rec(tubes.map(function(t){return t.slice()}))?path.slice():null}
+      function gen(){var D_=d(),c=D_.c,e=D_.e,Cp=C();for(var round=0;round<4;round++,e++){for(var k=0;k<14;k++){var balls=[];for(var i=0;i<c;i++)for(var j=0;j<Cp;j++)balls.push(i);shuf(balls);var t=[];for(i=0;i<c;i++)t.push(balls.slice(i*Cp,i*Cp+Cp));
+          if(t.some(function(x){return x.every(function(y){return y===x[0]})}))continue;for(i=0;i<e;i++)t.push([]);if(solve(t,Cp,25000))return t}}return null}
+      function reveal(){g.t.forEach(function(t){if(t.length)t[t.length-1][1]=1})}
+      function start(){var D_=d(),t=gen();if(!t)t=[];var shuffled=shuf(COL.slice(0,10).map(function(_,i){return i})).slice(0,D_.c);
+        g={t:t.map(function(tb){return tb.map(function(x){return [shuffled[x],D_.hid?0:1]})}),m:0,u:0,h:0,hist:[],over:false};reveal();sel=-1;hint=null;plan=null;draw();keep()}
+      function keep(){LSset(KEY,g&&!g.over?{lv:lv,t:g.t,m:g.m,u:g.u,h:g.h,hist:g.hist.slice(-30)}:null)}
+      function draw(){var Cp=C(),hp=Cp*34+18;
+        $("wsG").innerHTML=g.t.map(function(t,i){var full=t.length===Cp&&t.every(function(b){return b[0]===t[0][0]});
+          return '<button class="wsT'+(i===sel?" sel":"")+(full?" ok":"")+(hint&&(hint[0]===i||hint[1]===i)?" hint":"")+(hint&&hint[0]===i?" hfrom":"")+'" data-ws="'+i+'" style="height:'+hp+'px" aria-label="'+T("أنبوبة ","Tube ")+(i+1)+'">'+
+            t.map(function(b,k){return b[1]?'<i style="background:'+COL[b[0]]+'"></i>':'<i class="hid">?</i>'}).join("")+'</button>'}).join("");
+        $("wsM").textContent=g.m;$("wsU").textContent=g.u;$("wsH").textContent=g.h;lvBar(id,$("wsLV"),lv)}
+      function canPour(a,b){var Cp=C(),A=g.t[a],B=g.t[b];if(a===b||!A.length||B.length>=Cp)return false;return !B.length||B[B.length-1][0]===A[A.length-1][0]}
+      function won(){var Cp=C();return g.t.every(function(t){return !t.length||(t.length===Cp&&t.every(function(b){return b[0]===t[0][0]}))})}
+      function tap(i){if(!g||g.over)return;ac();
+        if(sel<0){if(!g.t[i].length)return;sel=i;tone(520,.05,"sine",.06);draw();return}
+        if(sel===i){sel=-1;draw();return}
+        if(!canPour(sel,i)){var tb=R.querySelector('[data-ws="'+i+'"]');tone(190,.12,"triangle",.08);if(g.t[i].length){sel=i;draw()}else{if(tb){tb.classList.add("no");setTimeout(function(){tb.classList.remove("no")},350)}}return}
+        if(plan&&plan.length&&plan[0][0]===sel&&plan[0][1]===i)plan.shift();else plan=null;
+        g.hist.push(JSON.stringify(g.t));var A=g.t[sel],B=g.t[i],c=A[A.length-1][0],Cp=C(),n=0;while(A.length&&A[A.length-1][0]===c&&B.length<Cp){var b=A.pop();b[1]=1;B.push(b);n++}
+        g.m++;reveal();var to=i;sel=-1;hint=null;draw();var el=R.querySelector('[data-ws="'+to+'"]');if(el){el.classList.add("pour");setTimeout(function(){el.classList.remove("pour")},380)}tone(420+n*90,.12,"sine",.08);
+        var tt=g.t[to];if(tt.length===Cp&&tt.every(function(b){return b[0]===tt[0][0]}))setTimeout(function(){tone(988,.15,"sine",.1)},120);
+        if(won()){g.over=true;LSset(KEY,null);var stars=g.h===0&&g.u<=3?3:g.h<=1?2:1;return setTimeout(function(){finish(id,$("wsWin"),{win:true,stars:stars,lv:lv,line:g.m+T(" حركة"," moves")+(g.h?T(" · "," · ")+g.h+T(" مساعدة"," hints"):"")})},350)}keep()}
+      function undo(){if(!g||g.over||!g.hist.length)return;plan=null;g.t=JSON.parse(g.hist.pop());g.u++;sel=-1;hint=null;draw();keep()}
+      function doHint(){if(!g||g.over)return;var p=plan&&plan.length?plan:solve(cols(g.t),C(),30000);plan=p?p.slice():null;if(!p||!p.length){var t=$("toast");if(t){t.innerHTML="<div><b>"+T("مفيش حل من هنا","No solution from here")+"</b><div class=\"mute sm\">"+T("ارجع خطوة أو ابدأ من الأول","Undo a step or restart")+"</div></div>";t.classList.add("on");setTimeout(function(){t.classList.remove("on")},2400)}return}
+        g.h++;hint=p[0];sel=-1;draw();keep()}
+      function resume(){var s=LSget(KEY);if(!s||s.lv!==lv||!s.t)return false;g={t:s.t,m:s.m||0,u:s.u||0,h:s.h||0,hist:s.hist||[],over:false};sel=-1;hint=null;draw();return true}
+      G.ws={pick:function(l){lv=l;setLv(id,l);LSset(KEY,null);$("wsWin").classList.remove("on");start()},enter:function(){if(!g){if(!resume())start()}else draw()},pause:keep,keep:function(){if(g&&!g.over)keep()},
+        key:function(e){if(/^[1-9]$/.test(e.key)){tap(+e.key-1);return true}if(e.key==="0"){tap(9);return true}if((e.ctrlKey||e.metaKey)&&e.key==="z"){undo();return true}}};
+      R.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-ws],[data-wsu],[data-wsh],[data-wsnew]");if(!b||!P.contains(b))return;e.stopPropagation();
+        if(b.dataset.ws!=null)return tap(+b.dataset.ws);if(b.hasAttribute("data-wsu"))return undo();if(b.hasAttribute("data-wsh"))return doHint();$("wsWin").classList.remove("on");LSset(KEY,null);start()},true);
+    })();
+
     /* =========================== wiring =========================== */
     R.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-gmt]");if(!b||!tabs.contains(b))return;e.stopPropagation();show(b.dataset.gmt)},true);
     function onKey(e){if(e.__vpg||!sec.classList.contains("on")||!cur||cur==="pz"||!G[cur]||!G[cur].key)return;e.__vpg=1;var t=e.composedPath()[0];if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"))return;
@@ -700,7 +755,7 @@
     document.addEventListener("visibilitychange",function(){if(!sec.classList.contains("on")||!cur||!G[cur])return;if(document.hidden){if(G[cur].pause)G[cur].pause()}else if(cur!=="math"&&cur!=="sim"&&G[cur].enter)G[cur].enter()});
     cur=LSget("vp-game-cur")||"pz";if(!LIST.some(function(x){return x[0]===cur}))cur="pz";refreshTabs();sec.querySelectorAll(".gmP").forEach(function(p){p.classList.toggle("on",p.dataset.gp===cur)});
     if(sec.classList.contains("on")){wasOn=true;show(cur)}
-    new MutationObserver(function(){var t=R.querySelector('#pn .tiles [data-go="games"] .mute');if(t&&!t.dataset.g3){t.dataset.g3=1;t.textContent=T("8 ألعاب ذكاء بالمستويات","8 brain games with levels")}}).observe(R.getElementById("pn"),{childList:true});
+    new MutationObserver(function(){var t=R.querySelector('#pn .tiles [data-go="games"] .mute');if(t&&!t.dataset.g3){t.dataset.g3=1;t.textContent=T("9 ألعاب ذكاء بالمستويات","9 brain games with levels")}}).observe(R.getElementById("pn"),{childList:true});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(boot,700)});else setTimeout(boot,700);
 })();
