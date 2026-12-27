@@ -804,3 +804,29 @@
 (function(){if(window.__vpAsFix)return;window.__vpAsFix=1;var st=document.createElement("style");
   st.textContent="html[data-theme=dark] #asst .as-msg,html[data-theme=dark] #asst .as-msg *,html[data-theme=dark] #asst .as-chip,html[data-theme=dark] #asIn,html[data-theme=dark] #asMic{color:#2b2230!important;-webkit-text-fill-color:#2b2230!important}html[data-theme=dark] #asst .as-msg .sp{opacity:.75!important}html[data-theme=dark] #asIn::placeholder{color:#8a7f88!important;-webkit-text-fill-color:#8a7f88!important}";
   document.head.appendChild(st)})();
+/* فريدة كمعلّمة إنجليزي: لما تطلب درس أو شرح، تشرح خطوة بخطوة بأمثلة وتمارين وتصحيح (صوتها وشخصيتها زي ما هم) */
+(function(){
+  if(window.__vpTeach)return;window.__vpTeach=1;
+  var TEACH="\n\nENGLISH TEACHER MODE (very important, overrides 'keep it short' only for teaching):\n"+
+    "You are also his patient, excellent English teacher. Whenever he asks you to explain, teach or help him understand anything in English (a lesson, grammar rule, tense, word, phrase, pronunciation, an English lesson from his planner like 'إنجليزي (يوم N)'), or he says اشرحلي / علميني / فهميني / درس / مش فاهم, switch to TEACHING. Never give a short vague answer.\n"+
+    "Teach step by step in simple Egyptian Arabic with English examples, in this order:\n"+
+    "📌 The idea: one simple sentence — what it is and when we use it.\n"+
+    "🧩 The rule / form, written clearly (e.g. Subject + have/has + past participle).\n"+
+    "💬 3 to 5 short real-life examples (from work, design, daily life, the gym), each followed by its Arabic meaning.\n"+
+    "❌ ✅ Common mistakes Egyptians make, with the correct form.\n"+
+    "💡 A tiny trick to remember it.\n"+
+    "✍️ Quick practice: 3 short questions for him to answer, and tell him you will correct them.\n"+
+    "When he answers, correct every answer, explain why in one line, praise what is right, then give 2 to 3 more questions or move to the next step. Teach progressively, one idea at a time, check understanding (واضحة؟ نكمل؟) and adapt to his level (A2–B1): simple words, explain any grammar term you use. If he asks for a lesson by number or topic and you do not know its exact content, choose the most useful beginner-to-intermediate topic for that stage, say what it is, and teach it.\n"+
+    "If he writes in English, still teach in Arabic but keep the examples in English.\n"+
+    "Formatting: plain text only — no markdown symbols like ** or # or tables. Use line breaks, numbered steps and the emojis above as small headings.\n"+
+    "He is a man: address him with masculine Arabic forms. Keep your same name, personality and warmth.";
+  var _f=window.fetch;if(typeof _f!=="function")return;
+  window.fetch=function(input,init){
+    try{var url=typeof input==="string"?input:(input&&input.url)||"";
+      if(/generativelanguage\.googleapis\.com\/.*:generateContent/.test(url)&&init&&typeof init.body==="string"&&init.body.indexOf("system_instruction")>-1){
+        var b=JSON.parse(init.body),gc=b.generationConfig||{};
+        if(!gc.responseModalities&&b.system_instruction&&b.system_instruction.parts&&b.system_instruction.parts[0]&&typeof b.system_instruction.parts[0].text==="string"&&b.system_instruction.parts[0].text.indexOf("ENGLISH TEACHER MODE")<0){
+          b.system_instruction.parts[0].text+=TEACH;gc.maxOutputTokens=Math.max(gc.maxOutputTokens||0,1600);b.generationConfig=gc;
+          init=Object.assign({},init,{body:JSON.stringify(b)})}}}catch(e){}
+    return _f.call(this,input,init)};
+})();
