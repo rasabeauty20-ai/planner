@@ -800,3 +800,7 @@
   document.addEventListener("pointerdown",function(e){var t=e.target;if(t&&t.closest&&t.closest("#fdHead,#asstFab,.fd-hbub,#asst"))warm()},true);
   document.addEventListener("visibilitychange",function(){if(!document.hidden){var a=document.getElementById("asst");if(a&&!a.hidden)warm()}});
 })();
+/* شات فريدة: الكلام كان شفاف في الوضع الغامق (كلام فاتح على خلفية فاتحة) — نخليه غامق وواضح */
+(function(){if(window.__vpAsFix)return;window.__vpAsFix=1;var st=document.createElement("style");
+  st.textContent="html[data-theme=dark] #asst .as-msg,html[data-theme=dark] #asst .as-msg *,html[data-theme=dark] #asst .as-chip,html[data-theme=dark] #asIn,html[data-theme=dark] #asMic{color:#2b2230!important;-webkit-text-fill-color:#2b2230!important}html[data-theme=dark] #asst .as-msg .sp{opacity:.75!important}html[data-theme=dark] #asIn::placeholder{color:#8a7f88!important;-webkit-text-fill-color:#8a7f88!important}";
+  document.head.appendChild(st)})();
