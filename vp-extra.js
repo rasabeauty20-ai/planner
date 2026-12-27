@@ -847,7 +847,7 @@
       if(/generativelanguage\.googleapis\.com\/.*:generateContent/.test(url)&&init&&typeof init.body==="string"&&init.body.indexOf("system_instruction")>-1){
         var b=JSON.parse(init.body),gc=b.generationConfig||{};
         if(!gc.responseModalities&&b.system_instruction&&b.system_instruction.parts&&b.system_instruction.parts[0]&&typeof b.system_instruction.parts[0].text==="string"&&b.system_instruction.parts[0].text.indexOf("PROFESSIONAL ENGLISH TEACHER MODE")<0){
-          b.system_instruction.parts[0].text+=TEACH+recCtx();gc.maxOutputTokens=Math.max(gc.maxOutputTokens||0,1800);b.generationConfig=gc;
+          b.system_instruction.parts[0].text+=TEACH+recCtx();try{var lm=/level\s*=\s*([ABC][12])/i.exec(getRec()||""),lvx=lm?lm[1].toUpperCase():"A2";if(lvx!=="A1"&&lvx!=="A2"&&b.contents&&b.contents.length){var lu=b.contents[b.contents.length-1];if(lu&&lu.role==="user"&&lu.parts&&lu.parts.length){var lp=lu.parts[lu.parts.length-1];if(typeof lp.text==="string")lp.text+="\n\n[note for Farida, not from Karim: if this is an English lesson or practice, Karim is "+lvx+" — "+(lvx==="B1"?"reply about half in easy English and half in Arabic (Arabic only for hard ideas and grammar rules).":lvx==="B2"?"reply mostly in English; Arabic only for a genuinely hard rule.":"reply in English only.")+"]"}}}catch(e){}gc.maxOutputTokens=Math.max(gc.maxOutputTokens||0,1800);b.generationConfig=gc;
           init=Object.assign({},init,{body:JSON.stringify(b)});mine=true}}}catch(e){}
     var p=_f.call(this,input,init);if(!mine)return p;
     return p.then(function(resp){if(!resp||!resp.ok)return resp;
