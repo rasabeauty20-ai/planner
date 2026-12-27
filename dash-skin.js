@@ -1,3 +1,5 @@
+/* اخفي الشكل القديم لحد ما الجديد يجهز (من غير وميض). لو حصلت مشكلة بيظهر بعد 5 ثواني */
+(function(){try{var de=document.documentElement,bg="";try{bg=localStorage.getItem("vp-bg")||""}catch(e){}if(!/^(#|rgb)/.test(bg))bg="#f7eef1";var st=document.createElement("style");st.id="vpPre";st.textContent="html{background:"+bg+"!important}html:not(.vp-on) body{visibility:hidden!important}";(document.head||de).appendChild(st);setTimeout(function(){de.classList.add("vp-on")},5000)}catch(e){}})();
 /* المخطط — بيحمّل الشكل الجديد (vp.js) والإضافات (vp-extra.js). البيانات زي ما هي. */
 (function(){
   if(window.__vpLoader)return;window.__vpLoader=1;
