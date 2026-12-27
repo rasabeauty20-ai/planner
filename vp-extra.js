@@ -1,7 +1,7 @@
 /* المخطط — التنقل بالسحب على الموبايل: حرّك صباعك يمين أو شمال تتنقل بين الصفحات */
 (function(){
   if(window.__vpSwipe)return;window.__vpSwipe=1;
-  var ORDER=["home","cal","study","miss","nb","gym","goals","look","week","vision","games"];
+  var ORDER=["home","cal","study","miss","nb","gym","goals","look","vision","games"];
   var NAMES={home:["الرئيسية","Home"],cal:["التقويم","Calendar"],study:["المذاكرة","Study"],miss:["اللي فاتني","Missed"],nb:["الدفتر","Notebook"],gym:["التمرين","Workout"],goals:["الأهداف","Goals"],work:["الأعمال","Work"],rules:["القواعد","Rules"],look:["المظهر","Appearance"],week:["أسبوعي","My week"],vision:["لوحة الأحلام","Vision"],games:["الألعاب","Games"]};
   function boot(){
     var host=document.getElementById("vpHost");if(!host||!host.shadowRoot){return setTimeout(boot,300)}
@@ -269,8 +269,20 @@
 (function(){
   if(window.__vpHideWR)return;window.__vpHideWR=1;
   function boot(){var h=document.getElementById("vpHost");if(!h||!h.shadowRoot)return setTimeout(boot,300);var R=h.shadowRoot;
-    var st=document.createElement("style");st.textContent='[data-go="work"],[data-go="rules"],#p-work,#p-rules{display:none!important}';R.appendChild(st);
-    function chk(){var p=R.querySelector("#p-work.on,#p-rules.on");if(p){var b=document.createElement("button");b.dataset.go="home";b.hidden=true;R.appendChild(b);b.click();b.remove()}}
-    ["p-work","p-rules"].forEach(function(id){var p=R.getElementById(id);if(p)new MutationObserver(chk).observe(p,{attributes:true,attributeFilter:["class"]})});chk()}
+    var st=document.createElement("style");st.textContent='[data-go="work"],[data-go="rules"],[data-go="week"],#p-work,#p-rules,#p-week{display:none!important}';R.appendChild(st);
+    function chk(){var p=R.querySelector("#p-work.on,#p-rules.on,#p-week.on");if(p){var b=document.createElement("button");b.dataset.go="home";b.hidden=true;R.appendChild(b);b.click();b.remove()}}
+    ["p-work","p-rules","p-week"].forEach(function(id){var p=R.getElementById(id);if(p)new MutationObserver(chk).observe(p,{attributes:true,attributeFilter:["class"]})});chk()}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(boot,400)});else setTimeout(boot,400);
+})();
+/* صوت لتنبيه المية: نغمة جوه المخطط + إشعار بصوت واهتزاز */
+(function(){
+  if(window.__vpWaterSnd)return;window.__vpWaterSnd=1;
+  var AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch(e){}return AC}
+  ["pointerdown","keydown","touchstart"].forEach(function(ev){window.addEventListener(ev,ac,{passive:true,capture:true})});
+  function chime(){var c=ac();if(!c)return;var t=c.currentTime+.02;[[880,0],[1175,.16],[1568,.32]].forEach(function(n){var o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=n[0];g.gain.setValueAtTime(0,t+n[1]);g.gain.linearRampToValueAtTime(.28,t+n[1]+.02);g.gain.exponentialRampToValueAtTime(.001,t+n[1]+.9);o.connect(g);g.connect(c.destination);o.start(t+n[1]);o.stop(t+n[1]+1)})}
+  window.vpChime=chime;
+  try{var P=window.ServiceWorkerRegistration&&ServiceWorkerRegistration.prototype;if(P&&P.showNotification&&!P.__vpw){var o=P.showNotification;P.showNotification=function(title,opt){opt=opt||{};if(opt.tag==="vp-water"){opt.silent=false;opt.renotify=true;opt.requireInteraction=true;opt.vibrate=[200,100,200,100,300];opt.badge=opt.badge||"icon-192.png"}return o.call(this,title,opt)};P.__vpw=1}}catch(e){}
+  function boot(){var h=document.getElementById("vpHost");if(!h||!h.shadowRoot)return setTimeout(boot,300);var t=h.shadowRoot.getElementById("toast");if(!t)return setTimeout(boot,300);var last=0;
+    new MutationObserver(function(){if(t.classList.contains("on")&&t.querySelector("[data-drink]")&&Date.now()-last>5000){last=Date.now();chime();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}}).observe(t,{attributes:true,attributeFilter:["class"],childList:true})}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(boot,400)});else setTimeout(boot,400);
 })();
