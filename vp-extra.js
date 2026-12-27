@@ -194,7 +194,13 @@
     app.insertBefore(sec,nav);
     var LS="vp-puzzle",cfg={n:3,img:"scene",photo:""};try{var c=JSON.parse(localStorage.getItem(LS)||"null");if(c)cfg=Object.assign(cfg,c)}catch(e){}
     var saveCfg=function(){try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(e){}};
-    var G={perm:[],moves:0,t0:0,iv:null,won:false,src:""};
+    var G={perm:[],moves:0,t0:0,iv:null,won:false,src:"",el:0};var GK="vp-puzzle-game";
+    function elapsed(){return G.t0?Math.floor((Date.now()-G.t0)/1000):G.el}
+    function keep(){try{if(G.won||!G.perm.length){localStorage.removeItem(GK);return}localStorage.setItem(GK,JSON.stringify({n:cfg.n,img:cfg.img,perm:G.perm,moves:G.moves,el:elapsed()}))}catch(e){}}
+    function pause(){if(G.t0){G.el=elapsed();G.t0=0}clearInterval(G.iv);keep()}
+    function resume(){var g=null;try{g=JSON.parse(localStorage.getItem(GK)||"null")}catch(e){}if(!g||g.n!==cfg.n||g.img!==cfg.img||!g.perm||g.perm.length!==cfg.n*cfg.n)return false;
+      G.perm=g.perm;G.moves=g.moves||0;G.el=g.el||0;G.t0=0;G.won=false;G.src=src();$("pzM").textContent=String(G.moves);$("pzT").textContent=fmt(G.el);draw(true);opts();
+      if(G.moves){G.t0=Date.now()-G.el*1000;clearInterval(G.iv);G.iv=setInterval(tick,500)}return true}
     function sceneImg(){var s=R.querySelector("#scnWrap .scn:last-child svg");if(!s)return"";var h=s.outerHTML.replace(/<svg([^>]*)>/,function(m,a){a=a.replace(/\s(width|height|preserveAspectRatio|xmlns|role|aria-label)="[^"]*"/g,"");return '<svg'+a+' width="440" height="440" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'});return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(h)}
     function src(){return cfg.img==="photo"&&cfg.photo?cfg.photo:cfg.img==="num"?"":sceneImg()}
     function best(){var b=(S.vp&&S.vp.games&&S.vp.games["pz"+cfg.n])||null;return b}
@@ -205,7 +211,7 @@
       var b=best();$("pzBest").textContent=b?T("أحسن نتيجة في ","Best on ")+cfg.n+"×"+cfg.n+": "+b.m+T(" حركة في "," moves in ")+fmt(b.t):T("لسه مفيش نتيجة على الحجم ده","No best score on this size yet")}
     function solvable(p,n){var a=p.filter(function(x){return x!==n*n-1}),inv=0;for(var i=0;i<a.length;i++)for(var j=i+1;j<a.length;j++)if(a[i]>a[j])inv++;if(n%2)return inv%2===0;var er=Math.floor(p.indexOf(n*n-1)/n);return (inv+(n-1-er))%2===0}
     function shuffle(){var n=cfg.n,N=n*n,p=[],i;do{p=[];for(i=0;i<N;i++)p.push(i);for(i=N-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=p[i];p[i]=p[j];p[j]=t}}while(!solvable(p,n)||p.every(function(x,k){return x===k}));return p}
-    function start(){clearInterval(G.iv);G.perm=shuffle();G.moves=0;G.t0=0;G.won=false;G.src=src();$("pzM").textContent="0";$("pzT").textContent="00:00";draw(true);opts()}
+    function start(){clearInterval(G.iv);G.perm=shuffle();G.moves=0;G.t0=0;G.el=0;G.won=false;G.src=src();$("pzM").textContent="0";$("pzT").textContent="00:00";draw(true);opts();keep()}
     function tick(){if(!G.t0||G.won)return;$("pzT").textContent=fmt(Math.floor((Date.now()-G.t0)/1000))}
     function draw(first){var n=cfg.n,box=$("pz"),w=100/n;box.classList.toggle("num",!G.src);box.classList.remove("won");box.style.setProperty("--fs",String(Math.round(160/n)));
       if(first||box.querySelectorAll(".tl").length!==n*n-1){box.innerHTML='<div class="peek" style="'+(G.src?"background-image:url(&quot;"+G.src+"&quot;)":"")+'"></div><div class="win"></div>';
@@ -216,18 +222,19 @@
     function moveAt(pos){if(G.won)return;var n=cfg.n,e=G.perm.indexOf(n*n-1),er=Math.floor(e/n),ec=e%n,r=Math.floor(pos/n),c=pos%n,k;
       if(r!==er&&c!==ec)return;if(pos===e)return;
       if(r===er){var s=c<ec?-1:1;for(k=ec;k!==c;k+=s){G.perm[r*n+k]=G.perm[r*n+k+s]}}else{var s2=r<er?-1:1;for(k=er;k!==r;k+=s2){G.perm[k*n+c]=G.perm[(k+s2)*n+c]}}
-      G.perm[pos]=n*n-1;G.moves++;if(!G.t0){G.t0=Date.now();clearInterval(G.iv);G.iv=setInterval(tick,500)}$("pzM").textContent=String(G.moves);draw(false);
-      if(G.perm.every(function(x,i){return x===i}))win()}
-    function win(){G.won=true;clearInterval(G.iv);var t=Math.floor((Date.now()-G.t0)/1000),nb=setBest(G.moves,t),box=$("pz");
+      G.perm[pos]=n*n-1;G.moves++;if(!G.t0){G.t0=Date.now()-G.el*1000;clearInterval(G.iv);G.iv=setInterval(tick,500)}$("pzM").textContent=String(G.moves);draw(false);
+      if(G.perm.every(function(x,i){return x===i}))win();else keep()}
+    function win(){var t=elapsed();G.won=true;clearInterval(G.iv);try{localStorage.removeItem(GK)}catch(e){}var nb=setBest(G.moves,t),box=$("pz");
       box.querySelector(".peek").style.opacity="1";box.querySelector(".win").innerHTML='<h2>'+T("برافو يا ","Well done, ")+esc((S.vp&&S.vp.name)||"")+'!</h2><div>'+G.moves+T(" حركة في "," moves in ")+fmt(t)+'</div>'+(nb?'<div class="chip">'+T("أحسن نتيجة جديدة 🏆","New best 🏆")+'</div>':"")+'<button class="btn" data-pzagain>'+T("العب تاني","Play again")+'</button>';box.classList.add("won");
       var cl=["#e9748a","#f2c94c","#9c84d8","#7fb56a","#6fa8dc"];for(var i=0;i<40;i++){var p=document.createElement("i");p.className="cf";p.style.left=(Math.random()*100)+"%";p.style.background=cl[i%5];p.style.setProperty("--dx",((Math.random()-.5)*160)+"px");p.style.animationDelay=(Math.random()*.6)+"s";box.appendChild(p);(function(q){setTimeout(function(){q.remove()},2600)})(p)}opts()}
-    var shown=false;new MutationObserver(function(){var on=sec.classList.contains("on");if(on&&!shown){shown=true;if(!G.perm.length)start();else{opts()}}if(!on)shown=false}).observe(sec,{attributes:true,attributeFilter:["class"]});
+    window.addEventListener("pagehide",function(){if(!G.won&&G.perm.length)keep()});document.addEventListener("visibilitychange",function(){if(document.hidden&&!G.won&&G.perm.length)keep()});
+    var shown=false;new MutationObserver(function(){var on=sec.classList.contains("on");if(on&&!shown){shown=true;if(!G.perm.length){if(!resume())start()}else{if(G.moves&&!G.won&&!G.t0){G.t0=Date.now()-G.el*1000;clearInterval(G.iv);G.iv=setInterval(tick,500)}opts()}}if(!on&&shown){shown=false;if(!G.won)pause()}}).observe(sec,{attributes:true,attributeFilter:["class"]});
     R.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#pz .tl,#pzNew,#pzPeek,[data-pzn],[data-pzi],[data-pzagain]");if(!b)return;e.stopPropagation();
       if(b.classList.contains("tl"))return moveAt(G.perm.indexOf(+b.dataset.v));
       if(b.id==="pzNew"||b.hasAttribute("data-pzagain"))return start();
       if(b.id==="pzPeek"){var box=$("pz");box.classList.add("peeking");setTimeout(function(){box.classList.remove("peeking")},1400);return}
-      if(b.dataset.pzn){cfg.n=+b.dataset.pzn;saveCfg();return start()}
-      if(b.dataset.pzi){if(b.dataset.pzi==="photo"&&!cfg.photo){$("pzFile").click();return}cfg.img=b.dataset.pzi;saveCfg();return start()}},true);
+      if(b.dataset.pzn){cfg.n=+b.dataset.pzn;saveCfg();return resume()||start()}
+      if(b.dataset.pzi){if(b.dataset.pzi==="photo"&&!cfg.photo){$("pzFile").click();return}cfg.img=b.dataset.pzi;saveCfg();return resume()||start()}},true);
     R.addEventListener("dblclick",function(e){if(e.target.closest&&e.target.closest('[data-pzi="photo"]'))$("pzFile").click()},true);
     $("pzFile").addEventListener("change",function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var s=600,c=document.createElement("canvas");c.width=s;c.height=s;var m=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,s,s);cfg.photo=c.toDataURL("image/jpeg",.85);cfg.img="photo";saveCfg();start()};im.src=rd.result};rd.readAsDataURL(f);this.value=""});
     R.addEventListener("keydown",function(e){if(!sec.classList.contains("on")||G.won)return;var n=cfg.n,em=G.perm.indexOf(n*n-1),r=Math.floor(em/n),c=em%n,rtl=host.getAttribute("dir")!=="ltr",t=-1;
@@ -236,4 +243,25 @@
     new MutationObserver(function(){var tl=pn.querySelector(".tiles");if(!tl||tl.querySelector('[data-go="games"]'))return;var b=document.createElement("button");b.dataset.go="games";b.innerHTML=PZI+"<b>"+T("الألعاب","Games")+"</b><span class=\"mute sm\">"+T("بازل الصورة، من غير نت","Picture puzzle, offline")+"</span>";tl.insertBefore(b,tl.firstChild)}).observe(pn,{childList:true});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(boot,500)});else setTimeout(boot,500);
+})();
+/* فريدة: من غير رسالة ثابتة برّه — بس تحية "صباح الخير / مساء الخير يا كيمو" مرة واحدة في ميعادها، 10 ثواني وتختفي */
+(function(){
+  if(window.__vpGreet)return;window.__vpGreet=1;
+  var st=document.createElement("style");
+  st.textContent=".fd-hbub:not(.vpGreet){display:none!important}#fdHead.fd-has{animation:none!important}#fdHead.fd-has::after{display:none!important}"+
+    ".fd-hbub.vpGreet{transition:opacity .6s,transform .6s}.fd-hbub.vpGreet.out{opacity:0;transform:translateY(8px) scale(.96)}";
+  document.head.appendChild(st);
+  var KEY="vp-greet",b=null;
+  function slot(){var d=new Date(),h=d.getHours(),m=h>=4&&h<12;var x=new Date(d.getTime()-4*3600e3);return {k:x.getFullYear()+"-"+(x.getMonth()+1)+"-"+x.getDate()+(m?"-am":"-pm"),m:m}}
+  function show(){var s=slot(),last="";try{last=localStorage.getItem(KEY)||""}catch(e){}if(last===s.k||document.hidden)return;
+    if(!document.getElementById("fdHead"))return;
+    try{localStorage.setItem(KEY,s.k)}catch(e){}
+    var en=(document.getElementById("vpHost")||{getAttribute:function(){}}).getAttribute("lang")==="en";
+    if(!b){b=document.createElement("div");b.className="fd-hbub vpGreet";b.setAttribute("role","status");b.addEventListener("click",function(e){e.stopPropagation();hide()},true);document.body.appendChild(b)}
+    b.textContent=s.m?(en?"Good morning, Kimo ☀️":"صباح الخير يا كيمو ☀️"):(en?"Good evening, Kimo 🌙":"مساء الخير يا كيمو 🌙");
+    b.classList.remove("out");b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(hide,10000)}
+  function hide(){if(!b)return;b.classList.add("out");setTimeout(function(){b.classList.remove("on","out")},600)}
+  function tick(){show()}
+  function boot(){if(!document.getElementById("fdHead"))return setTimeout(boot,500);setTimeout(tick,1500);setInterval(tick,30000);document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(tick,800)})}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
