@@ -9,8 +9,9 @@ self.addEventListener("fetch",e=>{
   if(e.request.headers.has("range")){ return; }
   if(u.origin===location.origin){
     // سريع: بيفتح على طول من النسخة المحفوظة، ويجيب الجديد في الخلفية عشان يظهر المرة الجاية
-    const net=fetch(e.request.mode==="navigate"?e.request.url:e.request,{cache:"no-cache"}).then(resp=>{if(resp&&resp.ok&&resp.status===200){const cc=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,cc));}return resp;});
-    e.respondWith(caches.match(e.request).then(r=>{if(r){e.waitUntil(net.catch(()=>{}));return r;}return net.catch(()=>caches.match("./index.html"));}));
+    const key=/\/(vp|vp-extra)\.js$/.test(u.pathname)?new Request(u.origin+u.pathname+"?v=1"):e.request;
+    const net=fetch(e.request.mode==="navigate"?e.request.url:e.request,{cache:"no-cache"}).then(resp=>{if(resp&&resp.ok&&resp.status===200){const cc=resp.clone();caches.open(CACHE).then(c=>c.put(key,cc));}return resp;});
+    e.respondWith(caches.match(key).then(r=>{if(r){e.waitUntil(net.catch(()=>{}));return r;}return net.catch(()=>caches.match("./index.html"));}));
   } else {
     e.respondWith(caches.match(e.request).then(r=> r || fetch(e.request).then(resp=>{const cc=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,cc));return resp;}).catch(()=>r)));
   }
