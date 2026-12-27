@@ -1,17 +1,16 @@
 const CACHE="rt-planner-v26";
-const SHELL=["./","./index.html","./manifest.json","./vp.js?v=1"];
+const SHELL=["./","./index.html","./manifest.json","./vp.js?v=1","./vp-extra.js?v=1","./dash-skin.js?v=1","./dash-skin.css?v=1"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{
   const u=new URL(e.request.url);
   if(u.hostname.indexOf("script.google.com")>-1 || u.hostname.indexOf("googleusercontent.com")>-1){ return; }
   if(e.request.method!=="GET"){ return; }
+  if(e.request.headers.has("range")){ return; }
   if(u.origin===location.origin){
-    // network-first: always try the latest when online (updates show on first refresh), fall back to cache offline
-    e.respondWith(
-      fetch(e.request).then(resp=>{const cc=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,cc));return resp;})
-      .catch(()=>caches.match(e.request).then(r=>r||caches.match("./index.html")))
-    );
+    // سريع: بيفتح على طول من النسخة المحفوظة، ويجيب الجديد في الخلفية عشان يظهر المرة الجاية
+    const net=fetch(e.request.mode==="navigate"?e.request.url:e.request,{cache:"no-cache"}).then(resp=>{if(resp&&resp.ok&&resp.status===200){const cc=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,cc));}return resp;});
+    e.respondWith(caches.match(e.request).then(r=>{if(r){e.waitUntil(net.catch(()=>{}));return r;}return net.catch(()=>caches.match("./index.html"));}));
   } else {
     e.respondWith(caches.match(e.request).then(r=> r || fetch(e.request).then(resp=>{const cc=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,cc));return resp;}).catch(()=>r)));
   }
