@@ -1,4 +1,4 @@
-const CACHE="rt-planner-v25";
+const CACHE="rt-planner-v26";
 const SHELL=["./","./index.html","./manifest.json","./vp.js?v=1"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
@@ -17,10 +17,28 @@ self.addEventListener("fetch",e=>{
   }
 });
 self.addEventListener("notificationclick",e=>{
+  if(e.notification.tag==="vp-water")return;
   e.notification.close();
   const t=(e.notification.data&&e.notification.data.text)||"";
   e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>{
     for(const c of cs){ if(c.url.indexOf(self.registration.scope)===0){ c.postMessage({fd:"open",text:t}); return c.focus(); } }
     return self.clients.openWindow("./index.html?fd=1");
+  }));
+});
+
+/* إشعار "اشرب مية" من السيرفر — بيوصل والمخطط مقفول */
+self.addEventListener("push",e=>{
+  e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>{
+    const v=cs.find(c=>c.visibilityState==="visible"&&c.url.indexOf(self.registration.scope)===0);
+    if(v){v.postMessage("vp-water");return;}
+    return self.registration.showNotification("اشرب مية 💧",{body:"وقت كوباية مية يا كيمو",tag:"vp-water",renotify:true,requireInteraction:true,silent:false,vibrate:[200,100,200,100,300],icon:"icon-192.png",badge:"icon-192.png",data:{vp:"water"}});
+  }));
+});
+self.addEventListener("notificationclick",e=>{
+  if(e.notification.tag!=="vp-water")return;
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>{
+    for(const c of cs){ if(c.url.indexOf(self.registration.scope)===0) return c.focus(); }
+    return self.clients.openWindow("./index.html");
   }));
 });
