@@ -1,0 +1,49 @@
+{
+  "v": 1,
+  "updated": "2026-12-30",
+  "items": [
+    {
+      "id": "2026-12-30-trends-2027",
+      "date": "2026-12-30",
+      "kind": "trend",
+      "title": "اتجاهات التصميم في 2027: الشغل اللي باين إن إنسان عمله",
+      "body": "تقارير اتجاهات 2027 (Adobe في 17 ديسمبر، وKittl وCreative Bloq) متفقة على حاجة واحدة: الناس زهقت من صور الذكاء الاصطناعي اللامعة اللي شبه بعض. الجديد هو الشغل اليدوي اللي فيه خطوط مش مظبوطة، ورسم بسيط، وحروف مختومة أو مرسومة بالإيد، وكولاج، وخطوط كبيرة جريئة فيها شخصية. ده معناه إن الاسكتش بوك والكولاج اللي في قسم ديزاينير بقوا ميزة في السوق، مش هواية بس.",
+      "stage": "collage",
+      "task": "اعمل بوستر واحد فيه لمسة يدوية حقيقية: ارسم حرف أو عنصر بالقلم، صوّره، ودخّله في التصميم على الكمبيوتر.",
+      "links": [
+        ["تقرير Adobe لاتجاهات 2027", "https://www.adobe.com/express/learn/blog/design-trends-2027"],
+        ["Kittl: 10 اتجاهات لـ 2027", "https://www.kittl.com/blogs/graphic-design-trends-2027/"],
+        ["Creative Bloq: آراء المصممين عن 2027", "https://creativebloq.com/features/wonky-warm-and-borrowed-the-big-graphic-design-trends-for-2027"]
+      ]
+    },
+    {
+      "id": "2026-12-30-adobe-max-2026",
+      "date": "2026-12-30",
+      "kind": "ai",
+      "title": "الجديد في فوتوشوب وFirefly من Adobe MAX (نوفمبر 2026)",
+      "body": "فوتوشوب نسخة 28 نزلت فيها أداة Relight للعب في الإضاءة، وأداة Mockups (تجريبية) بتحط تصميمك على منتج أو سطح بشكل واقعي، ووضع جديد اسمه AI Assisted Editor بتكتب فيه اللي عاوزه بالكلام، وتقدر ترجع للمحرر العادي في أي وقت. وFirefly بقى فيه Plan Mode بيوريك خطوات المساعد قبل ما ينفذها، وتقدر تختار موديل الذكاء الاصطناعي اللي يشتغل.",
+      "task": "جرّب أداة Mockups أو Generative Expand على تصميم قديم عندك، وقارن النتيجة بالطريقة اليدوية.",
+      "links": [
+        ["مدونة Adobe: كل الجديد", "https://blog.adobe.com/en/publish/2026/11/10/explore-new-ways-create-across-creative-cloud-adobe-firefly-while-advancing-craft-precision-choice-control"],
+        ["ملخص 9to5Mac لأدوات Adobe الجديدة", "https://9to5mac.com/2026/11/10/adobe-unveils-new-ai-tools-for-photoshop-premiere-and-more-with-mcp-support-coming-in-2027/"],
+        ["فيديو: شرح مميزات فوتوشوب الجديدة", "https://www.youtube.com/results?search_query=photoshop+2027+new+features"]
+      ]
+    },
+    {
+      "id": "2027-cairo-book-fair",
+      "date": "2026-12-30",
+      "kind": "event",
+      "title": "معرض القاهرة الدولي للكتاب 2027",
+      "start": "2027-01-20",
+      "end": "2027-02-02",
+      "where": "مركز مصر للمعارض الدولية، التجمع الخامس",
+      "body": "أحسن فرصة في السنة تشوف فيها أغلفة كتب وتايبوجرافي عربي وشغل دور نشر كتير في مكان واحد. خد الاسكتش بوك وصوّر أحلى 20 غلاف لملف الإلهام.",
+      "stage": "art",
+      "task": "في المعرض: صوّر 20 غلاف عجبوك، واختار 3 منهم وحللهم بأسئلة «التحليل والنقد».",
+      "links": [
+        ["صور أغلفة كتب عربية", "https://www.google.com/search?tbm=isch&q=arabic+book+cover+design"],
+        ["فيديو: إزاي تصمم غلاف كتاب", "https://www.youtube.com/results?search_query=book+cover+design+process"]
+      ]
+    }
+  ]
+}
