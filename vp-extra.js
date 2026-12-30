@@ -1099,3 +1099,311 @@
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(boot,600)});else setTimeout(boot,600);
 })();
+
+/* تدريب الإنجليزي جوه الألعاب: إملاء (زي الفيديو) + رتّب الجملة + ترجم + انطق. بيشتغل من غير نت ما عدا "انطق" */
+(function(){
+  if(window.__vpEngGame)return;window.__vpEngGame=1;
+  /* [english, arabic, index of tested word, its meaning, wrong1, wrong2, wrong3] */
+var ENG_LESSONS=[
+{t:"My Morning",a:"صباحي",l:"A1",s:[
+["I wake up at seven every day.","بصحى الساعة سبعة كل يوم.",1,"أصحى","أنام","آكل","أجري"],
+["I drink a cup of tea with milk.","بشرب كوباية شاي بلبن.",1,"أشرب","أطبخ","أغسل","أشتري"],
+["My brother is still sleeping.","أخويا لسه نايم.",3,"لسه","أبدًا","بسرعة","كمان"],
+["I wear a blue shirt today.","لابس قميص أزرق النهارده.",1,"ألبس","أكوي","أبيع","أرمي"],
+["The bus is late again.","الأتوبيس متأخر تاني.",3,"متأخر","فاضي","غالي","نضيف"],
+["I listen to music on the way.","بسمع مزيكا في الطريق.",1,"أسمع","أكتب","أرقص","أنسى"],
+["The weather is cold this morning.","الجو برد الصبح ده.",3,"برد","حر","زحمة","هادي"],
+["I arrive at work at nine.","بوصل الشغل الساعة تسعة.",1,"أوصل","أسيب","أبدأ","أقفل"]]},
+{t:"At the Office",a:"في المكتب",l:"A1",s:[
+["I open my laptop and check my email.","بفتح اللابتوب وبشوف الإيميل.",5,"أراجع","أمسح","أشتري","أصلّح"],
+["My desk is next to the window.","مكتبي جنب الشباك.",3,"جنب","تحت","جوه","بعيد عن"],
+["We have a meeting at eleven.","عندنا اجتماع الساعة حداشر.",3,"اجتماع","أجازة","حفلة","امتحان"],
+["Can you send me the file, please?","ممكن تبعتلي الملف لو سمحت؟",2,"تبعت","تمسح","تطبع","تقفل"],
+["My manager is very kind.","مديري طيب جدًا.",4,"طيب","زعلان","مشغول","صارم"],
+["I need a new pen.","محتاج قلم جديد.",1,"أحتاج","أكره","أبيع","أكسر"],
+["The printer is not working.","الطابعة مش شغالة.",1,"الطابعة","الشاشة","الكرسي","التكييف"],
+["Let's have lunch together.","يلا ناكل الغدا سوا.",2,"الغدا","الفطار","العشا","القهوة"]]},
+{t:"At the Café",a:"في الكافيه",l:"A1",s:[
+["A large coffee, please.","قهوة كبيرة لو سمحت.",1,"كبيرة","ساقعة","سادة","صغيرة"],
+["Do you have chocolate cake?","عندكم كيكة شوكولاتة؟",3,"كيكة","آيس كريم","عصير","شاي"],
+["How much is this sandwich?","السندوتش ده بكام؟",4,"سندوتش","طبق","كوباية","شنطة"],
+["Can I pay by card?","أقدر أدفع بالكارت؟",2,"أدفع","آخد","أطلب","أستنى"],
+["The coffee here is delicious.","القهوة هنا لذيذة.",4,"لذيذة","غالية","سخنة","مرة"],
+["I would like a glass of water.","عايز كوباية مية.",4,"كوباية","زجاجة","شنطة","طبق"],
+["This table is free.","الترابيزة دي فاضية.",3,"فاضية","مكسورة","وسخة","محجوزة"],
+["Could we have the bill, please?","ممكن الحساب لو سمحت؟",4,"الحساب","المنيو","الملعقة","الشنطة"]]},
+{t:"Shopping",a:"الشوبينج",l:"A2",s:[
+["I'm just looking, thanks.","بتفرّج بس، شكرًا.",2,"بتفرّج","بشتري","بدفع","بجري"],
+["Do you have this in a larger size?","عندك ده بمقاس أكبر؟",7,"مقاس","لون","سعر","نوع"],
+["Can I try it on?","أقدر أقيسه؟",2,"أجرّب / أقيس","أرجّع","أشتري","أغلّف"],
+["It is a bit expensive for me.","ده غالي شوية عليا.",4,"غالي","رخيص","تقيل","واسع"],
+["Is there a discount on these shoes?","فيه خصم على الجزم دي؟",3,"خصم","ضمان","مقاس","توصيل"],
+["I want to return this jacket.","عايز أرجّع الجاكيت ده.",3,"أرجّع","أقيس","ألبس","أصلّح"],
+["The fitting rooms are on the left.","غرف القياس على الشمال.",1,"القياس","الانتظار","النوم","الأكل"],
+["Can I get a receipt?","ممكن آخد فاتورة؟",4,"فاتورة","كيس","خصم","هدية"]]},
+{t:"Third Application",a:"الطلب التالت",l:"A2",s:[
+["I apply for my dream job in January.","بقدّم على شغلانة أحلامي في يناير.",1,"أتقدّم","أتظاهر","أصرخ","أفتقد"],
+["I updated my CV last night.","حدّثت السي في بتاعي امبارح بالليل.",1,"حدّثت","مسحت","طبعت","نسيت"],
+["The company replied to my email.","الشركة ردت على إيميلي.",2,"ردّت","رفضت","نسيت","مسحت"],
+["They invited me for an interview.","عزموني على مقابلة شغل.",1,"عزموا / دعوا","رفضوا","سألوا","نسيوا"],
+["I prepared my portfolio carefully.","جهّزت البورتفوليو بتاعي بعناية.",3,"ملف الأعمال","الشنطة","المحفظة","الكاميرا"],
+["I was nervous but confident.","كنت متوتر بس واثق.",2,"متوتر","مبسوط","تعبان","زعلان"],
+["The manager asked about my experience.","المدير سأل عن خبرتي.",5,"خبرتي","مرتبي","عيلتي","عنواني"],
+["I hope they choose me.","أتمنى يختاروني.",1,"أتمنى","أخاف","أعرف","أنسى"]]},
+{t:"The Design Studio",a:"استوديو التصميم",l:"A2",s:[
+["I design a new logo for a bakery.","بصمم لوجو جديد لمخبز.",1,"أصمم","أشتري","أبيع","أمسح"],
+["The client loves bright colours.","العميل بيحب الألوان الفاتحة الزاهية.",4,"زاهية / فاتحة","غامقة","قديمة","باهتة"],
+["Please make the text bigger.","لو سمحت كبّر الكلام.",4,"أكبر","أصغر","أغمق","أخف"],
+["We need more white space here.","محتاجين مساحة فاضية أكتر هنا.",3,"فاضية","زحمة","ملونة","مقفولة"],
+["The deadline is next Thursday.","ميعاد التسليم الخميس الجاي.",1,"ميعاد التسليم","الأجازة","الاجتماع","المرتب"],
+["I export the files as PDF.","بصدّر الملفات PDF.",1,"أصدّر","أمسح","أطبع","أخفي"],
+["This font is easy to read.","الخط ده سهل في القراية.",1,"الخط","اللون","الصورة","الورق"],
+["My art director liked my idea.","الآرت دايركتور عجبته فكرتي.",5,"فكرتي","ألواني","مكتبي","غلطتي"]]},
+{t:"Travel",a:"السفر",l:"A2",s:[
+["I booked a room near the beach.","حجزت أوضة قريبة من البحر.",1,"حجزت","لغيت","نضّفت","شفت"],
+["Where is the check-in desk?","مكتب تسجيل الوصول فين؟",3,"تسجيل الوصول","الأكل","الشنط","الخروج"],
+["Our flight is delayed by two hours.","طيارتنا متأخرة ساعتين.",3,"متأخرة","ملغية","مليانة","سريعة"],
+["I'd like a window seat, please.","عايز كرسي جنب الشباك لو سمحت.",3,"شباك","باب","ممر","ركن"],
+["Is breakfast included in the price?","الفطار داخل في السعر؟",2,"داخل / متضمّن","ممنوع","مجاني","متأخر"],
+["How do I get to the station?","أروح المحطة إزاي؟",6,"المحطة","المطار","الفندق","السوق"],
+["Turn left at the traffic lights.","لف شمال عند الإشارة.",4,"الإشارة","الكوبري","الجامع","الميدان"],
+["We had an amazing time in Luxor.","قضينا وقت رهيب في الأقصر.",3,"رهيب / مدهش","ممل","قصير","صعب"]]},
+{t:"Talking to Clients",a:"الكلام مع العملاء",l:"B1",s:[
+["Could you tell me more about your brand?","ممكن تحكيلي أكتر عن البراند بتاعك؟",7,"علامتك التجارية","مكتبك","عيلتك","عربيتك"],
+["Who is your target audience?","مين جمهورك المستهدف؟",3,"المستهدف","القديم","الصغير","البعيد"],
+["I will send you three concepts by Monday.","هبعتلك تلات أفكار قبل يوم الاتنين.",5,"أفكار تصميم","فواتير","صور","عقود"],
+["The price includes two rounds of revisions.","السعر شامل جولتين تعديلات.",6,"تعديلات","اجتماعات","ألوان","مدفوعات"],
+["That request is outside the original scope.","الطلب ده خارج نطاق الاتفاق الأصلي.",6,"نطاق","سعر","ميعاد","مكان"],
+["I understand your concern completely.","فاهم قلقك تمامًا.",3,"قلقك","فرحتك","طلبك","سؤالك"],
+["Let me suggest an alternative.","خليني أقترح بديل.",2,"أقترح","أرفض","أنسى","أبيع"],
+["Please confirm the final design in writing.","لو سمحت أكّد التصميم النهائي كتابة.",1,"أكّد","امسح","اطبع","غيّر"]]},
+{t:"Meetings and Feedback",a:"الاجتماعات والفيدباك",l:"B1",s:[
+["Shall we get started?","نبدأ؟",3,"نبدأ","نخلّص","نستريح","نمشي"],
+["Sorry to interrupt, but I have a question.","آسف إني بقاطع، بس عندي سؤال.",2,"أقاطع","أتأخر","أشرح","أضحك"],
+["I see your point, but I disagree.","فاهم وجهة نظرك، بس مش موافق.",6,"أختلف / مش موافق","أوافق","أفهم","أشك"],
+["The headline is strong, but the text is small.","العنوان قوي، بس الكلام صغير.",1,"العنوان","اللوجو","الخلفية","السعر"],
+["What was your thinking behind this layout?","إيه الفكرة اللي وراك في التوزيع ده؟",6,"التوزيع / الليآوت","اللون","العميل","الميعاد"],
+["This is almost there, just a few tweaks.","ده قرّب خالص، شوية تعديلات صغيرة بس.",7,"تعديلات صغيرة","مشاكل","ألوان","أفكار"],
+["Let's move on to the next point.","يلا ننتقل للنقطة اللي بعدها.",1,"ننتقل","نرجع","نقف","نكرّر"],
+["I will send a summary after the call.","هبعت ملخص بعد المكالمة.",4,"ملخص","فاتورة","هدية","صورة"]]},
+{t:"Writing Emails",a:"كتابة الإيميلات",l:"B1",s:[
+["I hope you are doing well.","أتمنى تكون بخير.",1,"أتمنى","أعتقد","أخاف","أنسى"],
+["Please find attached the final files.","مرفق الملفات النهائية.",2,"مرفق","ممسوح","مطبوع","مخفي"],
+["Could you let me know by Thursday?","ممكن تبلغني قبل الخميس؟",4,"تعرّفني / تبلغني","تسيبني","تفتكرني","تكلمني"],
+["Just a quick reminder about our meeting.","مجرد تذكير سريع باجتماعنا.",3,"تذكير","اعتذار","دعوة","سؤال"],
+["I apologise for the late reply.","آسف على التأخير في الرد.",1,"أعتذر","أشكر","أطلب","أشرح"],
+["Thank you for your quick response.","شكرًا على ردك السريع.",4,"سريع","طويل","متأخر","غريب"],
+["I'm looking forward to hearing from you.","مستني ردك بشوق.",1,"مستني بشوق","خايف","زهقان","متأكد"],
+["Feel free to contact me anytime.","متترددش تكلمني في أي وقت.",3,"تتواصل","تزور","تنسى","تسأل"]]},
+{t:"Feelings and Health",a:"المشاعر والصحة",l:"B1",s:[
+["I have had a headache since morning.","عندي صداع من الصبح.",4,"صداع","زكام","جوع","برد"],
+["You should drink more water.","المفروض تشرب مية أكتر.",1,"المفروض / لازم","ممكن","ممنوع","مش لازم"],
+["I feel exhausted after this long week.","حاسس إني مرهق بعد الأسبوع الطويل ده.",2,"مرهق جدًا","مبسوط","جعان","متحمس"],
+["She was proud of her project.","كانت فخورة بمشروعها.",2,"فخورة","زعلانة","خايفة","متضايقة"],
+["Don't worry, everything will be fine.","متقلقش، كل حاجة هتبقى كويسة.",1,"تقلق","تجري","تنام","تزعل"],
+["I go to the gym three times a week.","بروح الجيم تلات مرات في الأسبوع.",6,"مرات","أيام","ساعات","أسابيع"],
+["He gets angry when people are late.","بيتعصب لما الناس تتأخر.",2,"متعصب","مبسوط","هادي","تعبان"],
+["Taking breaks helps me focus.","الراحات بتساعدني أركز.",4,"أركّز","أنام","أنسى","أتكلم"]]},
+{t:"Goals and Career",a:"الأهداف والمسار المهني",l:"B2",s:[
+["My goal is to become an art director.","هدفي إني أبقى آرت دايركتور.",1,"هدفي","حلمي القديم","شغلي","مشكلتي"],
+["I've been working as a designer for five years.","بقالي خمس سنين شغال مصمم.",5,"مصمم","مدرس","سواق","مهندس"],
+["I'm improving my leadership skills.","بطوّر مهاراتي في القيادة.",3,"القيادة","الطبخ","الرسم","الرياضة"],
+["Strong ideas matter more than fancy tools.","الأفكار القوية أهم من الأدوات الشيك.",2,"تفرق / مهمة","تضيع","تبوظ","تتكرر"],
+["I learn something new every single week.","بتعلم حاجة جديدة كل أسبوع.",1,"أتعلم","أنسى","أبيع","أخبّي"],
+["Mistakes are part of the learning process.","الغلطات جزء من عملية التعلم.",0,"الغلطات","النجاحات","الأفكار","الأسئلة"],
+["I would like to lead a creative team one day.","نفسي أقود فريق إبداعي في يوم من الأيام.",4,"أقود","أترك","أسافر مع","أنتقد"],
+["Consistency is the secret of real progress.","الاستمرارية هي سر التقدم الحقيقي.",0,"الاستمرارية","السرعة","الفلوس","الحظ"]]}
+];
+
+  var MODES=[["dict","✍️","إملاء","اسمع الجملة واكتبها"],["build","🧩","رتّب","رتّب الكلمات صح"],["tr","🔁","ترجم","اكتب الجملة الإنجليزي من العربي"],["say","🗣️","انطق","قول الجملة بصوتك"]];
+  function boot(){
+    var host=document.getElementById("vpHost");if(!host||!host.shadowRoot||typeof S==="undefined")return setTimeout(boot,400);
+    var R=host.shadowRoot,sec=R.getElementById("p-games");if(!sec)return setTimeout(boot,400);
+    var tabs=sec.querySelector(".gmTabs");if(!tabs)return setTimeout(boot,400);
+    var en=function(){return host.getAttribute("lang")==="en"},T=function(a,b){return en()?b:a};
+    var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+    var LSget=function(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},LSset=function(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+    function prog(m){if(!S.vp)S.vp={};if(!S.vp.games)S.vp.games={};var g=S.vp.games;if(!g.lv)g.lv={};var k="en_"+m;if(!g.lv[k])g.lv[k]={u:1,s:{}};return g.lv[k]}
+    var AC=null;function tone(f,d,type,vol){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+(d||.2));o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+(d||.2)+.05)}catch(e){}}
+    function voice(){try{var vs=speechSynthesis.getVoices();return vs.filter(function(v){return /en[-_]US/i.test(v.lang)&&/google|samantha|aria|jenny|natural/i.test(v.name)})[0]||vs.filter(function(v){return /en[-_]US/i.test(v.lang)})[0]||vs.filter(function(v){return /^en/i.test(v.lang)})[0]||null}catch(e){return null}}
+    function say(t,rate,end){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";var v=voice();if(v)u.voice=v;u.rate=rate||.9;if(end)u.onend=end;speechSynthesis.speak(u)}catch(e){}}
+    try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){}}catch(e){}
+
+    var st=document.createElement("style");
+    st.textContent=
+      ".egModes{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 12px}.egModes button{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;background:var(--card2);font-weight:600;font-size:13.5px;color:var(--ink)}.egModes button.on{background:var(--pill);color:var(--pillInk)}"+
+      ".egB{position:relative;background:#14161b;color:#ece8e1;border-radius:22px;padding:18px 18px 14px;min-height:380px;display:flex;flex-direction:column;overflow:hidden;direction:ltr;text-align:left;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}"+
+      ".egTop{display:flex;align-items:center;gap:12px}.egTop .ttl{display:flex;flex-direction:column;min-width:0}.egTop .ttl b{font-size:14px;color:#fff}.egTop .ttl small{font-size:11.5px;color:#9a9aa5;direction:rtl;text-align:left}.egPr{flex:1;display:flex;gap:5px;align-items:center;position:relative}.egPr i{flex:1;height:3px;border-radius:3px;background:#3a3d46}.egPr i.d{background:#8fa8ff}.egPr i.c{background:#e9748a;height:4px}.egN{font-weight:700;font-size:13px;color:#cfd2da}"+
+      ".egS{font-family:Georgia,'Times New Roman',serif;font-size:clamp(22px,5.2vw,34px);line-height:2.05;margin:26px 2px 6px;display:flex;flex-wrap:wrap;column-gap:.42em;row-gap:0;cursor:text;user-select:none;-webkit-user-select:none}"+
+      ".egW{position:relative;display:inline-flex;white-space:nowrap;border-radius:6px;cursor:pointer}.egW.tst{box-shadow:0 3px 0 -0px #8fa8ff}.egW.tst.ok{box-shadow:0 3px 0 #6fcf8f}.egW .mn{position:absolute;bottom:88%;left:50%;transform:translateX(-50%);font-family:system-ui,Tahoma,sans-serif;font-size:13px;line-height:1.2;color:#6fcf8f;direction:rtl;white-space:nowrap;animation:egUp .35s}"+
+      ".egC{display:inline-block;text-align:center;position:relative}.egC.b{color:transparent;min-width:.55em}.egC.g{min-width:0}.egC.b::after{content:'';position:absolute;left:8%;right:8%;bottom:.32em;height:2px;border-radius:2px;background:#5c606b}.egC.cur::after{background:#e9748a;height:3px}.egC.g{color:rgba(236,232,225,.22)}.egC.g::after{display:none}.egC.bad::after{background:#ff5c5c}.egC.bad{animation:egSh .3s}.egC.p{min-width:0}"+
+      "@keyframes egSh{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}@keyframes egUp{from{opacity:0;transform:translate(-50%,6px)}}"+
+      ".egAr{direction:rtl;text-align:right;font-size:clamp(17px,4.2vw,22px);color:#fff;margin:18px 2px 0;line-height:1.7}"+
+      ".egHint{direction:rtl;text-align:right;color:#a7a9b3;font-size:13px;margin-top:6px;line-height:1.7}.egHint b{color:#ece8e1;font-size:14px;display:block}"+
+      ".egDone{direction:rtl;text-align:right;margin-top:10px;display:none;gap:10px;align-items:center;flex-wrap:wrap}.egDone.on{display:flex}.egDone .tr{width:100%;color:#fff;font-size:15px}.egDone .stars{color:#f2c94c;letter-spacing:2px}.egDone .badge{background:#f2c94c;color:#3a2c00;font-weight:800;font-size:12px;padding:3px 10px;border-radius:9px}.egDone .info{color:#a7a9b3;font-size:12.5px}"+
+      ".egQ{direction:rtl;margin-top:12px;display:none}.egQ.on{display:block}.egQ p{color:#cfd2da;font-size:13.5px;margin:0 0 8px;text-align:right}.egOpts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.egOpts button{min-height:48px;border-radius:12px;background:#22252d;color:#ece8e1;font-weight:700;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;border:1px solid transparent;font-family:inherit}.egOpts button i{font-style:normal;font-size:11px;background:#3a3d46;color:#cfd2da;border-radius:5px;padding:1px 6px}.egOpts button.ok{border-color:#6fcf8f;background:#1d3326}.egOpts button.no{border-color:#ff5c5c;background:#3a1f22}@media (max-width:620px){.egOpts{grid-template-columns:repeat(2,minmax(0,1fr))}}"+
+      ".egChips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;justify-content:center}.egChips button{font-family:Georgia,serif;font-size:18px;padding:8px 14px;border-radius:12px;background:#22252d;color:#ece8e1;border:1px solid #33363f;min-height:44px}.egChips button.used{opacity:.18;pointer-events:none}.egChips button.no{animation:egSh .3s;border-color:#ff5c5c}"+
+      ".egSay{direction:rtl;display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin-top:14px}.egMic{min-height:54px;padding:0 22px;border-radius:99px;background:#e9748a;color:#fff;font-weight:800;font-size:15px;display:flex;gap:8px;align-items:center}.egMic.rec{animation:egPulse 1s infinite}@keyframes egPulse{50%{box-shadow:0 0 0 10px rgba(233,116,138,.25)}}.egHeard{color:#cfd2da;font-size:14px;direction:ltr;text-align:left;font-family:Georgia,serif}.egW.miss{color:#ff8a8a}.egW.hit{color:#6fcf8f}"+
+      ".egBot{margin-top:auto;padding-top:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;direction:rtl}.egBot .sts{display:flex;gap:16px;align-items:center;color:#cfd2da;font-size:12.5px;margin-inline-end:auto}.egBot .sts b{color:#fff;font-size:17px;margin-inline-start:4px}.egBot button{min-height:40px;padding:0 12px;border-radius:12px;background:#22252d;color:#ece8e1;font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px;font-family:inherit}.egBot button.pri{background:#8fa8ff;color:#0d1020}"+
+      ".egTg{display:inline-flex;width:38px;height:22px;border-radius:99px;background:#3a3d46;position:relative;transition:background .2s}.egTg::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}.on>.egTg{background:#8fa8ff}.on>.egTg::after{transform:translateX(16px)}"+
+      ".egIn{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0}"+
+      ".egEnd{position:absolute;inset:0;background:rgba(20,22,27,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;direction:rtl;padding:20px;z-index:3}.egEnd.on{display:flex;animation:egUp .4s}.egEnd h2{color:#fff;font-size:26px;margin:0}.egEnd .stars{color:#f2c94c;font-size:30px;letter-spacing:4px}.egEnd .row2{display:flex;gap:18px;color:#cfd2da;font-size:13px}.egEnd .row2 b{display:block;color:#fff;font-size:20px}.egEnd .btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center}.egEnd button{min-height:44px;padding:0 18px;border-radius:99px;background:#22252d;color:#fff;font-weight:700;font-family:inherit}.egEnd button.pri{background:#8fa8ff;color:#0d1020}"+
+      ".egLv .lvInfo span{direction:ltr}";
+    R.appendChild(st);
+
+    /* ---------- panel + tab ---------- */
+    var ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M8.5 3v2M6 5c.5 3 2.5 5.5 5 6.5M11 5c-.7 3.3-3 6-6.5 7.5"/><path d="M13 20l4-9 4 9M14.5 17h5"/></svg>';
+    var P=document.createElement("div");P.className="gmP";P.dataset.gp="eng";
+    P.innerHTML='<div class="gmHd">'+ICON.replace('width="18" height="18"','width="44" height="44"')+'<div><h2>'+T("تدريب الإنجليزي","English practice")+'</h2><p>'+T("اسمع، اكتب، رتّب، ترجم، وانطق. 12 درس من A1 لحد B2","Listen, type, build, translate and speak. 12 lessons A1–B2")+'</p></div></div>'+
+      '<div class="card gW"><div class="egModes" id="egModes"></div><div class="lvB egLv" id="egLV"></div><div class="egB" id="egB"></div></div>';
+    sec.appendChild(P);
+    var $=function(i){return R.getElementById(i)};
+    function tabBtn(){var b=tabs.querySelector("[data-gme]");if(b)return b;b=document.createElement("button");b.dataset.gme="1";b.setAttribute("role","tab");tabs.appendChild(b);paintTab();return b}
+    function paintTab(){var b=tabs.querySelector("[data-gme]");if(!b)return;var done=0;MODES.forEach(function(m){done+=Math.min(prog(m[0]).u,ENG_LESSONS.length)-1});b.innerHTML=ICON+'<span>'+T("إنجليزي","English")+'</span><small>'+done+'/'+(ENG_LESSONS.length*MODES.length)+'</small>';b.classList.toggle("on",P.classList.contains("on"))}
+    new MutationObserver(function(){if(!tabs.querySelector("[data-gme]"))tabBtn()}).observe(tabs,{childList:true});tabBtn();
+    function openMe(){sec.querySelectorAll(".gmP").forEach(function(p){p.classList.toggle("on",p===P)});tabs.querySelectorAll("button").forEach(function(b){var on=!!b.dataset.gme;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});LSset("vp-eng-on",1);enter()}
+    R.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-gme]");if(b&&tabs.contains(b)){e.stopPropagation();openMe();return}
+      var g=e.target.closest&&e.target.closest("[data-gmt]");if(g&&tabs.contains(g)){LSset("vp-eng-on",null);stopAll();setTimeout(paintTab,0)}},true);
+    var wasOn=false;new MutationObserver(function(){var on=sec.classList.contains("on");if(on&&!wasOn){wasOn=true;if(LSget("vp-eng-on"))setTimeout(openMe,60)}else if(!on&&wasOn){wasOn=false;stopAll()}}).observe(sec,{attributes:true,attributeFilter:["class"]});
+    new MutationObserver(function(){var t=R.querySelector('#pn .tiles [data-go="games"] .mute');if(t&&t.textContent.indexOf("إنجليزي")<0&&t.textContent.indexOf("English")<0)t.textContent=T("9 ألعاب ذكاء + تدريب إنجليزي","9 brain games + English practice")}).observe(R.getElementById("pn"),{childList:true,subtree:true});
+
+    /* ---------- state ---------- */
+    var KEY="vp-eng-g",G=null,mode=(LSget(KEY)||{}).m||"dict";
+    function lessonOf(m){var p=prog(m),v=+(LSget("vp-eng-lv-"+m)||0);if(!v||v>p.u)v=Math.min(p.u,ENG_LESSONS.length);return v}
+    function keep(){if(G&&!G.end)LSset(KEY,{m:G.m,l:G.l,i:G.i,st:G.st,acc:G.acc,mis:G.mis,words:G.words,qok:G.qok,ms:G.ms});else LSset(KEY,{m:mode})}
+    function newGame(m,l,resume){var r=resume&&LSget(KEY);G={m:m,l:l,i:0,st:[],acc:0,mis:0,words:0,qok:0,ms:0,t0:0,end:false};
+      if(r&&r.m===m&&r.l===l&&r.st){G.i=r.i||0;G.st=r.st;G.acc=r.acc||0;G.mis=r.mis||0;G.words=r.words||0;G.qok=r.qok||0;G.ms=r.ms||0}
+      mode=m;LSset("vp-eng-lv-"+m,l);renderModes();renderLv();startSentence()}
+    function renderModes(){$("egModes").innerHTML=MODES.map(function(x){return '<button data-egm="'+x[0]+'" class="'+(x[0]===mode?"on":"")+'" title="'+x[3]+'">'+x[1]+' '+T(x[2],x[0])+'</button>'}).join("")}
+    function renderLv(){var p=prog(mode),n=ENG_LESSONS.length,h="",lv=G.l;
+      for(var i=1;i<=n;i++){var lk=i>p.u,s=p.s[i]||0,ss="";for(var j=1;j<=3;j++)ss+='<i class="'+(j<=s?"on":"")+'">★</i>';h+='<button data-egl="'+i+'" class="'+(i===lv?"on ":"")+(lk?"lk":"")+'">'+(lk?"🔒":i)+'<span class="ss">'+ss+'</span></button>'}
+      var L=ENG_LESSONS[lv-1];$("egLV").innerHTML='<div class="lvRow">'+h+'</div><div class="lvInfo"><b>'+T("الدرس ","Lesson ")+lv+' · '+L.l+'</b><span>'+esc(L.t)+' — '+esc(L.a)+'</span></div>';
+      var on=$("egLV").querySelector("button.on");if(on)setTimeout(function(){try{on.scrollIntoView({block:"nearest",inline:"center"})}catch(e){}},30)}
+
+    /* ---------- one sentence ---------- */
+    var S1=null,dictOn=LSget("vp-eng-dict");if(dictOn==null)dictOn=true;
+    function cur(){return ENG_LESSONS[G.l-1].s[G.i]}
+    function tokens(sent){return sent.split(" ").map(function(w){return w})}
+    function isL(c){return /[A-Za-z0-9]/.test(c)}
+    function board(inner,bottom){var L=ENG_LESSONS[G.l-1],segs="";for(var i=0;i<8;i++)segs+='<i class="'+(i<G.i?"d":i===G.i?"c":"")+'"></i>';
+      $("egB").innerHTML='<div class="egTop"><div class="ttl"><b>'+esc(L.t)+'</b><small>'+esc(L.a)+'</small></div><div class="egPr">'+segs+'</div><span class="egN">'+(G.i+1)+'/8</span></div>'+inner+
+        '<div class="egBot"><div class="sts"><span>🎯 '+T("الدقة","Accuracy")+'<b id="egAcc">'+accTxt()+'</b></span><span>⏱ '+T("كلمة/دقيقة","WPM")+'<b id="egWpm">'+wpm()+'</b></span></div>'+(bottom||"")+'</div>'+
+        '<input class="egIn" id="egIn" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="type"><div class="egEnd" id="egEnd"></div>'}
+    function accTxt(){var t=G.acc+G.mis;return (t?Math.round(G.acc/t*100):100)+"%"}
+    function wpm(){var ms=G.ms+(G.t0?Date.now()-G.t0:0);return ms>3000?Math.round(G.words/(ms/60000)):0}
+    function upStats(){var a=$("egAcc"),w=$("egWpm");if(a)a.textContent=accTxt();if(w)w.textContent=wpm()}
+    function startSentence(){speechStop();if(G.i>=8)return endLesson();var s=cur();S1={phase:"type",mis:0,hints:0,pos:0,chars:[],words:tokens(s[0]),built:[],tries:0};
+      if(mode==="build")return drawBuild();if(mode==="say")return drawSay();
+      var chars=[];S1.words.forEach(function(w,wi){w.split("").forEach(function(c){chars.push({c:c,w:wi,l:isL(c),on:false})})});S1.chars=chars;S1.pos=-1;advance();drawType();
+      if(mode==="dict")setTimeout(function(){say(s[0])},250)}
+    function advance(){var c=S1.chars;var p=S1.pos+1;while(p<c.length&&!c[p].l){c[p].on=true;p++}S1.pos=p}
+    function sentHtml(done){var s=cur(),h="",wi=-1,ch=S1.chars,open=false;
+      for(var i=0;i<ch.length;i++){if(ch[i].w!==wi){if(open)h+='</span>';wi=ch[i].w;var tst=wi===s[2];h+='<span class="egW'+(tst&&done?" tst":"")+'" data-egw="'+wi+'">';open=true}
+        var c=ch[i],cls="egC"+(c.l?"":" p");if(!c.on){cls+=mode==="dict"&&!dictOn?" g":" b";if(i===S1.pos)cls+=" cur"}
+        h+='<span class="'+cls+'" data-egc="'+i+'">'+esc(done?c.c:(c.on?c.c.toLowerCase():c.c))+'</span>'}
+      if(open)h+='</span>';return h}
+    function drawType(){var s=cur(),isTr=mode==="tr";
+      var inner=(isTr?'<div class="egAr">'+esc(s[1])+'</div>':'')+'<div class="egS" id="egS">'+sentHtml(false)+'</div>'+
+        '<div class="egHint" id="egHint"><b>'+(isTr?T("اكتب الجملة دي بالإنجليزي","Write this sentence in English"):T("استمع ثم اكتب الجملة كاملة","Listen, then type the whole sentence"))+'</b>'+T("اضغط على أي كلمة عشان تسمعها (بتتحسب مساعدة)","Tap any word to hear it (counts as a hint)")+'</div>'+
+        '<div class="egDone" id="egDone"></div><div class="egQ" id="egQ"></div>';
+      var bot=(mode==="dict"?'<button data-egdict class="'+(dictOn?"on":"")+'"><span class="egTg"></span>🎧 '+T("إملاء","Dictation")+'</button>':'')+
+        '<button data-egrep>↻ '+(isTr?T("اسمعها (مساعدة)","Listen (hint)"):T("أعد الصوت","Replay"))+'</button><button data-egslow>🐢 '+T("بطيء","Slow")+'</button>';
+      board(inner,bot);focusIn()}
+    function refreshS(done){var e=$("egS");if(e)e.innerHTML=sentHtml(done)}
+    function focusIn(){var i=$("egIn");if(i&&S1&&S1.phase==="type"&&(mode==="dict"||mode==="tr"))try{i.focus({preventScroll:true})}catch(e){i.focus()}}
+    function typeChar(ch){if(!S1||S1.phase!=="type"||!S1.chars.length)return;if(!isL(ch))return;var c=S1.chars[S1.pos];if(!c)return;
+      if(!G.t0)G.t0=Date.now();
+      if(ch.toLowerCase()===c.c.toLowerCase()){c.on=true;G.acc++;var wEnd=!S1.chars[S1.pos+1]||S1.chars[S1.pos+1].w!==c.w;if(wEnd)G.words++;advance();refreshS(false);upStats();if(S1.pos>=S1.chars.length)return sentenceDone()}
+      else{S1.mis++;G.mis++;tone(180,.12,"square",.06);upStats();var el=R.querySelector('[data-egc="'+S1.pos+'"]');if(el){el.classList.remove("bad");void el.offsetWidth;el.classList.add("bad")}}}
+    function starsFor(){var m=S1.mis,h=S1.hints,s=(h===0&&m<=1)?3:(h<=2&&m<=4)?2:1;if(mode==="dict"&&!dictOn)s=Math.min(s,2);return s}
+    function sentenceDone(){if(G.t0){G.ms+=Date.now()-G.t0;G.t0=0}S1.phase="quiz";var s=cur(),stars=starsFor();S1.stars=stars;
+      S1.chars.forEach(function(c){c.on=true});refreshS(true);
+      var hint=$("egHint");if(hint)hint.style.display="none";
+      var lab=stars===3?T("ممتاز","Excellent"):stars===2?T("كويس جدًا","Very good"):T("كمّل","Keep going");
+      var d=$("egDone");d.innerHTML='<div class="tr">'+esc(s[1])+'</div><span class="stars">'+"★★★".slice(0,stars)+'<span style="opacity:.25">'+"★★★".slice(0,3-stars)+'</span></span><span class="badge">'+lab+'</span><span class="info">'+T("غلطات: ","Mistakes: ")+S1.mis+' · '+T("مساعدات: ","Hints: ")+S1.hints+'</span>';d.classList.add("on");
+      tone(660,.12);setTimeout(function(){tone(990,.18)},110);say(s[0]);quiz()}
+    function quiz(){var s=cur(),opts=[s[3],s[4],s[5],s[6]].map(function(x,i){return{t:x,ok:i===0}});for(var i=opts.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=opts[i];opts[i]=opts[j];opts[j]=t}
+      S1.opts=opts;var q=$("egQ");q.innerHTML='<p>'+T("ما معنى الكلمة اللي تحتها خط؟","What does the underlined word mean?")+'</p><div class="egOpts">'+opts.map(function(o,i){return '<button data-ego="'+i+'"><i>'+(i+1)+'</i>'+esc(o.t)+'</button>'}).join("")+'</div>';q.classList.add("on");
+      var tw=R.querySelector('[data-egw="'+s[2]+'"]');if(tw)tw.classList.add("tst")}
+    function answer(i){if(!S1||S1.phase!=="quiz"||!S1.opts||!S1.opts[i])return;S1.phase="next";var s=cur(),ok=S1.opts[i].ok;
+      R.querySelectorAll("[data-ego]").forEach(function(b,k){if(S1.opts[k].ok)b.classList.add("ok");else if(k===i)b.classList.add("no")});
+      var tw=R.querySelector('[data-egw="'+s[2]+'"]');if(tw){tw.classList.add("ok");var mn=document.createElement("span");mn.className="mn";mn.textContent=s[3];tw.appendChild(mn)}
+      if(ok){G.qok++;tone(880,.15)}else{tone(220,.25,"triangle");if(S1.stars>1)S1.stars--}
+      G.st[G.i]=S1.stars;keep();
+      var bot=R.querySelector(".egBot");var nb=document.createElement("button");nb.className="pri";nb.dataset.egnext="1";nb.textContent=T("متابعة ←","Continue →");bot.appendChild(nb);try{nb.focus({preventScroll:true})}catch(e){}}
+    function next(){G.i++;keep();startSentence()}
+
+    /* ---------- build mode ---------- */
+    function drawBuild(){var s=cur(),ws=S1.words.map(function(w,i){return{w:w,i:i}});
+      do{for(var i=ws.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=ws[i];ws[i]=ws[j];ws[j]=t}}while(ws.length>2&&ws.every(function(x,k){return x.i===k}));
+      S1.order=ws;S1.next=0;
+      var inner='<div class="egAr">'+esc(s[1])+'</div><div class="egS" id="egS"></div><div class="egHint" id="egHint"><b>'+T("رتّب الكلمات عشان تكوّن الجملة","Put the words in order")+'</b>'+T("دوس على الكلمات بالترتيب الصح","Tap the words in the right order")+'</div><div class="egChips" id="egChips">'+
+        ws.map(function(x,k){return '<button data-egk="'+k+'">'+esc(x.w)+'</button>'}).join("")+'</div><div class="egDone" id="egDone"></div><div class="egQ" id="egQ"></div>';
+      board(inner,'<button data-egrep>🔊 '+T("اسمعها (مساعدة)","Listen (hint)")+'</button>');drawBuilt()}
+    function drawBuilt(){var s=cur(),h="";for(var i=0;i<S1.next;i++)h+='<span class="egW" data-egw="'+i+'">'+esc(S1.words[i])+'</span>';
+      for(var k=S1.next;k<S1.words.length;k++)h+='<span class="egW" style="opacity:.25">'+S1.words[k].replace(/./g,"_")+'</span>';$("egS").innerHTML=h}
+    function pickChip(k){if(!S1||S1.phase!=="type")return;var x=S1.order[k],b=R.querySelector('[data-egk="'+k+'"]');if(!x||!b||b.classList.contains("used"))return;if(!G.t0)G.t0=Date.now();
+      if(x.w===S1.words[S1.next]){b.classList.add("used");S1.next++;G.acc++;G.words++;drawBuilt();upStats();tone(520+S1.next*30,.06,"sine",.06);if(S1.next>=S1.words.length){S1.chars=[];S1.words.forEach(function(w,wi){w.split("").forEach(function(c){S1.chars.push({c:c,w:wi,l:isL(c),on:true})})});$("egChips").style.display="none";sentenceDone()}}
+      else{S1.mis++;G.mis++;upStats();tone(180,.12,"square",.06);b.classList.remove("no");void b.offsetWidth;b.classList.add("no")}}
+
+    /* ---------- say mode ---------- */
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
+    function drawSay(){var s=cur();S1.chars=[];S1.words.forEach(function(w,wi){w.split("").forEach(function(c){S1.chars.push({c:c,w:wi,l:isL(c),on:true})})});
+      var h=S1.words.map(function(w,i){return '<span class="egW" data-egw="'+i+'">'+esc(w)+'</span>'}).join("");
+      var ok=!!SR;
+      var inner='<div class="egS" id="egS" style="column-gap:.35em">'+h+'</div><div class="egAr" style="font-size:16px;color:#a7a9b3">'+esc(s[1])+'</div>'+
+        '<div class="egSay">'+(ok?'<button class="egMic" data-egmic>🎤 '+T("اضغط وقول الجملة","Tap and say it")+'</button>':'<div class="egHint"><b>'+T("الجهاز أو المتصفح ده مش بيدعم التعرّف على الصوت.","Speech recognition isn't supported here.")+'</b>'+T("جرّب من Chrome على الموبايل أو اللابتوب والنت شغال، أو كمّل تمرين النطق بإنك تسمع وتكرر بصوت عالي.","Try Chrome with internet on, or just listen and repeat aloud.")+'</div>')+'<div class="egHeard" id="egHeard"></div><div class="egHint" id="egHint">'+(navigator.onLine?"":T("⚠️ الوضع ده محتاج نت.","⚠️ This mode needs internet."))+'</div></div><div class="egDone" id="egDone"></div><div class="egQ" id="egQ"></div>';
+      board(inner,'<button data-egrep>🔊 '+T("اسمع النطق","Hear it")+'</button><button data-egslow>🐢 '+T("بطيء","Slow")+'</button>'+(ok?'':'<button data-egskip class="pri">'+T("سمعت وكررت ←","I repeated it →")+'</button>'))}
+    function norm(w){return w.toLowerCase().replace(/[^a-z0-9']/g,"").replace(/’/g,"'")}
+    function listen(){if(!SR||!S1||S1.phase!=="type")return;try{if(rec)rec.abort()}catch(e){}rec=new SR();rec.lang="en-US";rec.interimResults=false;rec.maxAlternatives=3;
+      var b=R.querySelector("[data-egmic]");if(b)b.classList.add("rec");
+      rec.onresult=function(ev){var alts=[];for(var i=0;i<ev.results[0].length;i++)alts.push(ev.results[0][i].transcript);judge(alts)};
+      rec.onerror=function(ev){var h=$("egHint");if(h)h.textContent=ev.error==="not-allowed"?T("لازم تسمح للمخطط يستخدم المايك.","Allow microphone access."):ev.error==="network"?T("الوضع ده محتاج نت.","This mode needs internet."):T("ملحقتش أسمع، جرّب تاني.","Didn't catch that, try again.")};
+      rec.onend=function(){var b=R.querySelector("[data-egmic]");if(b)b.classList.remove("rec")};try{rec.start()}catch(e){}}
+    function judge(alts){if(!G.t0)G.t0=Date.now();var target=S1.words.map(norm),best=null,bs=-1;
+      alts.forEach(function(a){var got=a.split(/\s+/).map(norm).filter(Boolean),hit=target.map(function(w){return got.indexOf(w)>-1}),sc=hit.filter(Boolean).length;if(sc>bs){bs=sc;best={a:a,hit:hit}}});
+      S1.tries++;var ratio=bs/target.length;$("egHeard").textContent="“"+best.a+"”";
+      R.querySelectorAll("#egS .egW").forEach(function(el,i){el.classList.remove("hit","miss");el.classList.add(best.hit[i]?"hit":"miss")});
+      if(ratio>=.8||S1.tries>=3){G.acc+=bs;G.mis+=target.length-bs;G.words+=target.length;S1.mis=target.length-bs;S1.hints=Math.max(0,S1.tries-1);upStats();R.querySelectorAll("#egS .egW").forEach(function(el){el.classList.remove("hit","miss")});$("egHint").textContent="";var m=R.querySelector("[data-egmic]");if(m)m.style.display="none";sentenceDone()}
+      else{$("egHint").textContent=T("قربت! الكلمات الحمرا محتاجة تتنطق أوضح. جرّب تاني ("+(3-S1.tries)+" محاولات)","Close! Say the red words more clearly. Try again ("+(3-S1.tries)+" left)")}}
+    function speechStop(){try{if(rec)rec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+
+    /* ---------- lesson end ---------- */
+    function endLesson(){if(G.t0){G.ms+=Date.now()-G.t0;G.t0=0}G.end=true;var sum=0;G.st.forEach(function(x){sum+=x||0});var stars=Math.max(1,Math.round(sum/8)),p=prog(mode),n=ENG_LESSONS.length;
+      var better=stars>(p.s[G.l]||0);if(better)p.s[G.l]=stars;if(G.l>=p.u&&G.l<n)p.u=G.l+1;try{save()}catch(e){}LSset(KEY,{m:mode});paintTab();
+      board('<div style="flex:1"></div>','');var e=$("egEnd"),hasNext=G.l<n;
+      e.innerHTML='<h2>'+T("خلّصت الدرس! 🎉","Lesson complete! 🎉")+'</h2><div class="stars">'+"★★★".slice(0,stars)+'<span style="opacity:.25">'+"★★★".slice(0,3-stars)+'</span></div>'+
+        '<div class="row2"><div><b>'+accTxt()+'</b>'+T("الدقة","Accuracy")+'</div><div><b>'+wpm()+'</b>'+T("كلمة/دقيقة","WPM")+'</div><div><b>'+G.qok+'/8</b>'+T("معاني الكلمات","Word meanings")+'</div></div>'+
+        (better&&stars?'<div style="color:#f2c94c;font-size:13px">'+T("أحسن نتيجة في الدرس ده ⭐","Best on this lesson ⭐")+'</div>':'')+
+        '<div class="btns">'+(hasNext?'<button class="pri" data-egl="'+(G.l+1)+'">'+T("الدرس الجاي ←","Next lesson →")+'</button>':'')+'<button data-egl="'+G.l+'">'+T("العب تاني","Play again")+'</button>'+(mode!=="build"?'<button data-egm="build">🧩 '+T("نفس الدرس: رتّب","Same lesson: build")+'</button>':'<button data-egm="tr">🔁 '+T("نفس الدرس: ترجم","Same lesson: translate")+'</button>')+'</div>';
+      e.classList.add("on");tone(660,.15);setTimeout(function(){tone(880,.15)},140);setTimeout(function(){tone(1175,.3)},280);renderLv()}
+
+    /* ---------- events ---------- */
+    function enter(){paintTab();if(!G){var r=LSget(KEY)||{},m=r.m||mode;mode=m;newGame(m,r.l&&r.l<=prog(m).u?r.l:lessonOf(m),true)}else{renderModes();renderLv();if(S1&&S1.phase==="type")focusIn()}}
+    function stopAll(){speechStop();if(G&&G.t0){G.ms+=Date.now()-G.t0;G.t0=0}keep()}
+    R.addEventListener("input",function(e){if(e.target.id!=="egIn")return;var v=e.target.value;e.target.value="";for(var i=0;i<v.length;i++)typeChar(v[i])},true);
+    R.addEventListener("click",function(e){if(!P.contains(e.target))return;var b=e.target.closest("[data-egm],[data-egl],[data-ego],[data-egnext],[data-egrep],[data-egslow],[data-egdict],[data-egk],[data-egmic],[data-egskip],[data-egw]");
+      if(!b){if(e.target.closest("#egB"))focusIn();return}e.stopPropagation();
+      if(b.dataset.egm){var m=b.dataset.egm;LSset(KEY,null);newGame(m,b.closest("#egEnd")?G.l<=prog(m).u?G.l:lessonOf(m):lessonOf(m),false);return}
+      if(b.dataset.egl){var l=+b.dataset.egl;if(l>prog(mode).u){tone(200,.2,"triangle");return}LSset(KEY,null);newGame(mode,l,false);return}
+      if(b.dataset.ego!=null)return answer(+b.dataset.ego);
+      if(b.dataset.egnext)return next();
+      if(b.hasAttribute("data-egrep")){if(S1&&S1.phase==="type"&&mode!=="dict"&&mode!=="say")S1.hints++;say(cur()[0],.9);focusIn();return}
+      if(b.hasAttribute("data-egslow")){if(S1&&S1.phase==="type"&&mode==="tr")S1.hints++;say(cur()[0],.6);focusIn();return}
+      if(b.hasAttribute("data-egdict")){dictOn=!dictOn;LSset("vp-eng-dict",dictOn);b.classList.toggle("on",dictOn);refreshS(false);focusIn();return}
+      if(b.dataset.egk!=null)return pickChip(+b.dataset.egk);
+      if(b.hasAttribute("data-egmic"))return listen();
+      if(b.hasAttribute("data-egskip")){S1.hints=1;G.words+=S1.words.length;G.acc+=S1.words.length;return sentenceDone()}
+      if(b.dataset.egw!=null){var w=S1&&S1.words[+b.dataset.egw];if(w){if(S1.phase==="type"&&mode!=="say")S1.hints++;say(w.replace(/[^A-Za-z0-9'’-]/g,""),.8)}focusIn();return}},true);
+    window.addEventListener("keydown",function(e){if(!P.classList.contains("on")||!sec.classList.contains("on"))return;var t=e.composedPath()[0];if(t&&t!==$("egIn")&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;
+      e.__vpg=1;if(!S1)return;
+      if(S1.phase==="quiz"&&/^[1-4]$/.test(e.key)){e.preventDefault();answer(+e.key-1);return}
+      if(S1.phase==="next"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();next();return}
+      if(S1.phase==="type"&&mode==="build"&&/^[1-9]$/.test(e.key)){e.preventDefault();pickChip(+e.key-1);return}
+      if(S1.phase==="type"&&(mode==="dict"||mode==="tr")&&t!==$("egIn")&&e.key.length===1){e.preventDefault();focusIn();typeChar(e.key)}},true);
+    window.addEventListener("pagehide",function(){if(G)stopAll()});
+    document.addEventListener("visibilitychange",function(){if(document.hidden&&G)stopAll()});
+    if(sec.classList.contains("on")&&LSget("vp-eng-on")){wasOn=true;setTimeout(openMe,60)}
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(boot,1200)});else setTimeout(boot,1200);
+})();
