@@ -1882,7 +1882,7 @@ var EW_OPP=[
   var KIND={trend:["🎨","اتجاه جديد"],ai:["🤖","ذكاء اصطناعي"],tool:["🛠️","أداة جديدة"],event:["📅","مناسبة"],study:["📚","للمذاكرة"],tip:["💡","نصيحة"],person:["👤","مصمم تتابعه"]};
   var DATA=null;try{DATA=JSON.parse(localStorage.getItem("vp-news")||"null")}catch(e){}
   function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-  function items(){return(DATA&&DATA.items)||[]}
+  function items(){var a=((DATA&&DATA.items)||[]).slice(),ids={};a.forEach(function(i){ids[i.id]=1});var x=(typeof S!=="undefined"&&S.vp&&S.vp.news&&S.vp.news.items)||[];x.forEach(function(i){if(!ids[i.id]){ids[i.id]=1;a.push(i)}});return a}
   function st(){if(typeof S==="undefined")return{seen:{},d:{},rem:{}};if(!S.vp)S.vp={};var n=S.vp.news||(S.vp.news={});n.seen=n.seen||{};n.d=n.d||{};n.rem=n.rem||{};return n}
   var svT=0;function sv(){clearTimeout(svT);svT=setTimeout(function(){try{save()}catch(e){}},800)}
   var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -1904,7 +1904,7 @@ var EW_OPP=[
   function itemH(it,withTask){var k=KIND[it.kind]||KIND.tip,s=st(),nw=!s.seen[it.id];
     return'<details class="nwIt" data-nw="'+esc(it.id)+'"><summary><span class="em">'+k[0]+'</span><span class="tx"><b>'+esc(it.title)+'</b><span>'+k[1]+" · "+fmtD(it.date)+(it.where?" · "+esc(it.where):"")+'</span></span>'+(nw?'<span class="new">جديد</span>':"")+'</summary><div class="nwB">'+
       (it.start?'<p><b>الميعاد:</b> '+fmtD(it.start)+(it.end&&it.end!==it.start?" لـ "+fmtD(it.end):"")+'</p>':"")+'<p>'+esc(it.body)+'</p>'+
-      (it.task?(withTask?chkH(it):'<div class="tsk">✍️ '+esc(it.task)+'</div>'):"")+linksH(it)+'</div></details>'}
+      (it.task?(withTask?chkH(it):'<div class="tsk">✍️ '+esc(it.task)+'</div>'):"")+linksH(it)+(it.src?'<p style="font-size:11.5px;color:var(--mute);margin:6px 0 0">المصادر: '+esc(it.src.join("، "))+'</p>':"")+'</div></details>'}
   function chkH(it){var on=!!st().d[it.id];return'<label class="nwChk'+(on?" on":"")+'"><input type="checkbox" data-nwd="'+esc(it.id)+'"'+(on?" checked":"")+'><span>'+esc(it.task)+'</span></label>'}
   function upcoming(){var t=today();return items().filter(function(i){return i.kind==="event"&&(i.end||i.start||"")>=t}).sort(function(a,b){return(a.start||"").localeCompare(b.start||"")})}
   function latest(){return items().filter(function(i){return i.kind!=="event"}).sort(function(a,b){return(b.date||"").localeCompare(a.date||"")})}
@@ -1921,6 +1921,41 @@ var EW_OPP=[
     var s=st(),dn=L.filter(function(i){return s.d[i.id]}).length;
     box.innerHTML='<div class="nwBox"><h3>🆕 جديد المجال للمذاكرة</h3><div class="sub">مهام صغيرة من آخر تحديثات المجال · خلصت '+dn+" من "+L.length+'</div>'+L.map(function(i){return itemH(i,true)}).join("")+'</div>'}
   function renderAll(){if(!R)return;renderDes();renderStudy()}
+
+  /* التحديث الأسبوعي: بيدوّر على الجديد بمفتاح Gemini بتاع فريدة (Google Search) من أي جهاز مفتوح، ويتحفظ في حساب rasa ويتزامن */
+  var RUN=false;
+  function aiKey(){try{return(localStorage.getItem("asst-key")||"").trim()}catch(e){return""}}
+  function need(){var s=st();return !s.run||days(s.run)<=-7}
+  function gq(q){return"https://www.google.com/search?q="+encodeURIComponent(q)}
+  function yq(q){return"https://www.youtube.com/results?search_query="+encodeURIComponent(q)}
+  async function aiRun(opt){opt=opt||{};if(RUN)return{err:"busy"};var key=aiKey();if(!key)return{err:"nokey"};RUN=true;
+    try{var t=today(),old=items().slice(0,40).map(function(i){return"- "+i.title}).join("\n");
+      var prompt="النهارده "+t+". انت بتساعد مصمم جرافيك مصري (مستوى متوسط، هدفه سينيور ثم آرت دايركتور) يفضل متابع جديد مجاله. ابحث في جوجل عن أهم الجديد في آخر 7 أيام، واللي جاي في الشهرين الجايين، في:\n"+
+        "1) أدوات وميزات ذكاء اصطناعي جديدة للمصممين (Photoshop, Illustrator, Firefly, Figma, Canva, Midjourney وغيرهم) وإزاي تتستخدم في الشغل.\n2) اتجاهات تصميم، هويات بصرية جديدة مشهورة، خطوط جديدة (خصوصًا العربي).\n3) مناسبات: معارض، أسابيع تصميم، مؤتمرات، مسابقات وتحديات إبداعية، في مصر والسعودية والخليج أو أونلاين. حط تاريخ ومكان بس لو البحث أكده.\n4) مصمم أو استوديو يستاهل يتابعه (مع اسم حسابه على إنستجرام لو متأكد منه).\n\n"+
+        "متكررش أي حاجة من دول:\n"+(old||"- (مفيش)")+"\n\n"+
+        "اختار من 3 لـ 6 حاجات مفيدة فعلًا. اكتب بالعامية المصرية البسيطة وكلّمه بصيغة المذكر. رد بـ JSON بس، من غير أي كلام قبله أو بعده، بالشكل ده:\n"+
+        '{"items":[{"kind":"ai|tool|trend|event|person|tip","title":"عنوان قصير","body":"2-4 جمل: إيه ده وليه يهمه","task":"حاجة صغيرة يعملها الأسبوع ده (اختياري)","q":"كلمات بحث إنجليزي عن الخبر","ig":"اسم حساب إنستجرام بدون @ (لـ person بس)","start":"YYYY-MM-DD","end":"YYYY-MM-DD","where":"المكان"}]}\n'+
+        "start وend وwhere للمناسبات بس. خلي حاجة واحدة على الأقل فيها task عن استخدام الذكاء الاصطناعي في الشغل.";
+      var body=JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],tools:[{google_search:{}}],generationConfig:{temperature:.4,maxOutputTokens:2500}});
+      var models=["gemini-flash-latest","gemini-flash-lite-latest","gemini-3.8-flash"],r=null,j=null,st0=0;
+      for(var mi=0;mi<models.length;mi++){r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+models[mi]+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:body});if(r.ok){j=await r.json();break}st0=r.status;if(st0<500&&st0!==404&&st0!==400)break}
+      if(!j)return{err:"http "+st0};
+      var c=(j.candidates||[])[0]||{},tx=((c.content||{}).parts||[]).map(function(p){return p.text||""}).join("");
+      var m=tx.match(/\{[\s\S]*\}/);if(!m)return{err:"nojson",tx:tx.slice(0,200)};var o=JSON.parse(m[0]),L=(o.items||[]).filter(function(i){return i&&i.title&&i.body}).slice(0,6);
+      var src=((c.groundingMetadata||{}).groundingChunks||[]).map(function(g){return g.web&&g.web.title}).filter(Boolean);
+      var have={};items().forEach(function(i){have[i.title]=1});
+      var out=L.filter(function(i){return!have[i.title]}).map(function(i,n){var q=i.q||i.title,ln=[["اقرا عن الخبر في جوجل",gq(q)],["فيديو بيشرحه",yq(q)]];
+        if(i.ig&&/^[A-Za-z0-9._]{2,30}$/.test(i.ig))ln.unshift(["إنستجرام: @"+i.ig,"https://www.instagram.com/"+i.ig+"/"]);
+        var it={id:t+"-ai-"+n+"-"+Math.random().toString(36).slice(2,6),date:t,kind:KIND[i.kind]?i.kind:"tip",title:String(i.title).slice(0,140),body:String(i.body).slice(0,700),links:ln,auto:1};
+        if(i.task)it.task=String(i.task).slice(0,300);
+        if(it.kind==="event"&&/^\d{4}-\d\d-\d\d$/.test(i.start||"")){it.start=i.start;it.end=/^\d{4}-\d\d-\d\d$/.test(i.end||"")?i.end:i.start;if(i.where)it.where=String(i.where).slice(0,120)}else if(it.kind==="event")it.kind="tip";
+        if(src.length)it.src=src.slice(0,4);return it});
+      if(opt.dry)return{ok:1,n:out.length,items:out};
+      var s=st();s.items=(s.items||[]).concat(out);var tt=today();s.items=s.items.filter(function(i){return i.kind==="event"?(i.end||i.start)>=tt||days(i.end||i.start)>-30:true});
+      if(s.items.length>40)s.items=s.items.slice(-40);s.run=t;sv();renderAll();return{ok:1,n:out.length}}
+    catch(e){return{err:String(e&&e.message||e)}}finally{RUN=false}}
+  window.__vpNewsRun=aiRun;
+  function auto(){if(typeof S==="undefined"||document.hidden||!navigator.onLine||!need()||!aiKey())return;aiRun().then(function(r){if(r&&r.ok&&r.n)setTimeout(check,3000)})}
 
   /* فريدة بتعرّفك */
   var bub=null;
@@ -1942,8 +1977,8 @@ var EW_OPP=[
     R.addEventListener("toggle",function(e){var d=e.target;if(!d||!d.dataset||!d.dataset.nw||!d.open)return;var s=st();if(!s.seen[d.dataset.nw]){s.seen[d.dataset.nw]=today();sv();var n=d.querySelector(".new");n&&n.remove()}},true);
     var watch=function(id,fn){var el=R.getElementById(id);if(!el)return setTimeout(function(){watch(id,fn)},800);new MutationObserver(function(){if(el.classList.contains("on"))fn()}).observe(el,{attributes:true,attributeFilter:["class"]});if(el.classList.contains("on"))fn()};
     watch("p-des",renderDes);watch("p-study",renderStudy);
-    fetchNews(function(){renderAll();setTimeout(check,15000)});
-    setInterval(function(){fetchNews(function(){renderAll();check()})},30*60*1000);
+    fetchNews(function(){renderAll();setTimeout(check,15000);setTimeout(auto,25000)});
+    setInterval(function(){fetchNews(function(){renderAll();check();auto()})},30*60*1000);
     document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(check,2500)})}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
