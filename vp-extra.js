@@ -1407,3 +1407,17 @@ var ENG_LESSONS=[
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(boot,1200)});else setTimeout(boot,1200);
 })();
+
+/* horizontal scroll with mouse wheel + drag (laptop) */
+(function(){if(window.__vpHScroll)return;window.__vpHScroll=1;
+function sc(el){if(!el||el.nodeType!==1)return 0;if(el.matches('input,textarea,select,canvas,[draggable=true]'))return -1;var cs=getComputedStyle(el);return (cs.overflowX==='auto'||cs.overflowX==='scroll')&&el.scrollWidth>el.clientWidth+2&&!((cs.overflowY==='auto'||cs.overflowY==='scroll')&&el.scrollHeight>el.clientHeight+2)?1:0}
+function find(e){var p=e.composedPath?e.composedPath():[];for(var i=0;i<p.length;i++){var r=sc(p[i]);if(r<0)return null;if(r>0)return p[i];if(p[i]===document.body)break}return null}
+function dirOf(el){return getComputedStyle(el).direction==='rtl'?-1:1}
+addEventListener('wheel',function(e){if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;var el=find(e);if(!el)return;var d=e.deltaY*(e.deltaMode===1?32:1),b=el.scrollLeft;el.scrollLeft=b+dirOf(el)*d;if(el.scrollLeft!==b)e.preventDefault()},{passive:false,capture:true});
+var dr=null,block=0;
+addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button!==0)return;var el=find(e);if(!el)return;dr={el:el,x:e.clientX,s:el.scrollLeft,m:0}},true);
+addEventListener('pointermove',function(e){if(!dr)return;var dx=e.clientX-dr.x;if(!dr.m&&Math.abs(dx)>6){dr.m=1;dr.el.style.cursor='grabbing'}if(dr.m){dr.el.scrollLeft=dr.s-dx;e.preventDefault()}},true);
+addEventListener('pointerup',function(){if(dr){if(dr.m){block=1;setTimeout(function(){block=0},50)}dr.el.style.cursor='';dr=null}},true);
+addEventListener('click',function(e){if(block){block=0;e.preventDefault();e.stopPropagation()}},true);
+function css(){var h=document.querySelector('#vpHost');var r=h&&h.shadowRoot;if(!r){setTimeout(css,500);return}if(r.querySelector('#vpHsCss'))return;var s=document.createElement('style');s.id='vpHsCss';s.textContent='@media (pointer:fine){.gmTabs{scrollbar-width:thin!important;cursor:grab;padding-bottom:6px}.gmTabs::-webkit-scrollbar{display:block!important;height:6px}}';r.appendChild(s)}css();
+})();
