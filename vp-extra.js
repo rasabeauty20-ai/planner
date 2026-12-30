@@ -887,9 +887,18 @@
     se("treasure","robert-louis-stevenson_treasure-island","Treasure Island","جزيرة الكنز","Robert Louis Stevenson","novel","B2"),
     se("tomsawyer","mark-twain_the-adventures-of-tom-sawyer","The Adventures of Tom Sawyer","مغامرات توم سوير","Mark Twain","novel","B2"),
     se("gatsby","f-scott-fitzgerald_the-great-gatsby","The Great Gatsby","جاتسبي العظيم","F. Scott Fitzgerald","novel","C1"),
-    se("pride","jane-austen_pride-and-prejudice","Pride and Prejudice","كبرياء وتحامل","Jane Austen","novel","C1")
+    se("pride","jane-austen_pride-and-prejudice","Pride and Prejudice","كبرياء وتحامل","Jane Austen","novel","C1"),
+    se("meditations","marcus-aurelius_meditations_george-long","Meditations","التأملات","Marcus Aurelius","psych","C1"),
+    se("epictetus","epictetus_short-works_george-long","The Enchiridion and Short Works","الدليل وأعمال قصيرة","Epictetus","psych","C1"),
+    se("pragmatism","william-james_pragmatism","Pragmatism","البراجماتية","William James","psych","C1"),
+    se("crowd","gustave-le-bon_the-crowd_t-fisher-unwin-ltd","The Crowd: A Study of the Popular Mind","سيكولوجية الجماهير","Gustave Le Bon","mpsych","C1"),
+    se("leisure","thorstein-veblen_the-theory-of-the-leisure-class","The Theory of the Leisure Class","نظرية الطبقة المترفة (الاستهلاك التفاخري)","Thorstein Veblen","mpsych","C1"),
+    se("moneygetting","p-t-barnum_the-art-of-money-getting","The Art of Money Getting","فن كسب المال","P. T. Barnum","mkt","B2"),
+    se("barnumlife","p-t-barnum_struggles-and-triumphs","Struggles and Triumphs","كفاح وانتصارات: سيرة أشهر مسوّق","P. T. Barnum","mkt","C1"),
+    se("artofwar","sun-tzu_the-art-of-war_lionel-giles","The Art of War","فن الحرب (استراتيجية)","Sun Tzu","mkt","B2"),
+    se("franklin","benjamin-franklin_the-autobiography-of-benjamin-franklin","The Autobiography of Benjamin Franklin","السيرة الذاتية لبنجامين فرانكلين","Benjamin Franklin","mkt","B2")
   ];
-  var SHELVES=[["eng","📗","تعلّم الإنجليزي","قصص بالمستويات، جرامر، نطق، ومواقف حقيقية"],["pic","🎨","قصص مرسومة","قصص إنجليزي بالصور، للصغار والكبار"],["kids","🧸","قصص وحكايات","حكايات إنجليزي كلاسيكية سهلة نسبيًا"],["novel","📚","روايات وقصص للكبار","روايات إنجليزي أصلية بلغتها"],["design","✏️","مكتبة الجرافيك ديزاين","كل أقسام التصميم، من الأساسيات لحد الآرت دايركشن"]];
+  var SHELVES=[["eng","📗","تعلّم الإنجليزي","قصص بالمستويات، جرامر، نطق، ومواقف حقيقية"],["pic","🎨","قصص مرسومة","قصص إنجليزي بالصور، للصغار والكبار"],["kids","🧸","قصص وحكايات","حكايات إنجليزي كلاسيكية سهلة نسبيًا"],["novel","📚","روايات وقصص للكبار","روايات إنجليزي أصلية بلغتها"],["design","✏️","مكتبة الجرافيك ديزاين","كل أقسام التصميم، من الأساسيات لحد الآرت دايركشن"],["psych","🧠","علم النفس","العقل والعادات والتحيزات والتعامل مع الناس"],["mpsych","🎯","علم نفس التسويق","العميل بيفكر ويقرر إزاي، والإقناع، والتصميم اللي بيأثر"],["mkt","📈","التسويق والماركتنج","أساسيات، ديجيتال، كوبي رايتنج، براند، وتسويق الخدمات"]];
   var SKIP={titlepage:1,imprint:1,colophon:1,uncopyright:1,loi:1,halftitlepage:1,toc:1,endnotes:1};
   var KEEP={p:1,h1:1,h2:1,h3:1,h4:1,h5:1,h6:1,blockquote:1,em:1,i:1,b:1,strong:1,br:1,hr:1,figure:1,figcaption:1,ol:1,ul:1,li:1,table:1,thead:1,tbody:1,tr:1,td:1,th:1,sup:1,sub:1,small:1,cite:1,abbr:1,pre:1,code:1,dl:1,dt:1,dd:1};
   var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
