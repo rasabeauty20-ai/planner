@@ -1771,3 +1771,107 @@ var EW_OPP=[
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
+
+/* ديزاينير: حياة المصمم — شغل الإيد والعين والعادات، بمراحل وتفاصيل ولينكات */
+(function(){
+  if(window.__vpDes)return;window.__vpDes=1;
+  var G=function(q){return"https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q)},
+      AZ=function(q){return"https://www.amazon.eg/s?k="+encodeURIComponent(q)},
+      YT=function(q){return"https://www.youtube.com/results?search_query="+encodeURIComponent(q)},
+      PIN=function(q){return"https://www.pinterest.com/search/pins/?q="+encodeURIComponent(q)},
+      IG=function(h){return"https://www.instagram.com/"+h+"/"};
+  var ST=[
+   {id:"tools",e:"🧰",t:"عدّة الديزاينر",s:"الأدوات اللي المصممين بيشيلوها معاهم",
+    why:"الأدوات البسيطة دي هي اللي بتخليك ترسم وتجرّب في أي مكان من غير كمبيوتر. مش محتاج حاجات غالية.",
+    how:["كراسة اسكتش A5 ورقها سميك شوية (100 جرام أو أكتر).","أقلام فاين لاينر سوداء بأكتر من سُمك (0.1 و0.3 و0.5 و0.8).","قلم رصاص HB و2B، وأستيكة عجين.","2 أو 3 ماركرات رمادي فاتح وغامق للظلال.","قلم خط عريض (زي Pilot Parallel 3.8) أو قلم بوص وحبر للخط العربي.","مسطرة معدن، وكاتر، وقاعدة قص، وصمغ للكولاج."],
+    todo:["اشتريت كراسة اسكتش","اشتريت أقلام فاين لاينر","اشتريت قلم خط"],
+    L:[["📷","شكل عدّة المصمم",G("designer sketchbook tools fineliner pens flat lay")],["🛒","كراسة اسكتش (أمازون مصر)",AZ("sketchbook A5")],["🛒","أقلام فاين لاينر",AZ("fineliner pens set")],["🛒","قلم خط Pilot Parallel",AZ("Pilot Parallel pen")],["▶️","فيديو: أدوات الاسكتش للمصممين",YT("sketchbook supplies for graphic designers")]]},
+   {id:"sketch",e:"✏️",t:"الاسكتش بوك اليومي",s:"15 دقيقة في اليوم على الورق",
+    why:"المصممين الكبار بيحلّوا المشكلة على الورق الأول. الاسكتش السريع بيطلّع أفكار أكتر في وقت أقل، وبيقوّي إيدك وعينك.",
+    how:["كل يوم 15 دقيقة، ولو 5 بس كمّل.","ابدأ بـ Thumbnails: مربعات صغيرة 4×6 سم، وفي كل واحد فكرة تكوين.","ارسم بالقلم الحبر مباشرة من غير أستيكة، علشان تتعود على الجرأة.","اكتب التاريخ على كل صفحة، وبعد شهر قارن أول صفحة بآخر صفحة.","أفكار يومية: لوجو لكلمة، أيقونة، وش، كوباية، 10 تكوينات لنفس البوستر."],
+    todo:["أول أسبوع اسكتش كل يوم","أول شهر كامل"],
+    L:[["📷","صفحات اسكتش بوك مصممين",PIN("graphic designer sketchbook pages")],["📷","Thumbnail sketches",G("thumbnail sketches graphic design layout")],["▶️","فيديو: إزاي تبدأ اسكتش بوك",YT("how to start a sketchbook habit designer")],["▶️","فيديو: Thumbnail sketching للمصممين",YT("thumbnail sketching graphic design process")]]},
+   {id:"draw",e:"🖍️",t:"الرسم من الواقع",s:"عينك تتعلم النسب والضوء والظل",
+    why:"لما ترسم الحاجة اللي قدامك، عينك بتتعلم تشوف الأشكال والمسافات والضوء صح. ده بينعكس على أي تصميم.",
+    how:["ارسم الأشكال الأساسية الأول: مكعب، أسطوانة، كورة.","ارسم حاجة حقيقية قدامك 10 دقايق: كوباية، موبايل، كرسي.","حدد اتجاه الضوء وارسم الظل.","جرّب المنظور: نقطة تلاشي واحدة، وبعدين اتنين.","Draw a Box: كورس رسم مجاني بخطوات منظمة."],
+    todo:["رسمت 10 حاجات من الواقع","خلّصت تمارين الأشكال الأساسية"],
+    L:[["🌐","كورس Draw a Box المجاني","https://drawabox.com/"],["▶️","قناة Proko لتعليم الرسم","https://www.youtube.com/@ProkoTV"],["▶️","فيديو: رسم الأشكال الأساسية والظل",YT("drawing basic shapes light and shadow for beginners")],["📷","أمثلة رسم من الواقع",PIN("observational drawing everyday objects sketch")]]},
+   {id:"khatt",e:"🖋️",t:"الخط العربي باليد",s:"ميزتك اللي الذكاء الاصطناعي لسه ضعيف فيها",
+    why:"الخط العربي مهارة نادرة وغالية في سوقنا، والـ AI لسه ضعيف في الحروف العربية. صفحة في اليوم بتفرق جدًا.",
+    how:["ابدأ بالرقعة لأنها الأبسط.","اكتب نفس الحرف صف كامل، وبعدين الكلمات.","استخدم قلم عريض واتعلم زاوية القلم.","بعد الرقعة جرّب الديواني أو الكوفي.","حوّل كلمة كتبتها بإيدك لفيكتور في Illustrator."],
+    todo:["حروف الرقعة كلها","أول كلمة لترنج بإيدي"],
+    L:[["👤","وسام شوكت على إنستجرام",IG("wissamshawkat")],["👤","طارق أتريسي على إنستجرام",IG("atrissi")],["🌐","مؤسسة الخط (Khatt Foundation)","https://www.khtt.net/"],["▶️","فيديو: تعلم خط الرقعة للمبتدئين",YT("تعلم خط الرقعة للمبتدئين")],["▶️","فيديو: Arabic lettering",YT("arabic lettering tutorial parallel pen")],["📷","أدوات الخط العربي",G("arabic calligraphy tools qalam ink")]]},
+   {id:"swipe",e:"📸",t:"ملف الإلهام والتصوير",s:"عينك تصطاد التصميم في كل مكان",
+    why:"المصممين بيجمعوا الحاجات اللي بتعجبهم طول الوقت. ده بيبني ذوقك ومكتبة أفكار ترجعلها وقت الشغل.",
+    how:["اعمل فولدر على الموبايل اسمه «إلهام».","صوّر أي يافطة أو باكدج أو بوستر أو تكوين عجبك.","مرة في الأسبوع: مشوار 20 دقيقة تصوّر فيه ألوان وخطوط وظلال.","طلّع باليتة ألوان من صورة صورتها.","اعمل بوردات على Pinterest حسب المجال."],
+    todo:["أول 30 صورة في ملف الإلهام","أول باليتة من صورة صورتها"],
+    L:[["🌐","Coolors: باليتة ألوان من صورة","https://coolors.co/image-picker"],["📷","فكرة الـ Swipe File",PIN("designer swipe file inspiration")],["📷","تصوير الخطوط واليفط في الشارع",PIN("street typography signs photography")],["▶️","فيديو: إزاي تبني ملف إلهام",YT("how designers build an inspiration library swipe file")]]},
+   {id:"collage",e:"✂️",t:"الكولاج وشغل الإيد",s:"مقص وصمغ ومجلات قديمة",
+    why:"شغل الإيد بيكسر الملل وبيطلّع تكوينات ما كنتش هتفكر فيها على الكمبيوتر. وكتير من المصممين بيصوّروه ويدخّلوه في شغلهم.",
+    how:["جمّع مجلات وجرايد قديمة وورق ملوّن.","قص أشكال وصور وحروف.","رتّبهم قبل اللصق وجرّب كذا تكوين.","صوّر الكولاج ودخّله فوتوشوب واشتغل عليه.","جرّب بوستر كامل بالقص واللصق بس."],
+    todo:["أول كولاج","بوستر كولاج اتصور ودخل فوتوشوب"],
+    L:[["📷","كولاج في التصميم",PIN("analog collage graphic design poster")],["📷","حروف مقصوصة من ورق",G("paper cut typography design")],["▶️","فيديو: كولاج يدوي للمبتدئين",YT("analog collage art for beginners")],["▶️","فيديو: من كولاج يدوي لتصميم ديجيتال",YT("handmade collage to digital design photoshop")]]},
+   {id:"art",e:"🖼️",t:"المعارض والفن",s:"التصميم بيتغذى على الفن",
+    why:"المصمم اللي بيشوف فن كتير عنده مرجع أكبر للألوان والتكوين والأفكار. الآرت دايركتورز بالذات لازم يبقى عندهم ثقافة فنية.",
+    how:["مرة في الشهر: معرض أو متحف أو جاليري.","لو مش فاضي: جولة على Google Arts & Culture من البيت.","مع كل عمل فني اسأل: إيه اللي شدّني؟ اللون؟ التكوين؟ الفكرة؟","صوّر واكتب ملاحظة في الاسكتش بوك.","اقرا عن حركة فنية واحدة في الشهر (باوهاوس، آرت ديكو، سويس ستايل)."],
+    todo:["أول زيارة معرض","جولة على Google Arts & Culture"],
+    L:[["🌐","Google Arts & Culture","https://artsandculture.google.com/"],["▶️","فيديو: تاريخ التصميم الجرافيكي",YT("history of graphic design explained")],["📷","بوسترات الباوهاوس",G("bauhaus poster design")],["📷","السويس ستايل",G("swiss style poster design")]]},
+   {id:"follow",e:"👤",t:"تابع الناس دي",s:"مصممين واستوديوهات بيلهموا المجال",
+    why:"لما تشوف شغل المحترفين كل يوم، ذوقك بيرتفع لوحده. ركّز على طريقة تفكيرهم وعرضهم لشغلهم، مش بس الشكل.",
+    how:["تابعهم على إنستجرام، وخلّي الفيد بتاعك مليان تصميم.","احفظ أحسن بوستاتهم في فولدر.","مرة في الأسبوع: حلّل شغل واحد منهم بالأسئلة اللي في «التحليل والنقد».","تابع مصممين عرب كمان، علشان الخط العربي والسوق بتاعنا."],
+    todo:["تابعت الكل","حللت شغل 4 منهم"],
+    L:[["👤","Pentagram (أشهر استوديو تصميم)",IG("pentagram")],["👤","Jessica Walsh (آرت دايركتور)",IG("jessicavwalsh")],["👤","Stefan Sagmeister",IG("stefansagmeister")],["👤","Aaron Draplin (لوجوهات وهويات)",IG("draplin")],["👤","The Futur (بيزنس وتصميم)",IG("thefuturishere")],["👤","Chris Do",IG("thechrisdo")],["👤","وسام شوكت (خط عربي)",IG("wissamshawkat")],["👤","طارق أتريسي (تايبوجرافي عربي)",IG("atrissi")],["👤","Ash Thorp (آرت دايركشن وموشن)",IG("ashthorp")],["👤","Buck (استوديو موشن)",IG("buck_design")],["🌐","Behance: شغل المصممين","https://www.behance.net/"]]},
+   {id:"critique",e:"🔍",t:"التحليل والنقد",s:"اتعلم من كل تصميم تشوفه",
+    why:"الآرت دايركتور شغلته إنه يقول ليه التصميم شغال أو لأ. ده بيتعلم بالتمرين.",
+    how:["اختار تصميم مشهور كل أسبوع.","اسأل: إيه الرسالة؟ مين الجمهور؟","إيه التسلسل البصري؟ العين بتروح فين الأول؟","إيه الشبكة والخطوط والألوان؟ وليه اختاروهم؟","لو انت المصمم، كنت هتغيّر إيه؟ اكتب الإجابات في الاسكتش بوك."],
+    todo:["أول 4 تحليلات","حللت هوية كاملة"],
+    L:[["🌐","Brand New: مراجعات الهويات الجديدة","https://www.underconsideration.com/brandnew/"],["🌐","Fonts In Use: الخطوط في الشغل الحقيقي","https://fontsinuse.com/"],["▶️","فيديو: إزاي تعمل Design Critique",YT("how to give a design critique")]]},
+   {id:"project",e:"🚀",t:"مشروعك ومجتمعك",s:"اعمل حاجة بتحبها ووريها للناس",
+    why:"المشروع الشخصي هو اللي بيبيّن شخصيتك كمصمم، وبيجيبلك شغل وناس من المجال. والتحديات بتخليك تشتغل كل يوم.",
+    how:["اختار تحدي واحد في السنة وكمّله.","36 Days of Type: حرف أو رقم كل يوم.","Inktober: رسمة بالحبر كل يوم في أكتوبر.","Daily UI: شاشة كل يوم لو حبيت UI.","انشر شغلك على Behance وإنستجرام، واكتب الوصف بالإنجليزي."],
+    todo:["عملت حساب Behance","نشرت أول مشروع","شاركت في تحدي"],
+    L:[["👤","36 Days of Type",IG("36daysoftype")],["🌐","Inktober","https://inktober.com/"],["🌐","Daily UI","https://www.dailyui.co/"],["🌐","Behance: اعمل بورتفوليو","https://www.behance.net/"],["▶️","فيديو: إزاي تعرض مشروع على Behance",YT("how to present a project on behance case study")]]},
+   {id:"routine",e:"🗓️",t:"روتين الديزاينر",s:"كل ده في يومك وأسبوعك",
+    why:"العادات الصغيرة اللي بتتكرر أقوى من مجهود كبير مرة واحدة.",
+    how:["<b>كل يوم:</b> 15 دقيقة اسكتش أو خط عربي، وصورة لملف الإلهام.","<b>كل أسبوع:</b> تحليل تصميم واحد، ومشوار تصوير 20 دقيقة.","<b>كل شهر:</b> معرض أو متحف، وكولاج، ومشروع صغير تنشره.","<b>كل سنة:</b> تحدي كامل (36 Days of Type أو Inktober)."],
+    todo:["أسبوع كامل على الروتين","شهر كامل على الروتين"],
+    L:[["▶️","فيديو: روتين المصمم اليومي",YT("graphic designer daily routine creative habits")]]}
+  ];
+  function boot(){
+    var host=document.getElementById("vpHost");if(!host||!host.shadowRoot||typeof S==="undefined")return setTimeout(boot,300);
+    var R=host.shadowRoot,app=R.querySelector(".app"),nav=R.querySelector(".nav"),pn=R.getElementById("pn");if(!app||!nav||!pn)return setTimeout(boot,300);
+    var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+    function st(){if(!S.vp)S.vp={};if(!S.vp.des)S.vp.des={c:{}};if(!S.vp.des.c)S.vp.des.c={};return S.vp.des}
+    var svT=0;function sv(){clearTimeout(svT);svT=setTimeout(function(){try{save()}catch(e){}},800)}
+    var ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>';
+    var s=document.createElement("style");
+    s.textContent=".dsIntro{margin:0 18px 12px;padding:14px 16px;border-radius:18px;background:var(--card);font-size:14px;line-height:1.7}"+
+      ".dsPr{margin:0 18px 14px;display:flex;align-items:center;gap:10px;font-size:13px}.dsPr .bar{flex:1;height:8px;border-radius:9px;background:var(--card2);overflow:hidden}.dsPr .bar i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .4s}"+
+      ".dsSt{margin:0 18px 12px;border-radius:20px;background:var(--card);overflow:hidden}.dsSt summary{list-style:none;display:flex;gap:12px;align-items:center;padding:14px 16px;cursor:pointer}.dsSt summary::-webkit-details-marker{display:none}"+
+      ".dsSt .em{width:44px;height:44px;border-radius:14px;background:var(--card2);display:grid;place-items:center;font-size:22px;flex:0 0 auto}.dsSt .tx{flex:1;min-width:0}.dsSt .tx b{display:block;font-size:15.5px}.dsSt .tx span{font-size:12.5px;color:var(--mute)}"+
+      ".dsSt .n{font-size:11.5px;color:var(--mute);white-space:nowrap}.dsSt .n.ok{color:var(--acc);font-weight:700}.dsSt .ar{transition:transform .25s;color:var(--mute)}.dsSt[open] .ar{transform:rotate(180deg)}"+
+      ".dsB{padding:0 16px 16px;font-size:14px;line-height:1.75}.dsB h4{margin:12px 0 6px;font-size:13.5px;color:var(--mute)}.dsB ol{margin:0;padding-inline-start:20px}.dsB li{margin:3px 0}"+
+      ".dsChk{display:flex;flex-direction:column;gap:6px}.dsChk label{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--card2);cursor:pointer}.dsChk input{width:18px;height:18px;accent-color:var(--acc)}.dsChk label.on{text-decoration:line-through;color:var(--mute)}"+
+      ".dsL{display:flex;flex-direction:column;gap:6px}.dsL a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13.5px}.dsL a:active{background:var(--card2)}.dsL a .i{font-size:16px}.dsL a .go{margin-inline-start:auto;color:var(--mute);font-size:12px}"+
+      "@media (min-width:900px){.dsIntro,.dsPr,.dsSt{margin-inline:28px}}";
+    R.appendChild(s);
+    var sec=document.createElement("section");sec.className="page";sec.id="p-des";
+    sec.innerHTML='<div class="hd"><div><h1>ديزاينير</h1><div class="mute sm">حياة المصمم: إيدك وعينك وعاداتك</div></div></div>'+
+      '<div class="dsIntro">المصمم مش بس برامج. دي العادات والشغل اليدوي اللي بيعمله المصممين المحترفين برّه الكمبيوتر. افتح كل مرحلة، اقرا ليه هي مهمة وإزاي تعملها، وادخل على اللينكات، وعلّم على اللي خلّصته.</div>'+
+      '<div class="dsPr" id="dsPr"></div><div id="dsBody"></div>';
+    app.insertBefore(sec,nav);
+    var $=function(i){return R.getElementById(i)};
+    function tot(){var a=0,b=0;ST.forEach(function(x){x.todo.forEach(function(_,i){a++;if(st().c[x.id+":"+i])b++})});return[b,a]}
+    function render(){var op={};R.querySelectorAll(".dsSt[open]").forEach(function(d){op[d.dataset.id]=1});var c=st().c,h="";
+      ST.forEach(function(x){var dn=x.todo.filter(function(_,i){return c[x.id+":"+i]}).length,all=dn===x.todo.length;
+        h+='<details class="dsSt" data-id="'+x.id+'"'+(op[x.id]?" open":"")+'><summary><span class="em">'+x.e+'</span><span class="tx"><b>'+esc(x.t)+'</b><span>'+esc(x.s)+'</span></span><span class="n'+(all?" ok":"")+'">'+(all?"✓ ":"")+dn+"/"+x.todo.length+'</span><span class="ar">▾</span></summary><div class="dsB">'+
+          '<p>'+esc(x.why)+'</p><h4>إزاي تعملها</h4><ol>'+x.how.map(function(t){return"<li>"+t+"</li>"}).join("")+'</ol>'+
+          '<h4>علّم على اللي خلّصته</h4><div class="dsChk">'+x.todo.map(function(t,i){var k=x.id+":"+i,on=!!c[k];return '<label class="'+(on?"on":"")+'"><input type="checkbox" data-dsk="'+k+'"'+(on?" checked":"")+'><span>'+esc(t)+'</span></label>'}).join("")+'</div>'+
+          '<h4>لينكات</h4><div class="dsL">'+x.L.map(function(l){return '<a href="'+esc(l[2])+'" target="_blank" rel="noopener"><span class="i">'+l[0]+'</span><span>'+esc(l[1])+'</span><span class="go">↗</span></a>'}).join("")+'</div></div></details>'});
+      $("dsBody").innerHTML=h;var t=tot();$("dsPr").innerHTML='<span>'+t[0]+" من "+t[1]+'</span><div class="bar"><i style="width:'+Math.round(t[0]/Math.max(1,t[1])*100)+'%"></i></div>'}
+    sec.addEventListener("change",function(e){var k=e.target&&e.target.dataset&&e.target.dataset.dsk;if(!k)return;var c=st().c;if(e.target.checked)c[k]=new Date().toISOString().slice(0,10);else delete c[k];sv();render()});
+    new MutationObserver(function(){if(sec.classList.contains("on"))render()}).observe(sec,{attributes:true,attributeFilter:["class"]});
+    new MutationObserver(function(){var tl=pn.querySelector(".tiles");if(!tl||tl.querySelector('[data-go="des"]'))return;var b=document.createElement("button");b.dataset.go="des";b.innerHTML=ICO+"<b>ديزاينير</b><span class=\"mute sm\">حياة المصمم: الإيد والعين والعادات</span>";var lib=tl.querySelector('[data-go="lib"]');tl.insertBefore(b,lib?lib.nextSibling:tl.firstChild)}).observe(pn,{childList:true});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
