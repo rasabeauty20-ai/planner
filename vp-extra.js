@@ -1928,6 +1928,8 @@ var EW_OPP=[
   function need(){var s=st();return !s.run||days(s.run)<=-7}
   function gq(q){return"https://www.google.com/search?q="+encodeURIComponent(q)}
   function yq(q){return"https://www.youtube.com/results?search_query="+encodeURIComponent(q)}
+  function pj(tx){tx=String(tx||"").trim().replace(/^```(?:json)?\s*/i,"").replace(/```\s*$/,"").trim();var objs=[];try{objs=[JSON.parse(tx)]}catch(e){var i=0;while(i<tx.length){var a=tx.slice(i).search(/[\[{]/);if(a<0)break;a+=i;var op=tx[a],cl=op==="{"?"}":"]",d=0,q=false,es=false,k=a;for(;k<tx.length;k++){var c=tx[k];if(q){if(es)es=false;else if(c==="\\")es=true;else if(c==='"')q=false;continue}if(c==='"')q=true;else if(c===op)d++;else if(c===cl){d--;if(!d)break}}try{objs.push(JSON.parse(tx.slice(a,k+1)))}catch(e2){}i=k+1}}
+    var out=[];objs.forEach(function(o){if(Array.isArray(o))out=out.concat(o);else if(o&&Array.isArray(o.items))out=out.concat(o.items);else if(o&&o.title)out.push(o)});return out}
   var FEED="https://script.google.com/macros/s/AKfycbwTqx0x_NgDF921wW99KWSECbhQKpV8SeOX_xqLHdKi75DYPzW4liZUaCftuZJQfEM1hg/exec";
   async function aiRun(opt){opt=opt||{};if(RUN)return{err:"busy"};var key=aiKey();if(!key)return{err:"nokey"};RUN=true;
     try{var t=today(),fr=await fetch(FEED+"?x="+Date.now());if(!fr.ok)return{err:"feed "+fr.status};var fd=await fr.json(),H=(fd.items||[]).slice(0,45);if(!H.length)return{err:"nofeed"};
@@ -1943,8 +1945,8 @@ var EW_OPP=[
       var models=["gemini-flash-lite-latest","gemini-flash-latest","gemini-3.8-flash"],j=null,st0=0;
       for(var mi=0;mi<models.length;mi++){var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+models[mi]+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:body});if(r.ok){j=await r.json();break}st0=r.status;await new Promise(function(z){setTimeout(z,700)})}
       if(!j)return{err:"http "+st0};
-      var tx=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(function(p){return p.text||""}).join(""),m=tx.match(/\{[\s\S]*\}/);if(!m)return{err:"nojson"};
-      var L=(JSON.parse(m[0]).items||[]).filter(function(i){return i&&i.title&&i.body&&H[+i.n]}).slice(0,6);
+      var tx=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(function(p){return p.text||""}).join(""),A=pj(tx);if(!A.length)return{err:"nojson",tx:tx.slice(0,300)};
+      var L=A.filter(function(i){return i&&i.title&&i.body&&H[+i.n]}).slice(0,6);
       var out=L.map(function(i,n){var h=H[+i.n],q=i.q||h.t,it={id:t+"-nw-"+n+"-"+Math.random().toString(36).slice(2,6),date:t,kind:KIND[i.kind]?i.kind:"tip",title:String(i.title).slice(0,140),body:String(i.body).slice(0,700),srcT:h.t,
           links:[["الخبر الأصلي"+(h.s?" ("+h.s+")":""),h.l],["فيديو بيشرح الموضوع",yq(q)],["صور عن الموضوع","https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q)]],src:h.s?[h.s]:undefined,auto:1};
         if(i.task)it.task=String(i.task).slice(0,300);
