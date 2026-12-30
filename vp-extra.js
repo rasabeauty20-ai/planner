@@ -1928,30 +1928,30 @@ var EW_OPP=[
   function need(){var s=st();return !s.run||days(s.run)<=-7}
   function gq(q){return"https://www.google.com/search?q="+encodeURIComponent(q)}
   function yq(q){return"https://www.youtube.com/results?search_query="+encodeURIComponent(q)}
+  var FEED="https://script.google.com/macros/s/AKfycbwTqx0x_NgDF921wW99KWSECbhQKpV8SeOX_xqLHdKi75DYPzW4liZUaCftuZJQfEM1hg/exec";
   async function aiRun(opt){opt=opt||{};if(RUN)return{err:"busy"};var key=aiKey();if(!key)return{err:"nokey"};RUN=true;
-    try{var t=today(),old=items().slice(0,40).map(function(i){return"- "+i.title}).join("\n");
-      var prompt="النهارده "+t+". انت بتساعد مصمم جرافيك مصري (مستوى متوسط، هدفه سينيور ثم آرت دايركتور) يفضل متابع جديد مجاله. ابحث في جوجل عن أهم الجديد في آخر 7 أيام، واللي جاي في الشهرين الجايين، في:\n"+
-        "1) أدوات وميزات ذكاء اصطناعي جديدة للمصممين (Photoshop, Illustrator, Firefly, Figma, Canva, Midjourney وغيرهم) وإزاي تتستخدم في الشغل.\n2) اتجاهات تصميم، هويات بصرية جديدة مشهورة، خطوط جديدة (خصوصًا العربي).\n3) مناسبات: معارض، أسابيع تصميم، مؤتمرات، مسابقات وتحديات إبداعية، في مصر والسعودية والخليج أو أونلاين. حط تاريخ ومكان بس لو البحث أكده.\n4) مصمم أو استوديو يستاهل يتابعه (مع اسم حسابه على إنستجرام لو متأكد منه).\n\n"+
-        "متكررش أي حاجة من دول:\n"+(old||"- (مفيش)")+"\n\n"+
-        "اختار من 3 لـ 6 حاجات مفيدة فعلًا. اكتب بالعامية المصرية البسيطة وكلّمه بصيغة المذكر. رد بـ JSON بس، من غير أي كلام قبله أو بعده، بالشكل ده:\n"+
-        '{"items":[{"kind":"ai|tool|trend|event|person|tip","title":"عنوان قصير","body":"2-4 جمل: إيه ده وليه يهمه","task":"حاجة صغيرة يعملها الأسبوع ده (اختياري)","q":"كلمات بحث إنجليزي عن الخبر","ig":"اسم حساب إنستجرام بدون @ (لـ person بس)","start":"YYYY-MM-DD","end":"YYYY-MM-DD","where":"المكان"}]}\n'+
-        "start وend وwhere للمناسبات بس. خلي حاجة واحدة على الأقل فيها task عن استخدام الذكاء الاصطناعي في الشغل.";
-      var body=JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],tools:[{google_search:{}}],generationConfig:{temperature:.4,maxOutputTokens:2500}});
-      var models=["gemini-flash-latest","gemini-flash-lite-latest","gemini-3.8-flash"],r=null,j=null,st0=0;
-      for(var mi=0;mi<models.length;mi++){r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+models[mi]+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:body});if(r.ok){j=await r.json();break}st0=r.status;if(st0<500&&st0!==404&&st0!==400)break}
+    try{var t=today(),fr=await fetch(FEED+"?x="+Date.now());if(!fr.ok)return{err:"feed "+fr.status};var fd=await fr.json(),H=(fd.items||[]).slice(0,45);if(!H.length)return{err:"nofeed"};
+      var have={};items().forEach(function(i){have[i.title]=1;if(i.srcT)have[i.srcT]=1});H=H.filter(function(h){return!have[h.t]});if(!H.length){var s0=st();s0.run=t;sv();return{ok:1,n:0}}
+      var old=items().slice(0,30).map(function(i){return"- "+i.title}).join("\n"),list=H.map(function(h,n){return n+") ["+h.d+"] "+h.t+(h.s?" — "+h.s:"")}).join("\n");
+      var prompt="النهارده "+t+". انت بتساعد مصمم جرافيك مصري (مستوى متوسط، هدفه سينيور ثم آرت دايركتور) يفضل متابع جديد مجاله.\nدي عناوين أخبار حقيقية من آخر أيام:\n"+list+"\n\n"+
+        "اختار منها من 3 لـ 6 أخبار مفيدة فعلًا لمصمم: أدوات وميزات ذكاء اصطناعي جديدة للمصممين وإزاي تتستخدم في الشغل، اتجاهات تصميم، هويات بصرية جديدة مشهورة، خطوط جديدة، مناسبات (معارض، أسابيع تصميم، مسابقات) خصوصًا في مصر والسعودية والخليج. سيب الأخبار اللي مالهاش علاقة بالتصميم.\n"+
+        "متكررش حاجة من دول:\n"+(old||"- (مفيش)")+"\n\n"+
+        "اكتب بالعامية المصرية البسيطة وكلّمه بصيغة المذكر. متألفش أي معلومة مش موجودة في العنوان: اشرح الخبر من العنوان وقوله ليه يهمه. رد بـ JSON بس من غير أي كلام تاني:\n"+
+        '{"items":[{"n":رقم الخبر,"kind":"ai|tool|trend|event|tip","title":"عنوان قصير بالعربي","body":"2-3 جمل: إيه ده وليه يهمه","task":"حاجة صغيرة يعملها الأسبوع ده","q":"كلمات بحث إنجليزي لفيديو عن الموضوع","start":"YYYY-MM-DD","end":"YYYY-MM-DD","where":"المكان"}]}\n'+
+        "start وend وwhere للمناسبات بس، ولو التاريخ مكتوب صراحة في العنوان بس. خلي حاجة واحدة على الأقل فيها task عن استخدام الذكاء الاصطناعي في الشغل.";
+      var body=JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:.4,maxOutputTokens:2500,responseMimeType:"application/json"}});
+      var models=["gemini-flash-lite-latest","gemini-flash-latest","gemini-3.8-flash"],j=null,st0=0;
+      for(var mi=0;mi<models.length;mi++){var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+models[mi]+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:body});if(r.ok){j=await r.json();break}st0=r.status;await new Promise(function(z){setTimeout(z,700)})}
       if(!j)return{err:"http "+st0};
-      var c=(j.candidates||[])[0]||{},tx=((c.content||{}).parts||[]).map(function(p){return p.text||""}).join("");
-      var m=tx.match(/\{[\s\S]*\}/);if(!m)return{err:"nojson",tx:tx.slice(0,200)};var o=JSON.parse(m[0]),L=(o.items||[]).filter(function(i){return i&&i.title&&i.body}).slice(0,6);
-      var src=((c.groundingMetadata||{}).groundingChunks||[]).map(function(g){return g.web&&g.web.title}).filter(Boolean);
-      var have={};items().forEach(function(i){have[i.title]=1});
-      var out=L.filter(function(i){return!have[i.title]}).map(function(i,n){var q=i.q||i.title,ln=[["اقرا عن الخبر في جوجل",gq(q)],["فيديو بيشرحه",yq(q)]];
-        if(i.ig&&/^[A-Za-z0-9._]{2,30}$/.test(i.ig))ln.unshift(["إنستجرام: @"+i.ig,"https://www.instagram.com/"+i.ig+"/"]);
-        var it={id:t+"-ai-"+n+"-"+Math.random().toString(36).slice(2,6),date:t,kind:KIND[i.kind]?i.kind:"tip",title:String(i.title).slice(0,140),body:String(i.body).slice(0,700),links:ln,auto:1};
+      var tx=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(function(p){return p.text||""}).join(""),m=tx.match(/\{[\s\S]*\}/);if(!m)return{err:"nojson"};
+      var L=(JSON.parse(m[0]).items||[]).filter(function(i){return i&&i.title&&i.body&&H[+i.n]}).slice(0,6);
+      var out=L.map(function(i,n){var h=H[+i.n],q=i.q||h.t,it={id:t+"-nw-"+n+"-"+Math.random().toString(36).slice(2,6),date:t,kind:KIND[i.kind]?i.kind:"tip",title:String(i.title).slice(0,140),body:String(i.body).slice(0,700),srcT:h.t,
+          links:[["الخبر الأصلي"+(h.s?" ("+h.s+")":""),h.l],["فيديو بيشرح الموضوع",yq(q)],["صور عن الموضوع","https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q)]],src:h.s?[h.s]:undefined,auto:1};
         if(i.task)it.task=String(i.task).slice(0,300);
         if(it.kind==="event"&&/^\d{4}-\d\d-\d\d$/.test(i.start||"")){it.start=i.start;it.end=/^\d{4}-\d\d-\d\d$/.test(i.end||"")?i.end:i.start;if(i.where)it.where=String(i.where).slice(0,120)}else if(it.kind==="event")it.kind="tip";
-        if(src.length)it.src=src.slice(0,4);return it});
+        return it});
       if(opt.dry)return{ok:1,n:out.length,items:out};
-      var s=st();s.items=(s.items||[]).concat(out);var tt=today();s.items=s.items.filter(function(i){return i.kind==="event"?(i.end||i.start)>=tt||days(i.end||i.start)>-30:true});
+      var s=st(),tt=today();s.items=(s.items||[]).concat(out).filter(function(i){return i.kind==="event"?days(i.end||i.start)>-30:true});
       if(s.items.length>40)s.items=s.items.slice(-40);s.run=t;sv();renderAll();return{ok:1,n:out.length}}
     catch(e){return{err:String(e&&e.message||e)}}finally{RUN=false}}
   window.__vpNewsRun=aiRun;
