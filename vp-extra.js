@@ -1429,3 +1429,336 @@ addEventListener('pointerup',function(){if(dr){if(dr.m){block=1;setTimeout(funct
 addEventListener('click',function(e){if(block){block=0;e.preventDefault();e.stopPropagation()}},true);
 function css(){var h=document.querySelector('#vpHost');var r=h&&h.shadowRoot;if(!r){setTimeout(css,500);return}if(r.querySelector('#vpHsCss'))return;var s=document.createElement('style');s.id='vpHsCss';s.textContent='@media (pointer:fine){.gmTabs{scrollbar-width:thin!important;cursor:grab;padding-bottom:6px}.gmTabs::-webkit-scrollbar{display:block!important;height:6px}}';r.appendChild(s)}css();
 })();
+
+/* ألعاب كلمات إنجليزي: 10 ألعاب صغيرة للتدريب، كلها بتشتغل من غير نت */
+(function(){
+  if(window.__vpEngWords)return;window.__vpEngWords=1;
+  var EW_VOC=[
+/* lvl 1 = A1 */
+["morning","الصبح","time",1],["night","الليل","time",1],["today","النهارده","time",1],["tomorrow","بكرة","time",1],["yesterday","امبارح","time",1],["week","أسبوع","time",1],["month","شهر","time",1],["year","سنة","time",1],["hour","ساعة","time",1],["minute","دقيقة","time",1],
+["breakfast","فطار","food",1],["lunch","غدا","food",1],["dinner","عشا","food",1],["bread","عيش","food",1],["water","مية","food",1],["coffee","قهوة","food",1],["tea","شاي","food",1],["egg","بيضة","food",1],["rice","رز","food",1],["chicken","فراخ","food",1],["apple","تفاحة","food",1],["milk","لبن","food",1],["sugar","سكر","food",1],["salt","ملح","food",1],
+["house","بيت","home",1],["room","أوضة","home",1],["kitchen","مطبخ","home",1],["door","باب","home",1],["window","شباك","home",1],["bed","سرير","home",1],["chair","كرسي","home",1],["table","ترابيزة","home",1],["key","مفتاح","home",1],["floor","أرضية","home",1],
+["mother","أم","family",1],["father","أب","family",1],["brother","أخ","family",1],["sister","أخت","family",1],["friend","صاحب","family",1],["child","طفل","family",1],["wife","زوجة","family",1],["husband","زوج","family",1],
+["red","أحمر","color",1],["blue","أزرق","color",1],["green","أخضر","color",1],["yellow","أصفر","color",1],["black","أسود","color",1],["white","أبيض","color",1],["orange","برتقالي","color",1],["pink","بمبي","color",1],["grey","رمادي","color",1],["brown","بني","color",1],
+["big","كبير","adj",1],["small","صغير","adj",1],["hot","سخن","adj",1],["cold","بارد","adj",1],["new","جديد","adj",1],["old","قديم","adj",1],["happy","مبسوط","adj",1],["sad","زعلان","adj",1],["fast","سريع","adj",1],["slow","بطيء","adj",1],["easy","سهل","adj",1],["good","كويس","adj",1],["clean","نضيف","adj",1],["dirty","وسخ","adj",1],
+["eat","ياكل","verb",1],["drink","يشرب","verb",1],["sleep","ينام","verb",1],["go","يروح","verb",1],["come","ييجي","verb",1],["read","يقرا","verb",1],["write","يكتب","verb",1],["open","يفتح","verb",1],["close","يقفل","verb",1],["buy","يشتري","verb",1],["work","يشتغل","verb",1],["walk","يمشي","verb",1],["help","يساعد","verb",1],["wash","يغسل","verb",1],["cook","يطبخ","verb",1],
+["car","عربية","city",1],["street","شارع","city",1],["shop","محل","city",1],["school","مدرسة","city",1],["office","مكتب","work",1],["phone","موبايل","tech",1],["computer","كمبيوتر","tech",1],["money","فلوس","shop",1],["price","سعر","shop",1],["bag","شنطة","shop",1],
+["head","راس","body",1],["hand","إيد","body",1],["eye","عين","body",1],["foot","رجل (قدم)","body",1],["sun","شمس","weather",1],["rain","مطر","weather",1],["wind","ريح","weather",1],
+/* lvl 2 = A2 */
+["appointment","ميعاد","time",2],["weekend","الويك إند / الإجازة","time",2],["early","بدري","time",2],["late","متأخر","time",2],["always","دايمًا","time",2],["sometimes","ساعات","time",2],["never","أبدًا","time",2],
+["meal","وجبة","food",2],["dessert","حلو","food",2],["vegetables","خضار","food",2],["fruit","فاكهة","food",2],["menu","منيو","food",2],["bill","الحساب (الفاتورة)","food",2],["waiter","جرسون","food",2],["delicious","طعمه حلو","food",2],
+["neighbour","جار","home",2],["rent","إيجار","home",2],["furniture","عفش","home",2],["carpet","سجادة","home",2],["sofa","كنبة","home",2],["curtain","ستارة","home",2],["mirror","مراية","home",2],["stairs","سلم","home",2],
+["colleague","زميل","work",2],["manager","مدير","work",2],["meeting","اجتماع","work",2],["salary","مرتب","work",2],["job","وظيفة","work",2],["customer","عميل (زبون)","work",2],["email","إيميل","work",2],["task","مهمة","work",2],["break","استراحة","work",2],["deadline","آخر ميعاد للتسليم","work",2],
+["design","تصميم","design",2],["color","لون","design",2],["font","خط (فونت)","design",2],["logo","لوجو","design",2],["poster","بوستر","design",2],["image","صورة","design",2],["size","مقاس","design",2],["background","خلفية","design",2],["shape","شكل","design",2],["line","خط","design",2],["print","يطبع","design",2],
+["ticket","تذكرة","travel",2],["airport","مطار","travel",2],["hotel","فندق","travel",2],["passport","باسبور","travel",2],["luggage","شنط السفر","travel",2],["beach","شط","travel",2],["map","خريطة","travel",2],["trip","رحلة","travel",2],
+["tired","تعبان","feel",2],["angry","متضايق / غضبان","feel",2],["worried","قلقان","feel",2],["bored","زهقان","feel",2],["excited","متحمس","feel",2],["hungry","جعان","feel",2],["thirsty","عطشان","feel",2],["afraid","خايف","feel",2],
+["expensive","غالي","shop",2],["cheap","رخيص","shop",2],["discount","خصم","shop",2],["receipt","إيصال","shop",2],["change","الباقي (الفكة)","shop",2],["cash","كاش","shop",2],
+["clean up","يرتب وينضف","clean",2],["sweep","يكنس","clean",2],["mop","يمسح الأرض","clean",2],["dust","تراب","clean",2],["stain","بقعة","clean",2],["sofa cleaning","تنضيف الكنب","clean",2],
+["borrow","يستلف","verb",2],["lend","يسلّف","verb",2],["choose","يختار","verb",2],["forget","ينسى","verb",2],["remember","يفتكر","verb",2],["arrive","يوصل","verb",2],["leave","يمشي (يسيب)","verb",2],["send","يبعت","verb",2],["wait","يستنى","verb",2],["try","يحاول / يجرب","verb",2],["finish","يخلص","verb",2],["start","يبدأ","verb",2],
+["cloudy","مغيم","weather",2],["sunny","مشمس","weather",2],["windy","فيه ريح","weather",2],["snow","تلج","weather",2],["headache","صداع","body",2],["medicine","دوا","body",2],
+/* lvl 3 = B1 */
+["schedule","جدول مواعيد","time",3],["postpone","يأجل","time",3],["urgent","مستعجل","time",3],["on time","في الميعاد","time",3],
+["brief","بريف (ملخص المطلوب)","design",3],["layout","توزيع العناصر (لاي أوت)","design",3],["draft","مسودة","design",3],["feedback","ملاحظات (فيدباك)","design",3],["revision","تعديل","design",3],["contrast","تباين","design",3],["balance","توازن","design",3],["spacing","مسافات","design",3],["mockup","موك أب","design",3],["sketch","اسكتش","design",3],["identity","هوية","design",3],["palette","باليتة ألوان","design",3],["readable","سهل القراية","design",3],["alignment","محاذاة","design",3],["typography","فن الخطوط","design",3],["portfolio","بورتفوليو (أعمالك)","design",3],
+["campaign","حملة","work",3],["budget","ميزانية","work",3],["quote","عرض سعر","work",3],["invoice","فاتورة","work",3],["contract","عقد","work",3],["approve","يوافق على","work",3],["agree","يتفق / يوافق","work",3],["suggest","يقترح","work",3],["explain","يشرح","work",3],["improve","يحسّن","work",3],["solve","يحل","work",3],["support","دعم","work",3],["skill","مهارة","work",3],["goal","هدف","work",3],["experience","خبرة","work",3],["responsible","مسؤول","work",3],["promotion","ترقية","work",3],["interview","مقابلة شغل","work",3],["team","فريق","work",3],["client","عميل","work",3],
+["confident","واثق من نفسه","feel",3],["nervous","متوتر","feel",3],["proud","فخور","feel",3],["disappointed","محبط","feel",3],["grateful","ممتن","feel",3],["confused","متلخبط","feel",3],["relaxed","مرتاح","feel",3],
+["available","متاح","adj",3],["necessary","ضروري","adj",3],["possible","ممكن","adj",3],["impossible","مستحيل","adj",3],["similar","شبه","adj",3],["different","مختلف","adj",3],["useful","مفيد","adj",3],["simple","بسيط","adj",3],["modern","حديث","adj",3],["professional","احترافي","adj",3],["creative","مبدع","adj",3],["honest","صريح / أمين","adj",3],["polite","مؤدب","adj",3],["busy","مشغول","adj",3],
+["reservation","حجز","travel",3],["delay","تأخير","travel",3],["destination","المكان اللي رايحله","travel",3],["abroad","برا البلد","travel",3],
+["advertisement","إعلان","media",3],["audience","الجمهور","media",3],["post","بوست","media",3],["followers","المتابعين","media",3],["engagement","التفاعل","media",3],["brand","براند","media",3],["video","فيديو","media",3],["caption","كابشن","media",3],
+["deep cleaning","تنضيف عميق","clean",3],["disinfect","يطهر","clean",3],["equipment","معدات","clean",3],["detergent","منظف","clean",3],["upholstery","التنجيد (كنب وكراسي)","clean",3],
+/* lvl 4 = B2 */
+["deliverable","المطلوب تسليمه","work",4],["stakeholder","صاحب مصلحة","work",4],["negotiate","يتفاوض","work",4],["prioritize","يرتب الأولويات","work",4],["delegate","يفوّض","work",4],["consistent","ثابت / متسق","work",4],["efficient","كفء","work",4],["reliable","يُعتمد عليه","work",4],["approach","طريقة / أسلوب","work",4],["outcome","النتيجة","work",4],["insight","فهم عميق","work",4],["leverage","يستغل (يستفيد من)","work",4],["proposal","مقترح","work",4],["scope","نطاق الشغل","work",4],["milestone","مرحلة مهمة","work",4],
+["hierarchy","تسلسل","design",4],["whitespace","مساحة فاضية","design",4],["cohesive","متماسك","design",4],["minimalist","بسيط جدًا (مينيمال)","design",4],["vibrant","زاهي","design",4],["subtle","هادي / خفيف","design",4],["legible","مقروء","design",4],["iteration","نسخة جديدة بعد تعديل","design",4],["rationale","السبب المنطقي","design",4],["guideline","دليل استخدام","design",4],["art director","آرت دايركتور","design",4],["rebranding","تجديد الهوية","design",4],["concept","فكرة (كونسبت)","design",4],["aesthetic","ذوق بصري","design",4],
+["overwhelmed","مضغوط جدًا","feel",4],["thrilled","فرحان جدًا","feel",4],["frustrated","متضايق ومحبط","feel",4],["motivated","عنده دافع","feel",4],["reluctant","متردد","feel",4],
+["significant","مهم / كبير","adj",4],["accurate","دقيق","adj",4],["appropriate","مناسب","adj",4],["essential","أساسي","adj",4],["obvious","واضح","adj",4],["flexible","مرن","adj",4],["temporary","مؤقت","adj",4],["permanent","دائم","adj",4],["ambitious","طموح","adj",4],["persuasive","مقنع","adj",4],
+["achieve","يحقق","verb",4],["acknowledge","يعترف بـ","verb",4],["clarify","يوضح","verb",4],["emphasize","يأكد على","verb",4],["evaluate","يقيّم","verb",4],["implement","ينفذ","verb",4],["maintain","يحافظ على","verb",4],["require","يتطلب","verb",4],["adapt","يتأقلم","verb",4],["anticipate","يتوقع","verb",4]
+];
+var EW_GR=[
+/* [sentence with ___, options, correct index, Arabic note, level] */
+["I ___ a graphic designer.",["am","is","are"],0,"مع I بنستخدم am",1],
+["She ___ from Cairo.",["am","is","are"],1,"مع he/she/it بنستخدم is",1],
+["They ___ in the office now.",["is","am","are"],2,"مع they/we/you بنستخدم are",1],
+["He ___ coffee every morning.",["drink","drinks","drinking"],1,"المضارع البسيط مع he بياخد s",1],
+["We ___ like spicy food.",["doesn't","don't","isn't"],1,"النفي مع we = don't",1],
+["___ you speak English?",["Does","Do","Are"],1,"السؤال مع you = Do",1],
+["This is ___ apple.",["a","an","the"],1,"an قبل صوت متحرك",1],
+["I have ___ new laptop.",["a","an","—"],0,"a قبل صوت ساكن",1],
+["My keys are ___ the table.",["on","in","at"],0,"on = على سطح",1],
+["The meeting is ___ Monday.",["in","on","at"],1,"on مع الأيام",1],
+["I wake up ___ 7 o'clock.",["in","on","at"],2,"at مع الساعة",1],
+["My birthday is ___ March.",["at","on","in"],2,"in مع الشهور",1],
+["There ___ two chairs in the room.",["is","are","be"],1,"There are مع الجمع",1],
+["Look! It ___ now.",["rains","is raining","rain"],1,"الحاجة اللي بتحصل دلوقتي = مضارع مستمر",1],
+["I ___ my homework yesterday.",["do","did","done"],1,"امبارح = ماضي",1],
+["She ___ TV last night.",["watch","watches","watched"],2,"last night = ماضي (ed)",1],
+["___ is your name?",["What","Where","Who"],0,"What = إيه",1],
+["___ do you live?",["When","Where","Why"],1,"Where = فين",1],
+["I can ___ English a little.",["speak","speaks","speaking"],0,"بعد can الفعل من غير إضافات",1],
+["These ___ my friends.",["is","are","am"],1,"These جمع = are",1],
+["I'm ___ than my brother.",["tall","taller","tallest"],1,"مقارنة بين اتنين = er + than",2],
+["This is the ___ day of my life!",["good","better","best"],2,"التفضيل = the best",2],
+["Cairo is ___ than Alexandria.",["bigger","more big","biggest"],0,"big → bigger",2],
+["This design is ___ than the old one.",["more modern","moderner","most modern"],0,"الكلمات الطويلة = more",2],
+["I was ___ when you called.",["sleep","sleeping","slept"],1,"الماضي المستمر = was + ing",2],
+["They ___ playing football at 5 pm yesterday.",["was","were","are"],1,"they = were",2],
+["I ___ to Alexandria next week.",["go","am going","went"],1,"خطة محددة = am going",2],
+["It ___ rain tomorrow, I think.",["will","is","does"],0,"توقع = will",2],
+["You ___ wear a helmet. It's the law.",["must","can","might"],0,"إلزام = must",2],
+["You ___ see a doctor. (نصيحة)",["should","must","can"],0,"نصيحة = should",2],
+["___ you help me, please?",["Could","Should","Must"],0,"طلب مؤدب = Could you",2],
+["I don't have ___ money.",["some","any","a"],1,"النفي = any",2],
+["Would you like ___ tea?",["some","any","many"],0,"العرض = some",2],
+["How ___ sugar do you want?",["many","much","lot"],1,"much مع اللي مبيتعدش",2],
+["How ___ colours are in the logo?",["much","many","lot"],1,"many مع اللي بيتعد",2],
+["She is good ___ drawing.",["in","at","on"],1,"good at",2],
+["I'm interested ___ UI design.",["on","in","at"],1,"interested in",2],
+["We arrived ___ the airport late.",["to","at","in"],1,"arrive at (مكان صغير)",2],
+["He ___ never been to London.",["has","have","is"],0,"he = has + V3",3],
+["I have ___ finished the logo.",["yet","already","since"],1,"already = خلاص (في الإثبات)",3],
+["Have you sent the file ___?",["yet","already","ever"],0,"yet في السؤال والنفي",3],
+["I've worked here ___ 2019.",["for","since","from"],1,"since + بداية الوقت",3],
+["I've worked here ___ five years.",["for","since","during"],0,"for + مدة",3],
+["If it rains, we ___ at home.",["stay","will stay","would stay"],1,"Conditional 1: If + مضارع, will",3],
+["If I ___ rich, I would travel the world.",["am","were","will be"],1,"Conditional 2: If + were",3],
+["The logo ___ designed by Mohamed.",["was","were","is being"],0,"مبني للمجهول: was + V3",3],
+["The files ___ sent yesterday.",["was","were","are"],1,"جمع ماضي مجهول = were + V3",3],
+["English ___ all over the world.",["speaks","is spoken","spoke"],1,"مبني للمجهول مضارع",3],
+["She asked me where I ___.",["live","lived","living"],1,"الكلام المنقول بيرجع ماضي",3],
+["I'm used to ___ early.",["wake","waking","woke"],1,"used to + ing = متعود",3],
+["I used to ___ in Giza.",["live","living","lived"],0,"used to + فعل = كنت زمان",3],
+["He's the designer ___ made our logo.",["which","who","where"],1,"who للأشخاص",3],
+["This is the app ___ I told you about.",["who","which","where"],1,"which للحاجات",3],
+["I'm looking forward ___ you.",["to meet","to meeting","meeting"],1,"look forward to + ing",3],
+["Do you mind ___ the window?",["open","to open","opening"],2,"mind + ing",3],
+["I decided ___ a new course.",["take","to take","taking"],1,"decide + to",3],
+["If I had known, I ___ you.",["would tell","would have told","will tell"],1,"Conditional 3",4],
+["I wish I ___ more time.",["have","had","will have"],1,"wish + ماضي = أمنية دلوقتي",4],
+["The project ___ by the time the client called.",["finished","had been finished","has finished"],1,"ماضي تام مجهول",4],
+["Not only ___ late, but he also forgot the file.",["he was","was he","he is"],1,"Not only + قلب (inversion)",4],
+["She suggested ___ the meeting.",["to postpone","postponing","postpone"],1,"suggest + ing",4],
+["It's high time we ___ the website.",["update","updated","will update"],1,"It's time + ماضي",4],
+["Hardly ___ arrived when it started raining.",["we had","had we","we have"],1,"Hardly + قلب",4],
+["The design needs ___.",["to improve","improving","improve"],1,"needs + ing = محتاج يتعمله",4],
+["By next year, I ___ as an art director.",["will work","will have been working","work"],1,"مستقبل تام مستمر",4],
+["He denied ___ the email.",["to delete","deleting","delete"],1,"deny + ing",4],
+["Unless you ___, you'll miss the bus.",["hurry","don't hurry","will hurry"],0,"unless = if not",4],
+["She's the person ___ advice I trust most.",["who","whose","which"],1,"whose = بتاعه",4]
+];
+var EW_IRR=[
+["be","was/were","been","يكون",1],["go","went","gone","يروح",1],["have","had","had","عنده",1],["do","did","done","يعمل",1],["eat","ate","eaten","ياكل",1],["drink","drank","drunk","يشرب",1],["see","saw","seen","يشوف",1],["come","came","come","ييجي",1],["get","got","got","ياخد / يجيب",1],["make","made","made","يصنع / يعمل",1],["take","took","taken","ياخد",1],["give","gave","given","يدي",1],["write","wrote","written","يكتب",1],["read","read","read","يقرا",1],["buy","bought","bought","يشتري",1],["sleep","slept","slept","ينام",1],["sit","sat","sat","يقعد",1],["run","ran","run","يجري",1],["say","said","said","يقول",1],["tell","told","told","يحكي / يقول لـ",1],
+["begin","began","begun","يبدأ",2],["bring","brought","brought","يجيب",2],["build","built","built","يبني",2],["choose","chose","chosen","يختار",2],["draw","drew","drawn","يرسم",2],["drive","drove","driven","يسوق",2],["fall","fell","fallen","يقع",2],["feel","felt","felt","يحس",2],["find","found","found","يلاقي",2],["forget","forgot","forgotten","ينسى",2],["know","knew","known","يعرف",2],["leave","left","left","يمشي / يسيب",2],["lose","lost","lost","يضيع / يخسر",2],["meet","met","met","يقابل",2],["pay","paid","paid","يدفع",2],["send","sent","sent","يبعت",2],["sell","sold","sold","يبيع",2],["speak","spoke","spoken","يتكلم",2],["spend","spent","spent","يصرف",2],["think","thought","thought","يفكر",2],["understand","understood","understood","يفهم",2],["wear","wore","worn","يلبس",2],["win","won","won","يكسب",2],["teach","taught","taught","يعلّم",2],["catch","caught","caught","يمسك",2],["fly","flew","flown","يطير",2],["keep","kept","kept","يحتفظ",2],["put","put","put","يحط",2],["cut","cut","cut","يقص",2],["let","let","let","يسيب / يخلي",2],
+["break","broke","broken","يكسر",3],["forgive","forgave","forgiven","يسامح",3],["hide","hid","hidden","يستخبى / يخبي",3],["lead","led","led","يقود",3],["light","lit","lit","ينوّر / يولّع",3],["ride","rode","ridden","يركب",3],["rise","rose","risen","يطلع / يرتفع",3],["shake","shook","shaken","يهز",3],["shine","shone","shone","يلمع",3],["steal","stole","stolen","يسرق",3],["swim","swam","swum","يعوم",3],["throw","threw","thrown","يرمي",3],["wake","woke","woken","يصحى",3],["bite","bit","bitten","يعض",3],["freeze","froze","frozen","يجمد",3],["hang","hung","hung","يعلّق",3],["seek","sought","sought","يدور على",3],["tear","tore","torn","يقطع (ورق)",3],["bend","bent","bent","يثني",3]
+];
+var EW_OPP=[
+["big","small",1],["hot","cold",1],["happy","sad",1],["fast","slow",1],["open","close",1],["day","night",1],["clean","dirty",1],["old","new",1],["easy","difficult",1],["up","down",1],["left","right",1],["early","late",1],["buy","sell",1],["come","go",1],["light","dark",1],["full","empty",1],["long","short",1],["first","last",1],
+["cheap","expensive",2],["start","finish",2],["remember","forget",2],["arrive","leave",2],["borrow","lend",2],["win","lose",2],["push","pull",2],["safe","dangerous",2],["quiet","noisy",2],["strong","weak",2],["rich","poor",2],["wide","narrow",2],["thick","thin",2],["true","false",2],
+["accept","refuse",3],["increase","decrease",3],["simple","complex",3],["modern","traditional",3],["temporary","permanent",3],["polite","rude",3],["possible","impossible",3],["include","exclude",3],["agree","disagree",3],["success","failure",3],["generous","mean",3],["visible","invisible",3],
+["approve","reject",4],["expand","shrink",4],["abundant","scarce",4],["optimistic","pessimistic",4],["vague","specific",4],["flexible","rigid",4],["ancient","modern",4],["minor","major",4],["voluntary","compulsory",4],["reluctant","eager",4]
+];
+
+  var LV=[[1,"A1","مبتدئ"],[2,"A2","أساسي"],[3,"B1","متوسط"],[4,"B2","فوق المتوسط"]];
+  var CATS={time:"الوقت",food:"الأكل",home:"البيت",family:"العيلة",color:"الألوان",adj:"صفات",verb:"أفعال",city:"المدينة",work:"الشغل",tech:"تكنولوجيا",shop:"الشرا",body:"الجسم",weather:"الجو",design:"التصميم",travel:"السفر",feel:"المشاعر",clean:"التنضيف",media:"السوشيال ميديا"};
+  var GAMES=[
+    ["mean","🎯","المعنى","شوف الكلمة واختار معناها"],
+    ["match","🃏","وصّل","وصّل كل كلمة بمعناها"],
+    ["scr","🔤","رتّب الحروف","كوّن الكلمة من حروف متلخبطة"],
+    ["spell","🐝","التهجئة","اسمع الكلمة واكتبها صح"],
+    ["speed","⏱️","صح ولا غلط","أكبر عدد في 60 ثانية"],
+    ["gram","📝","جرامر","اختار الكلمة الصح في الجملة"],
+    ["irr","🔁","الأفعال الشاذة","ماضي وتصريف تالت"],
+    ["opp","↔️","العكس","اختار عكس الكلمة"],
+    ["search","🔍","بحث الكلمات","لاقي الكلمات المستخبية"],
+    ["hang","🪢","خمّن الكلمة","حرف حرف قبل ما المحاولات تخلص"]
+  ];
+  function boot(){
+    var host=document.getElementById("vpHost");if(!host||!host.shadowRoot||typeof S==="undefined")return setTimeout(boot,400);
+    var R=host.shadowRoot,sec=R.getElementById("p-games");if(!sec)return setTimeout(boot,400);
+    var tabs=sec.querySelector(".gmTabs");if(!tabs)return setTimeout(boot,400);
+    var en=function(){return host.getAttribute("lang")==="en"},T=function(a,b){return en()?b:a};
+    var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+    var LSget=function(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},LSset=function(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+    function prog(id){if(!S.vp)S.vp={};if(!S.vp.games)S.vp.games={};var g=S.vp.games;if(!g.lv)g.lv={};var k="ew_"+id;if(!g.lv[k])g.lv[k]={u:1,s:{}};return g.lv[k]}
+    function starsOf(id){var s=0,p=(S.vp&&S.vp.games&&S.vp.games.lv&&S.vp.games.lv["ew_"+id])||null;if(p)for(var k in p.s)s+=p.s[k];return s}
+    function totalStars(){var t=0;GAMES.forEach(function(g){t+=starsOf(g[0])});return t}
+    var AC=null;function tone(f,d,type,vol){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.14,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+(d||.2));o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+(d||.2)+.05)}catch(e){}}
+    function good(){tone(660,.12);setTimeout(function(){tone(880,.16)},90)}
+    function bad(){tone(190,.25,"square",.08)}
+    function voice(){try{var vs=speechSynthesis.getVoices();return vs.filter(function(v){return /en[-_]US/i.test(v.lang)&&/google|samantha|aria|jenny|natural/i.test(v.name)})[0]||vs.filter(function(v){return /en[-_]US/i.test(v.lang)})[0]||vs.filter(function(v){return /^en/i.test(v.lang)})[0]||null}catch(e){return null}}
+    function say(t,rate){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";var v=voice();if(v)u.voice=v;u.rate=rate||.85;speechSynthesis.speak(u)}catch(e){}}
+    try{speechSynthesis.getVoices()}catch(e){}
+    function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+    function pick(a,n){return shuf(a).slice(0,n)}
+
+    var st=document.createElement("style");
+    st.textContent=
+      ".ewLv{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.ewLv button{min-height:36px;padding:0 13px;border-radius:99px;background:var(--card2);color:var(--ink);font-weight:700;font-size:13px}.ewLv button small{font-weight:500;opacity:.7;margin-inline-start:4px}.ewLv button.on{background:var(--pill);color:var(--pillInk)}"+
+      ".ewGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.ewCard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border-radius:18px;background:var(--card2);text-align:start;color:var(--ink);min-height:112px;transition:transform .15s}.ewCard:active{transform:scale(.97)}.ewCard .ic{font-size:26px;line-height:1}.ewCard b{font-size:15px}.ewCard span{font-size:12px;color:var(--mute);line-height:1.4}.ewCard i{font-style:normal;font-size:12px;color:#d9a520;letter-spacing:1px;margin-top:auto}"+
+      ".ewB{position:relative;background:#14161b;color:#ece8e1;border-radius:22px;padding:16px;min-height:400px;display:flex;flex-direction:column;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}"+
+      ".ewTop{display:flex;align-items:center;gap:10px;direction:rtl}.ewTop .bk{width:38px;height:38px;border-radius:12px;background:#22252d;color:#ece8e1;font-size:18px;display:grid;place-items:center}.ewTop .tt{flex:1;min-width:0}.ewTop .tt b{display:block;font-size:14.5px;color:#fff}.ewTop .tt small{font-size:11.5px;color:#9a9aa5}.ewTop .sc{font-weight:800;color:#f2c94c;font-size:14px;white-space:nowrap}"+
+      ".ewPr{display:flex;gap:4px;margin:12px 0 4px;direction:ltr}.ewPr i{flex:1;height:4px;border-radius:4px;background:#3a3d46}.ewPr i.ok{background:#6fcf8f}.ewPr i.no{background:#e9748a}.ewPr i.cur{background:#8fa8ff}"+
+      ".ewQ{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:10px 0;text-align:center}.ewQ .w{font-family:Georgia,'Times New Roman',serif;font-size:clamp(30px,8vw,46px);color:#fff;direction:ltr;line-height:1.2;word-break:break-word}.ewQ .ar{font-size:clamp(22px,5.5vw,30px);color:#fff;direction:rtl}.ewQ .sub{font-size:13px;color:#9a9aa5;direction:rtl}.ewQ .sent{font-family:Georgia,serif;font-size:clamp(20px,5vw,28px);direction:ltr;color:#fff;line-height:1.6}.ewQ .sent u{text-decoration:none;border-bottom:3px solid #8fa8ff;padding:0 .4em;color:#8fa8ff}"+
+      ".ewSp{background:none;color:#8fa8ff;font-size:13px;font-weight:700;padding:4px 10px;border-radius:9px;border:1px solid #2f3340}"+
+      ".ewOpts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.ewOpts button{min-height:56px;border-radius:14px;background:#22252d;color:#ece8e1;font-weight:700;font-size:16px;padding:6px 10px;line-height:1.3}.ewOpts button.en{font-family:Georgia,serif;direction:ltr;font-size:18px}.ewOpts button.ok{background:#2f6b45;color:#fff}.ewOpts button.no{background:#7a2f3c;color:#fff}.ewOpts button:disabled{opacity:1}"+
+      ".ewNote{direction:rtl;text-align:center;font-size:13.5px;color:#cfd2da;min-height:22px;margin-top:8px}"+
+      ".ewMt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.ewMt .col{display:flex;flex-direction:column;gap:8px}.ewMt button{min-height:52px;border-radius:13px;background:#22252d;color:#ece8e1;font-weight:700;font-size:15px;padding:4px 8px}.ewMt .e button{font-family:Georgia,serif;direction:ltr;font-size:17px}.ewMt button.sel{background:#3b4a7a;box-shadow:inset 0 0 0 2px #8fa8ff}.ewMt button.done{visibility:hidden}.ewMt button.no{background:#7a2f3c}"+
+      ".ewSlots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;direction:ltr;margin:6px 0}.ewSlots span{width:clamp(30px,8vw,42px);height:clamp(38px,10vw,50px);border-bottom:3px solid #5c606b;display:grid;place-items:center;font-family:Georgia,serif;font-size:clamp(22px,6vw,30px);color:#fff;text-transform:lowercase}.ewSlots span.f{border-color:#8fa8ff}.ewSlots.ok span{border-color:#6fcf8f;color:#6fcf8f}.ewSlots.no span{border-color:#e9748a;animation:ewSh .3s}"+
+      ".ewTiles{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;direction:ltr;margin-top:8px}.ewTiles button{width:clamp(40px,10.5vw,52px);height:clamp(44px,11.5vw,56px);border-radius:12px;background:#2a2e38;color:#fff;font-family:Georgia,serif;font-size:clamp(20px,5.5vw,26px);box-shadow:0 3px 0 #0b0c10}.ewTiles button:disabled{opacity:.2}"+
+      ".ewIn{width:100%;max-width:340px;margin:8px auto 0;display:block;background:#22252d;border:2px solid #3a3d46;border-radius:14px;color:#fff;font-family:Georgia,serif;font-size:24px;text-align:center;padding:10px;direction:ltr;outline:none}.ewIn:focus{border-color:#8fa8ff}.ewIn.ok{border-color:#6fcf8f}.ewIn.no{border-color:#e9748a;animation:ewSh .3s}"+
+      ".ewRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;direction:rtl}.ewBtn{min-height:44px;padding:0 18px;border-radius:13px;background:#22252d;color:#ece8e1;font-weight:700;font-size:14px}.ewBtn.p{background:#8fa8ff;color:#10131c}"+
+      ".ewTF{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.ewTF button{min-height:66px;border-radius:16px;font-size:28px;font-weight:800}.ewTF .y{background:#2f6b45;color:#fff}.ewTF .n{background:#7a2f3c;color:#fff}.ewTime{height:6px;border-radius:6px;background:#3a3d46;overflow:hidden;margin-top:12px;direction:ltr}.ewTime i{display:block;height:100%;background:#f2c94c;transition:width 1s linear}"+
+      ".ewWS{display:grid;gap:3px;margin:8px auto 0;direction:ltr;touch-action:none;user-select:none;-webkit-user-select:none}.ewWS b{display:grid;place-items:center;aspect-ratio:1;border-radius:8px;background:#22252d;color:#ece8e1;font-family:Georgia,serif;font-size:clamp(15px,4.3vw,21px);font-weight:600;text-transform:uppercase}.ewWS b.s{background:#3b4a7a;color:#fff}.ewWS b.f{background:#2f6b45;color:#fff}"+
+      ".ewWL{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;direction:ltr}.ewWL span{font-size:13px;padding:5px 10px;border-radius:9px;background:#22252d;color:#cfd2da}.ewWL span small{color:#9a9aa5;margin-left:5px;direction:rtl;unicode-bidi:isolate}.ewWL span.f{background:#2f6b45;color:#fff;text-decoration:line-through}"+
+      ".ewKB{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;direction:ltr;margin-top:10px}.ewKB button{width:clamp(28px,8.2vw,40px);height:42px;border-radius:9px;background:#2a2e38;color:#fff;font-weight:700;font-size:16px;text-transform:uppercase}.ewKB button.ok{background:#2f6b45}.ewKB button.no{background:#4a2730;color:#a88}"+
+      ".ewLives{direction:ltr;font-size:20px;letter-spacing:3px}"+
+      ".ewEnd{position:absolute;inset:0;background:rgba(14,15,19,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;direction:rtl;padding:20px;animation:ewIn .3s}.ewEnd .big{font-size:44px;color:#f2c94c;letter-spacing:6px}.ewEnd h3{margin:0;font-size:21px;color:#fff}.ewEnd p{margin:0;color:#cfd2da;font-size:14px;line-height:1.7}"+
+      "@keyframes ewSh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}@keyframes ewIn{from{opacity:0}}";
+    R.appendChild(st);
+
+    var ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h4M9 9v6M14 15l2-6 2 6M14.7 13h2.6"/></svg>';
+    var P=document.createElement("div");P.className="gmP";P.dataset.gp="engw";
+    P.innerHTML='<div class="gmHd">'+ICON.replace('width="18" height="18"','width="44" height="44"')+'<div><h2>'+T("ألعاب الكلمات","Word games")+'</h2><p>'+T("10 ألعاب إنجليزي: كلمات، تهجئة، جرامر، أفعال، وسرعة. كلها من غير نت","10 English games, all offline")+'</p></div></div><div class="card gW" id="ewW"></div>';
+    sec.appendChild(P);
+    var W=P.querySelector("#ewW");
+    function tabBtn(){var b=tabs.querySelector("[data-gmw]");if(b)return b;b=document.createElement("button");b.dataset.gmw="1";b.setAttribute("role","tab");tabs.appendChild(b);paintTab();return b}
+    function paintTab(){var b=tabs.querySelector("[data-gmw]");if(!b)return;b.innerHTML=ICON+'<span>'+T("كلمات","Words")+'</span><small>★'+totalStars()+'</small>';b.classList.toggle("on",P.classList.contains("on"))}
+    new MutationObserver(function(){if(!tabs.querySelector("[data-gmw]"))tabBtn()}).observe(tabs,{childList:true});tabBtn();
+    function openMe(){sec.querySelectorAll(".gmP").forEach(function(p){p.classList.toggle("on",p===P)});tabs.querySelectorAll("button").forEach(function(b){var on=!!b.dataset.gmw;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});LSset("vp-eng-on",null);LSset("vp-ew-on",1);menu()}
+    R.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-gmw]");if(b&&tabs.contains(b)){e.stopPropagation();openMe();return}
+      var g=e.target.closest&&e.target.closest("[data-gmt],[data-gme]");if(g&&tabs.contains(g)){LSset("vp-ew-on",null);stop();setTimeout(function(){P.classList.remove("on");paintTab()},0)}},true);
+    var wasOn=false;new MutationObserver(function(){var on=sec.classList.contains("on");if(on&&!wasOn){wasOn=true;if(LSget("vp-ew-on"))setTimeout(openMe,80)}else if(!on&&wasOn){wasOn=false;stop()}}).observe(sec,{attributes:true,attributeFilter:["class"]});
+    new MutationObserver(function(){var t=R.querySelector('#pn .tiles [data-go="games"] .mute');if(t&&t.textContent.indexOf("كلمات")<0&&t.textContent.indexOf("words")<0)t.textContent=T("9 ألعاب ذكاء + تدريب إنجليزي + 10 ألعاب كلمات","9 brain games + English practice + 10 word games")}).observe(R.getElementById("pn"),{childList:true,subtree:true});
+
+    var lvl=+(LSget("vp-ew-lvl")||1)||1,cur=null,timers=[];
+    function later(f,ms){var t=setTimeout(f,ms);timers.push(t);return t}
+    function stop(){timers.forEach(clearTimeout);timers=[];if(cur&&cur.iv)clearInterval(cur.iv);cur=null;try{speechSynthesis.cancel()}catch(e){}}
+    function voc(min){var a=EW_VOC.filter(function(v){return v[3]<=lvl});var c=a.filter(function(v){return v[3]===lvl});return c.length>=(min||10)?c.concat(pick(a.filter(function(v){return v[3]<lvl}),Math.min(12,a.length-c.length))):a}
+    function single(a){return a.filter(function(v){return /^[a-z]+$/.test(v[0])})}
+    function distract(w,pool,key,n){var same=pool.filter(function(v){return v!==w&&v[2]===w[2]&&v[key]!==w[key]}),other=pool.filter(function(v){return v!==w&&v[2]!==w[2]&&v[key]!==w[key]});var out=pick(same,n);if(out.length<n)out=out.concat(pick(other,n-out.length));return out}
+
+    function menu(){stop();
+      var h='<div class="ewLv">'+LV.map(function(l){return '<button data-ewl="'+l[0]+'" class="'+(l[0]===lvl?"on":"")+'">'+l[1]+'<small>'+l[2]+'</small></button>'}).join("")+'</div><div class="ewGrid">'+
+        GAMES.map(function(g){var p=(S.vp&&S.vp.games&&S.vp.games.lv&&S.vp.games.lv["ew_"+g[0]])||{s:{}},s=p.s[lvl]||0;return '<button class="ewCard" data-ewg="'+g[0]+'"><span class="ic">'+g[1]+'</span><b>'+g[2]+'</b><span>'+g[3]+'</span><i>'+"★".repeat(s)+'<span style="opacity:.3">'+"★".repeat(3-s)+'</span></i></button>'}).join("")+'</div>';
+      W.innerHTML=h;paintTab()}
+    W.addEventListener("click",function(e){var l=e.target.closest("[data-ewl]");if(l){lvl=+l.dataset.ewl;LSset("vp-ew-lvl",lvl);menu();return}
+      var g=e.target.closest("[data-ewg]");if(g){run(g.dataset.ewg);return}
+      var a=e.target.closest("[data-ewa]");if(a){var k=a.dataset.ewa;if(k==="menu")menu();else if(k==="again")run(cur?cur.id:a.dataset.id);else if(k==="say"&&a.dataset.t)say(a.dataset.t,a.dataset.slow?.55:.85);return}});
+
+    function board(id,sub){var g=GAMES.filter(function(x){return x[0]===id})[0];W.innerHTML='<div class="ewB" id="ewBd"><div class="ewTop"><button class="bk" data-ewa="menu" aria-label="رجوع">→</button><div class="tt"><b>'+g[1]+' '+g[2]+'</b><small>'+LV[lvl-1][1]+' · '+(sub||g[3])+'</small></div><span class="sc" id="ewSc"></span></div><div class="ewPr" id="ewPr"></div><div id="ewM" style="flex:1;display:flex;flex-direction:column"></div></div>';return W.querySelector("#ewM")}
+    function bar(n,res,i){var b=W.querySelector("#ewPr");if(!b)return;var h="";for(var k=0;k<n;k++)h+='<i class="'+(res[k]===1?"ok":res[k]===0?"no":k===i?"cur":"")+'"></i>';b.innerHTML=h}
+    function score(t){var s=W.querySelector("#ewSc");if(s)s.textContent=t}
+    function finish(id,pct,line){var s=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;var p=prog(id);if(s>(p.s[lvl]||0)){p.s[lvl]=s;try{save()}catch(e){}}
+      var msg=s===3?T("ممتاز! 👏","Excellent!"):s===2?T("شغل حلو 👍","Nice work!"):s===1?T("كويس، كمّل تمرين","Good, keep going"):T("جرب تاني","Try again");
+      if(s>=2)setTimeout(function(){tone(523,.12);setTimeout(function(){tone(659,.12)},110);setTimeout(function(){tone(784,.22)},220)},50);
+      var b=W.querySelector("#ewBd");if(!b)return;var d=document.createElement("div");d.className="ewEnd";d.innerHTML='<div class="big">'+"★".repeat(s)+'<span style="opacity:.25">'+"★".repeat(3-s)+'</span></div><h3>'+msg+'</h3><p>'+line+'</p><div class="ewRow"><button class="ewBtn p" data-ewa="again" data-id="'+id+'">'+T("العب تاني","Play again")+'</button><button class="ewBtn" data-ewa="menu">'+T("كل الألعاب","All games")+'</button></div>';b.appendChild(d);paintTab()}
+
+    /* ---- لعبة: اختيار من متعدد (المعنى / العكس / جرامر / الأفعال الشاذة) ---- */
+    function mcq(id,items,render,N){
+      var i=0,res=[],ok=0,M=board(id);cur={id:id};
+      function show(){if(!cur||cur.id!==id)return;bar(N,res,i);score(ok+"/"+N);if(i>=N){finish(id,ok/N,T("جاوبت صح ","Correct: ")+ok+" / "+N);return}
+        var q=render(items[i]);M.innerHTML='<div class="ewQ">'+q.q+'</div><div class="ewOpts">'+q.o.map(function(o,k){return '<button data-k="'+k+'" class="'+(q.en?"en":"")+'">'+esc(o)+'</button>'}).join("")+'</div><div class="ewNote" id="ewNt"></div>';
+        if(q.speak)later(function(){say(q.speak)},250);
+        M.querySelectorAll(".ewOpts button").forEach(function(b){b.onclick=function(){if(M.dataset.lock)return;M.dataset.lock=1;var k=+b.dataset.k,right=k===q.a;M.querySelectorAll(".ewOpts button")[q.a].classList.add("ok");if(!right)b.classList.add("no");res[i]=right?1:0;if(right){ok++;good()}else bad();if(q.note)M.querySelector("#ewNt").innerHTML=q.note;if(q.after)say(q.after);
+          later(function(){delete M.dataset.lock;i++;show()},right?(q.note?1500:800):(q.note?2600:1700))}})}
+      cur.key=function(e){var n=+e.key;if(n>=1&&n<=4){var b=M.querySelectorAll(".ewOpts button")[n-1];if(b){b.click();return true}}};
+      show()}
+    function gMean(){var pool=voc(10),items=pick(pool,10);mcq("mean",items,function(w,ix){var rev=Math.random()<.4;var ds=distract(w,pool,rev?0:1,3),opts=shuf([w].concat(ds));var a=opts.indexOf(w);
+        return rev?{q:'<div class="ar">'+esc(w[1])+'</div><div class="sub">'+T("اختار الكلمة الإنجليزي","Choose the English word")+' · '+(CATS[w[2]]||"")+'</div>',o:opts.map(function(v){return v[0]}),a:a,en:1,after:w[0]}
+          :{q:'<div class="w">'+esc(w[0])+'</div><button class="ewSp" data-ewa="say" data-t="'+esc(w[0])+'">🔊 '+T("اسمع","Listen")+'</button><div class="sub">'+(CATS[w[2]]||"")+'</div>',o:opts.map(function(v){return v[1]}),a:a,speak:w[0]}},10)}
+    function gOpp(){var all=EW_OPP.filter(function(o){return o[2]<=lvl}),cl=all.filter(function(o){return o[2]===lvl}),items=pick(cl.length>=8?cl:all,8).map(function(o){return Math.random()<.5?[o[0],o[1]]:[o[1],o[0]]});var words=[];all.forEach(function(o){words.push(o[0],o[1])});
+      mcq("opp",items,function(p){var ds=pick(words.filter(function(w){return w!==p[0]&&w!==p[1]}),3),opts=shuf([p[1]].concat(ds));return{q:'<div class="sub">'+T("إيه عكس الكلمة دي؟","What is the opposite?")+'</div><div class="w">'+esc(p[0])+'</div>',o:opts,a:opts.indexOf(p[1]),en:1,speak:p[0],after:p[0]+", "+p[1]}},items.length)}
+    function gGram(){var all=EW_GR.filter(function(g){return g[4]<=lvl}),cl=all.filter(function(g){return g[4]===lvl}),items=pick(cl.length>=10?cl:all,10);
+      mcq("gram",items,function(g){var idx=g[1].map(function(_,k){return k}),order=shuf(idx),opts=order.map(function(k){return g[1][k]});var full=g[0].replace("___",g[1][g[2]]);
+        return{q:'<div class="sent">'+esc(g[0]).replace("___","<u>?</u>")+'</div><div class="sub">'+T("اختار الكلمة اللي تكمل الجملة","Choose the missing word")+'</div>',o:opts,a:order.indexOf(g[2]),en:1,note:"💡 "+esc(g[3])+'<br><span style="font-family:Georgia,serif;direction:ltr;display:inline-block;color:#fff">'+esc(full)+'</span>',after:full}},items.length)}
+    function gIrr(){var all=EW_IRR.filter(function(v){return v[4]<=lvl}),cl=all.filter(function(v){return v[4]===lvl}),items=pick(cl.length>=10?cl:all,10);
+      mcq("irr",items,function(v){var f=Math.random()<.5?1:2,ans=v[f];var wrong=[v[0]+"ed",v[0].replace(/e$/,"")+"ed",f===1?v[2]:v[1]].filter(function(x){return x!==ans&&x!==v[0]});var others=pick(all.filter(function(x){return x!==v}).map(function(x){return x[f]}),3);var ds=[];wrong.concat(others).forEach(function(x){if(ds.length<3&&ds.indexOf(x)<0&&x!==ans)ds.push(x)});var opts=shuf([ans].concat(ds));
+        return{q:'<div class="w">'+esc(v[0])+'</div><div class="sub">'+esc(v[3])+' · '+(f===1?T("الماضي (V2)؟","Past simple (V2)?"):T("التصريف التالت (V3)؟","Past participle (V3)?"))+'</div>',o:opts,a:opts.indexOf(ans),en:1,speak:v[0],note:'<span style="font-family:Georgia,serif;direction:ltr;display:inline-block;color:#fff">'+esc(v[0]+" → "+v[1]+" → "+v[2])+'</span>',after:v[0]+", "+v[1].replace("/"," or ")+", "+v[2]}},items.length)}
+
+    /* ---- وصّل ---- */
+    function gMatch(){var id="match",M=board(id),pool=voc(15),rounds=3,r=0,good1=0,total=0;cur={id:id};
+      function round(){if(!cur||cur.id!==id)return;var res=[];for(var k=0;k<rounds;k++)res[k]=k<r?1:undefined;bar(rounds,res,r);if(r>=rounds){finish(id,good1/total,T("وصّلت من أول مرة ","First try: ")+good1+" / "+total);return}
+        var ws=pick(pool,5),L=shuf(ws),Rr=shuf(ws),sel=null,left=5,miss={};
+        M.innerHTML='<div class="ewNote">'+T("اختار كلمة وبعدين معناها","Tap a word, then its meaning")+'</div><div class="ewMt"><div class="col e">'+L.map(function(w){return '<button data-w="'+esc(w[0])+'">'+esc(w[0])+'</button>'}).join("")+'</div><div class="col a">'+Rr.map(function(w){return '<button data-w="'+esc(w[0])+'">'+esc(w[1])+'</button>'}).join("")+'</div></div>';
+        M.querySelectorAll(".ewMt button").forEach(function(b){b.onclick=function(){var side=b.parentNode.classList.contains("e")?"e":"a";if(side==="e")say(b.dataset.w);
+          if(!sel||sel.side===side){if(sel)sel.b.classList.remove("sel");sel={b:b,side:side};b.classList.add("sel");return}
+          if(sel.b.dataset.w===b.dataset.w){good();total++;if(!miss[b.dataset.w])good1++;sel.b.classList.add("done");b.classList.add("done");sel=null;left--;score(good1+"/"+total);if(!left){r++;later(round,500)}}
+          else{bad();miss[b.dataset.w]=1;miss[sel.b.dataset.w]=1;var a=sel.b;b.classList.add("no");a.classList.add("no");later(function(){b.classList.remove("no");a.classList.remove("no","sel")},450);sel=null}}})}
+      round()}
+
+    /* ---- رتّب الحروف ---- */
+    function gScr(){var id="scr",M=board(id),items=pick(single(voc(10)).filter(function(v){return v[0].length>=3&&v[0].length<=10}),8),i=0,ok=0,res=[];cur={id:id};
+      function show(){if(!cur||cur.id!==id)return;bar(items.length,res,i);score(ok+"/"+items.length);if(i>=items.length){finish(id,ok/items.length,T("كلمات صح ","Correct: ")+ok+" / "+items.length);return}
+        var w=items[i],word=w[0],letters=word.split(""),sh;do{sh=shuf(letters)}while(sh.join("")===word&&word.length>2&&new Set(letters).size>1);var built=[],used=[],mist=0,hint=false;
+        M.innerHTML='<div class="ewQ"><div class="ar">'+esc(w[1])+'</div><div class="sub">'+(CATS[w[2]]||"")+' · '+word.length+' '+T("حروف","letters")+'</div><div class="ewSlots" id="ewSl"></div><div class="ewTiles" id="ewTl"></div></div><div class="ewRow"><button class="ewBtn" id="ewDel">⌫ '+T("امسح","Delete")+'</button><button class="ewBtn" id="ewHint">💡 '+T("أول حرف","First letter")+'</button><button class="ewBtn" id="ewSkip">'+T("عدّي","Skip")+'</button></div>';
+        var Sl=M.querySelector("#ewSl"),Tl=M.querySelector("#ewTl");
+        function paint(){Sl.className="ewSlots";Sl.innerHTML=letters.map(function(_,k){return '<span class="'+(built[k]?"f":"")+'">'+(built[k]||"")+'</span>'}).join("");Tl.innerHTML=sh.map(function(c,k){return '<button data-k="'+k+'" '+(used[k]?"disabled":"")+'>'+c+'</button>'}).join("");
+          Tl.querySelectorAll("button").forEach(function(b){b.onclick=function(){add(+b.dataset.k)}})}
+        function add(k){if(used[k]||built.length>=word.length)return;used[k]=1;built.push(sh[k]);tone(520+built.length*30,.06);paint();if(built.length===word.length)check()}
+        function check(){if(built.join("")===word){Sl.classList.add("ok");good();say(word);res[i]=mist||hint?0:1;if(!mist&&!hint)ok++;later(function(){i++;show()},900)}else{Sl.classList.add("no");bad();mist++;later(function(){built=[];used=[];if(hint){built=[word[0]];used[sh.indexOf(word[0])]=1}paint()},600)}}
+        M.querySelector("#ewDel").onclick=function(){if(!built.length)return;var c=built.pop();for(var k=sh.length-1;k>=0;k--)if(used[k]&&sh[k]===c){used[k]=0;break}paint()};
+        M.querySelector("#ewHint").onclick=function(){if(hint)return;hint=true;built=[word[0]];used=[];used[sh.indexOf(word[0])]=1;paint()};
+        M.querySelector("#ewSkip").onclick=function(){res[i]=0;Sl.innerHTML=letters.map(function(c){return '<span class="f">'+c+'</span>'}).join("");say(word);later(function(){i++;show()},1100)};
+        cur.key=function(e){if(e.key==="Backspace"){M.querySelector("#ewDel").click();return true}var c=e.key.toLowerCase();if(/^[a-z]$/.test(c)){for(var k=0;k<sh.length;k++)if(!used[k]&&sh[k]===c){add(k);return true}return true}};
+        paint()}
+      show()}
+
+    /* ---- التهجئة ---- */
+    function gSpell(){var id="spell",M=board(id),items=pick(single(voc(10)).filter(function(v){return v[0].length>=3}),10),i=0,ok=0,res=[];cur={id:id};
+      function show(){if(!cur||cur.id!==id)return;bar(items.length,res,i);score(ok+"/"+items.length);if(i>=items.length){finish(id,ok/items.length,T("كتبتها صح ","Spelled right: ")+ok+" / "+items.length);return}
+        var w=items[i],tries=0,hint=false;
+        M.innerHTML='<div class="ewQ"><button class="ewSp" style="font-size:40px;border:none" data-ewa="say" data-t="'+esc(w[0])+'">🔊</button><div class="ewRow" style="margin:0"><button class="ewSp" data-ewa="say" data-slow="1" data-t="'+esc(w[0])+'">🐢 '+T("ببطء","Slow")+'</button></div><div class="ar" style="font-size:18px;color:#cfd2da">'+esc(w[1])+'</div><input class="ewIn" id="ewI" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+T("اكتب الكلمة","Type the word")+'"><div class="ewNote" id="ewNt"></div></div><div class="ewRow"><button class="ewBtn p" id="ewOk">'+T("تأكيد","Check")+'</button><button class="ewBtn" id="ewHint">💡 '+T("مساعدة","Hint")+'</button></div>';
+        var I=M.querySelector("#ewI"),N=M.querySelector("#ewNt");later(function(){say(w[0]);try{I.focus()}catch(e){}},300);
+        function check(){var v=I.value.trim().toLowerCase();if(!v)return;if(v===w[0]){I.className="ewIn ok";good();var full=!tries&&!hint;res[i]=full?1:0;if(full)ok++;N.textContent=full?T("مظبوط 👌","Perfect"):T("صح بعد محاولة","Right after a try");later(function(){i++;show()},900)}
+          else{tries++;bad();I.className="ewIn no";later(function(){I.className="ewIn"},350);if(tries>=3){res[i]=0;N.innerHTML=T("الصح: ","Answer: ")+'<b style="font-family:Georgia,serif;color:#fff">'+esc(w[0])+'</b>';say(w[0]);later(function(){i++;show()},1800)}else N.textContent=T("قريب! جرب تاني","Close, try again")+" ("+(3-tries)+")"}}
+        M.querySelector("#ewOk").onclick=check;I.onkeydown=function(e){e.__vpg=1;if(e.key==="Enter"){e.preventDefault();check()}};
+        M.querySelector("#ewHint").onclick=function(){hint=true;N.innerHTML=T("بتبدأ بـ ","Starts with ")+'<b style="font-family:Georgia,serif;color:#fff">'+esc(w[0].slice(0,Math.ceil(w[0].length/3)))+'…</b> · '+w[0].length+' '+T("حروف","letters")}}
+      show()}
+
+    /* ---- صح ولا غلط (سرعة) ---- */
+    function gSpeed(){var id="speed",M=board(id),pool=voc(20),left=60,ok=0,no=0,q=null;cur={id:id};var bb=W.querySelector("#ewPr");if(bb)bb.style.display="none";
+      M.innerHTML='<div class="ewQ" id="ewQ"></div><div class="ewTF"><button class="n" id="ewN">✗</button><button class="y" id="ewY">✓</button></div><div class="ewTime"><i id="ewT" style="width:100%"></i></div><div class="ewNote">'+T("الكلمة دي معناها كده؟ (أسهم الكيبورد ← غلط / → صح)","Does it match? (← wrong / → right)")+'</div>';
+      var Q=M.querySelector("#ewQ"),Tm=M.querySelector("#ewT");
+      function next(){var w=pick(pool,1)[0],tr=Math.random()<.5,m=tr?w:distract(w,pool,1,1)[0];q={w:w,ok:tr};Q.innerHTML='<div class="w">'+esc(w[0])+'</div><div class="ar">= '+esc(m[1])+'</div>';score("✓"+ok+"  ✗"+no)}
+      function ans(v){if(!q||left<=0)return;if(v===q.ok){ok++;tone(760,.07)}else{no++;bad();Q.style.animation="ewSh .3s";later(function(){Q.style.animation=""},300)}next()}
+      M.querySelector("#ewY").onclick=function(){ans(true)};M.querySelector("#ewN").onclick=function(){ans(false)};
+      cur.key=function(e){if(e.key==="ArrowRight"){ans(true);return true}if(e.key==="ArrowLeft"){ans(false);return true}};
+      cur.iv=setInterval(function(){left--;Tm.style.width=(left/60*100)+"%";if(left<=0){clearInterval(cur.iv);var net=ok-no;var pct=net>=22?1:net>=15?.75:net>=8?.45:0;finish(id,pct,T("صح: ","Right: ")+ok+" · "+T("غلط: ","Wrong: ")+no+"<br>"+T("نجوم: 8 / 15 / 22 نقطة (الصح ناقص الغلط)","Stars at 8 / 15 / 22 net points"))}},1000);
+      next()}
+
+    /* ---- بحث الكلمات ---- */
+    function gSearch(){var id="search",M=board(id),size=lvl<=1?8:lvl===2?9:10,dirs=lvl<=2?[[0,1],[1,0]]:[[0,1],[1,0],[1,1],[-1,1]];cur={id:id};var bb=W.querySelector("#ewPr");if(bb)bb.style.display="none";
+      var cand=shuf(single(voc(12)).filter(function(v){return v[0].length>=3&&v[0].length<=size-1})),grid=[],words=[];for(var r=0;r<size;r++){grid.push([]);for(var c=0;c<size;c++)grid[r].push("")}
+      for(var n=0;n<cand.length&&words.length<6;n++){var w=cand[n][0],placed=false;for(var t=0;t<80&&!placed;t++){var d=dirs[Math.floor(Math.random()*dirs.length)],r0=Math.floor(Math.random()*size),c0=Math.floor(Math.random()*size),rE=r0+d[0]*(w.length-1),cE=c0+d[1]*(w.length-1);if(rE<0||rE>=size||cE<0||cE>=size)continue;var okp=true;for(var k=0;k<w.length;k++){var g=grid[r0+d[0]*k][c0+d[1]*k];if(g&&g!==w[k]){okp=false;break}}if(!okp)continue;for(k=0;k<w.length;k++)grid[r0+d[0]*k][c0+d[1]*k]=w[k];words.push({w:cand[n],r:r0,c:c0,d:d,f:false});placed=true}}
+      var abc="abcdefghijklmnoprstuwy";for(r=0;r<size;r++)for(c=0;c<size;c++)if(!grid[r][c])grid[r][c]=abc[Math.floor(Math.random()*abc.length)];
+      var t0=Date.now(),found=0,a=null;
+      M.innerHTML='<div class="ewNote">'+T("دوس على أول حرف وبعدين آخر حرف في الكلمة","Tap the first letter, then the last letter")+'</div><div class="ewWS" id="ewWS" style="grid-template-columns:repeat('+size+',1fr);max-width:'+(size*44)+'px;width:100%"></div><div class="ewWL" id="ewWL"></div>';
+      var G=M.querySelector("#ewWS"),Lw=M.querySelector("#ewWL");
+      function paint(){var h="";for(var r=0;r<size;r++)for(var c=0;c<size;c++)h+='<b data-r="'+r+'" data-c="'+c+'">'+grid[r][c]+'</b>';G.innerHTML=h;words.forEach(function(x){if(x.f)mark(x)});Lw.innerHTML=words.map(function(x){return '<span class="'+(x.f?"f":"")+'">'+esc(x.w[0])+'<small>'+esc(x.w[1])+'</small></span>'}).join("");score(found+"/"+words.length)}
+      function cell(r,c){return G.querySelector('[data-r="'+r+'"][data-c="'+c+'"]')}
+      function mark(x){for(var k=0;k<x.w[0].length;k++){var e=cell(x.r+x.d[0]*k,x.c+x.d[1]*k);if(e)e.classList.add("f")}}
+      G.onclick=function(e){var b=e.target.closest("b");if(!b)return;var r=+b.dataset.r,c=+b.dataset.c;if(!a){a={r:r,c:c};b.classList.add("s");return}
+        if(a.r===r&&a.c===c){b.classList.remove("s");a=null;return}var hit=null;words.forEach(function(x){if(x.f)return;var L=x.w[0].length-1,er=x.r+x.d[0]*L,ec=x.c+x.d[1]*L;if((x.r===a.r&&x.c===a.c&&er===r&&ec===c)||(er===a.r&&ec===a.c&&x.r===r&&x.c===c))hit=x});
+        var s=G.querySelector(".s");if(s)s.classList.remove("s");a=null;
+        if(hit){hit.f=true;found++;good();say(hit.w[0]);paint();if(found===words.length){var sec2=Math.round((Date.now()-t0)/1000),lim=size*12;finish(id,sec2<=lim?1:sec2<=lim*2?.75:.45,T("خلصت في ","Done in ")+sec2+T(" ثانية"," seconds"))}}else bad()};
+      paint()}
+
+    /* ---- خمّن الكلمة ---- */
+    function gHang(){var id="hang",M=board(id),items=pick(single(voc(10)).filter(function(v){return v[0].length>=4}),6),i=0,ok=0,res=[];cur={id:id};
+      function show(){if(!cur||cur.id!==id)return;bar(items.length,res,i);score(ok+"/"+items.length);if(i>=items.length){finish(id,ok/items.length,T("خمنت ","Guessed: ")+ok+" / "+items.length);return}
+        var w=items[i],word=w[0],got={},lives=6,over=false;
+        M.innerHTML='<div class="ewQ"><div class="ewLives" id="ewLv"></div><div class="ar" style="font-size:19px">'+esc(w[1])+'</div><div class="sub">'+(CATS[w[2]]||"")+'</div><div class="ewSlots" id="ewSl"></div></div><div class="ewKB" id="ewKB"></div><div class="ewNote" id="ewNt"></div>';
+        var Sl=M.querySelector("#ewSl"),KB=M.querySelector("#ewKB"),Lv=M.querySelector("#ewLv");
+        function paint(){Lv.textContent="❤️".repeat(lives)+"🤍".repeat(6-lives);Sl.innerHTML=word.split("").map(function(c){return '<span class="'+(got[c]?"f":"")+'">'+(got[c]||over?c:"")+'</span>'}).join("")}
+        KB.innerHTML="qwertyuiopasdfghjklzxcvbnm".split("").map(function(c){return '<button data-c="'+c+'">'+c+'</button>'}).join("");
+        function guess(c){if(over||!/^[a-z]$/.test(c))return;var b=KB.querySelector('[data-c="'+c+'"]');if(!b||b.disabled)return;b.disabled=true;if(word.indexOf(c)>=0){got[c]=c;b.classList.add("ok");tone(700,.07)}else{lives--;b.classList.add("no");bad()}
+          var won=word.split("").every(function(x){return got[x]});if(won||lives<=0){over=true;res[i]=won?1:0;if(won){ok++;good();Sl.className="ewSlots ok"}else Sl.className="ewSlots no";say(word);later(function(){i++;show()},1500)}paint()}
+        KB.onclick=function(e){var b=e.target.closest("button");if(b)guess(b.dataset.c)};
+        cur.key=function(e){var c=e.key.toLowerCase();if(/^[a-z]$/.test(c)){guess(c);return true}};
+        paint()}
+      show()}
+
+    var RUN={mean:gMean,match:gMatch,scr:gScr,spell:gSpell,speed:gSpeed,gram:gGram,irr:gIrr,opp:gOpp,search:gSearch,hang:gHang};
+    function run(id){stop();if(RUN[id])RUN[id]()}
+    window.addEventListener("keydown",function(e){if(!P.classList.contains("on")||!sec.classList.contains("on"))return;var p=e.composedPath&&e.composedPath()[0];if(p&&(p.tagName==="INPUT"||p.tagName==="TEXTAREA"))return;e.__vpg=1;if(cur&&cur.key&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(cur.key(e))e.preventDefault()}},true);
+    menu();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
