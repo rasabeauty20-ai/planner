@@ -1415,22 +1415,25 @@ const BRAND = { name: "DesignFlow", tagline: "Learn. Practice. Grow." };
    Lesson format: "عنوان عربي | English term | keyword1; keyword2; keyword3 | exercise"
    ========================================================= */
 const PHASES = [
-  { id:"p1", name:"المرحلة 1 · الأساس", weeks:"أسابيع 1–8", months:"شهر 1–2",
+  { id:"p0", name:"المرحلة 0 · الاستكشاف", weeks:"أسابيع 1–10", months:"شهر 1–3",
+    why:"أسبوع لكل مجال: دروس أساسية + مشروع صغير + تقييم. في الآخر تختار تخصصك بناءً على تجربة حقيقية، وبعدها نعيد ترتيب باقي الخطة على أساسه.",
+    courses:["c0"] },
+  { id:"p1", name:"المرحلة 1 · الأساس", weeks:"أسابيع 11–18", months:"شهر 3–5",
     why:"كل حاجة بعد كده مبنية على التكوين واللون والتايبوجرافي. السنيور بيتفرق عن الميد في الأساسيات دي مش في البرامج.",
     courses:["c1","c2","c3"] },
-  { id:"p2", name:"المرحلة 2 · الصورة والرسم", weeks:"أسابيع 9–15", months:"شهر 3–4",
+  { id:"p2", name:"المرحلة 2 · الصورة والرسم", weeks:"أسابيع 19–25", months:"شهر 5–6",
     why:"Camera Raw و Lightroom والريتاتش متشابهين ومكملين لبعض (كلهم شغل على الصورة)، والرسم بيديك أداة تعبير مستقلة عن الصور.",
     courses:["c5","c6","c7"] },
-  { id:"p3", name:"المرحلة 3 · البراند والماركتنج", weeks:"أسابيع 16–20", months:"شهر 4–5",
+  { id:"p3", name:"المرحلة 3 · البراند والماركتنج", weeks:"أسابيع 26–30", months:"شهر 7–8",
     why:"الهوية البصرية والماركتنج وجهين لنفس العملة: الهوية بتقول البراند مين، والماركتنج بيوصلها للناس.",
     courses:["c8","c9"] },
-  { id:"p4", name:"المرحلة 4 · الطباعة والتغليف والكتب", weeks:"أسابيع 21–25", months:"شهر 5–6",
+  { id:"p4", name:"المرحلة 4 · الطباعة والتغليف والكتب", weeks:"أسابيع 31–35", months:"شهر 8–9",
     why:"الطباعة و InDesign والتغليف كلهم شغل «إنتاج» محتاج دقة تقنية: ألوان CMYK، ديلاين، بليد، ورق وتشطيب.",
     courses:["c10","c11"] },
-  { id:"p5", name:"المرحلة 5 · الحركة والفيديو", weeks:"أسابيع 26–30", months:"شهر 6–7",
+  { id:"p5", name:"المرحلة 5 · الحركة والفيديو", weeks:"أسابيع 36–40", months:"شهر 9–10",
     why:"الموشن والمونتاج بيتعلموا مع بعض: الموشن بيعمل العناصر المتحركة، والمونتاج بيركّبها في قصة.",
     courses:["c12","c13"] },
-  { id:"p6", name:"المرحلة 6 · الآرت دايركشن", weeks:"أسابيع 31–36", months:"شهر 8–9",
+  { id:"p6", name:"المرحلة 6 · الآرت دايركشن", weeks:"أسابيع 41–46", months:"شهر 10–12",
     why:"الآرت دايركتور بيقود كل التخصصات اللي فاتت. عشان كده آخر حاجة، ومعاها بناء البورتفوليو اللي هيقدمك كسنيور.",
     courses:["c14"] },
 ];
@@ -1440,6 +1443,24 @@ const PARALLEL = [
 ];
 
 const COURSES = [
+ { id:"c0", cat:"explore", title:"مرحلة الاستكشاف", en:"Beginner Fields Exploration", level:"ميد", glyph:"✦", hue:"#8B5CF6", mins:90,
+   desc:"أسبوع لكل مجال من مجالات الجرافيك: دروس أساسية، مشروع صغير، وتقييم من 1 لـ 5. في الآخر تختار تخصصك.",
+   apply:"مشروع صغير في كل مجال",
+   channels:["The Futur","Satori Graphics","Envato Tuts+"],
+   books:[],
+   tip:"المهم مش تبقى شاطر في المجال في أسبوع. المهم تعرف إحساسك وانت شغال فيه. قيّم بصدق.",
+   lessons:[
+   "الإعلانات والحملات|Advertising Design|advertising design basics; creative advertising ideas; key visual campaign|مشروع: فكرة إعلان لخدمة من خدمات يوني كلين في جملة واحدة + Key Visual بوست + نسخة ستوري",
+   "الهوية البصرية|Brand Identity Design|brand identity design process; logo design for beginners; brand color palette|مشروع: لوجو + 3 ألوان + خط لكافيه وهمي",
+   "التايبوجرافي والخط العربي|Typography & Arabic Lettering|arabic lettering tutorial; typography poster design; font pairing|مشروع: بوستر لترنج لكلمة أو مثل شعبي",
+   "الرسم والإليستريشن|Illustration|flat illustration illustrator; icon design tutorial; pen tool practice|مشروع: 3 أيقونات لخدمات تنضيف بنفس الستايل",
+   "الصورة والريتاتش والتركيب|Photo Retouching & Compositing|product retouching photoshop; photo manipulation advertising; compositing tutorial|مشروع: إعلان منتج من صور مركّبة",
+   "الموشن جرافيك|Motion Graphics|after effects for beginners; logo animation after effects; easing graph|مشروع: لوجو بيتحرك 5 ثواني في After Effects",
+   "المونتاج والفيديو|Video Editing|video editing for beginners; reels editing capcut; premiere pro basics|مشروع: ريل 15 ثانية بمونتاج وكابشن",
+   "الطباعة والتغليف|Print & Packaging|packaging design dieline; print ready file prepress; label design|مشروع: ليبل أو علبة بسيطة بديلاين جاهز للطباعة",
+   "UI/UX: تصميم الواجهات|UI UX Design|figma for beginners; mobile app ui design; ux design basics|مشروع: شاشة موبايل واحدة في Figma (صفحة حجز خدمة)",
+   "أسبوع القرار|Choosing Your Design Career|graphic design career paths; design specialization; art director career|راجع تقييماتك واختار تخصص أساسي + مهارة جنبه"
+ ]},
  { id:"c1", cat:"fundamentals", title:"أساسيات التصميم واللون", en:"Design Fundamentals & Color", level:"ميد", glyph:"◐", hue:"#2F80FF", mins:45,
    desc:"التكوين، التسلسل البصري، الشبكات، المساحة البيضاء، ونظرية اللون. الأساس اللي بيخلي شغلك يبان «سنيور».",
    apply:"أي تصميم بتعمله: بوست، بوستر، أو إعلان",
@@ -1742,13 +1763,23 @@ const COURSES = [
 ];
 
 const CATS = [
-  ["all","كل الكورسات"],["fundamentals","الأساسيات واللون"],["styles","الاستايلات"],["typography","التايبوجرافي"],
+  ["all","كل الكورسات"],["explore","الاستكشاف"],["fundamentals","الأساسيات واللون"],["styles","الاستايلات"],["typography","التايبوجرافي"],
   ["photo","الصورة والريتاتش"],["illustration","الإليستريشن"],["branding","الهوية البصرية"],["marketing","الماركتنج"],
   ["print","الطباعة والتغليف"],["motion","الموشن والفيديو"],["artdirection","الآرت دايركشن"],["english","الإنجليزي"],["tools","AI و Canva"]
 ];
 
 /* Deep-written lessons (rich "Learn" section). Others get a structured study guide. */
 const DETAILED = {
+ "c0-1": "<p>مصمم الإعلانات بيبدأ من <b>الفكرة والرسالة</b> قبل الشكل: مين الجمهور؟ مشكلته إيه؟ وإيه الصورة اللي هتوقفه؟</p><h3>خطة الأسبوع</h3><ul><li><b>أول يومين:</b> الدروس الأساسية تحت.</li><li><b>تالت ورابع يوم:</b> المشروع الصغير.</li><li><b>خامس يوم:</b> راجع المشروع وقيّم المجال تحت.</li></ul><h3>الدروس الأساسية</h3><ul><li><a href=\"#lesson-c9-1\">أساسيات الماركتنج</a></li><li><a href=\"#lesson-c9-2\">الجمهور والبرسونا</a></li><li><a href=\"#lesson-c14-3\">الـ Big Idea</a></li><li><a href=\"#lesson-c9-4\">الكوبي والتصميم</a></li></ul><p>ومن مكتبة المخطط: كتاب <b>علم نفس المستهلك</b> وكتاب <b>مبادئ الإقناع في التسويق</b>.</p><h3>المشروع الصغير</h3><ul><li>اختار خدمة من خدمات يوني كلين وحدد الجمهور ومشكلته.</li><li>اكتب الفكرة في جملة واحدة: «الفكرة هي...».</li><li>صمم Key Visual بوست مربع.</li><li>اعمل منه نسخة ستوري بنفس الشكل.</li></ul><div class=\"note\"><b>علامة إنك بتحب المجال:</b> لو استمتعت بالتفكير في الفكرة والكلام قد ما استمتعت بالتصميم.</div>",
+ "c0-2": "<p>الهوية البصرية هي «شخصية» البراند: اللوجو والألوان والخطوط والعناصر اللي بتتكرر في كل حاجة.</p><h3>خطة الأسبوع</h3><ul><li><b>أول يومين:</b> الدروس الأساسية تحت.</li><li><b>تالت ورابع يوم:</b> المشروع الصغير.</li><li><b>خامس يوم:</b> راجع المشروع وقيّم المجال تحت.</li></ul><h3>الدروس الأساسية</h3><ul><li><a href=\"#lesson-c8-1\">يعني إيه هوية بصرية</a></li><li><a href=\"#lesson-c8-5\">أنواع اللوجوهات</a></li><li><a href=\"#lesson-c8-6\">اسكتشات اللوجو</a></li><li><a href=\"#lesson-c8-8\">ألوان البراند</a></li></ul><h3>المشروع الصغير</h3><ul><li>اختار اسم كافيه وهمي واكتب 3 كلمات تعبر عن شخصيته.</li><li>ارسم 10 اسكتشات صغيرة بالقلم.</li><li>نفّذ أحسن واحد في Illustrator.</li><li>اختار 3 ألوان وخط واحد وجرّبهم على كوباية أو كارت.</li></ul><div class=\"note\"><b>علامة إنك بتحب المجال:</b> لو استمتعت بالتفاصيل الصغيرة وإعادة رسم نفس الشكل كذا مرة.</div>",
+ "c0-3": "<p>التايبوجرافي هو التصميم بالحروف نفسها، والخط العربي بيديك ميزة قوية في سوقنا.</p><h3>خطة الأسبوع</h3><ul><li><b>أول يومين:</b> الدروس الأساسية تحت.</li><li><b>تالت ورابع يوم:</b> المشروع الصغير.</li><li><b>خامس يوم:</b> راجع المشروع وقيّم المجال تحت.</li></ul><h3>الدروس الأساسية</h3><ul><li><a href=\"#lesson-c3-1\">تشريح الحرف</a></li><li><a href=\"#lesson-c3-3\">دمج الخطوط</a></li><li><a href=\"#lesson-c3-7\">أنواع الخط العربي</a></li><li><a href=\"#lesson-c3-12\">اللترنج العربي</a></li></ul><h3>المشروع الصغير</h3><ul><li>اختار كلمة أو مثل شعبي قصير.</li><li>ارسم الحروف بالقلم الأول بـ 3 أشكال.</li><li>نفّذها كبوستر يكون الكلام فيه هو الصورة.</li></ul><div class=\"note\"><b>علامة إنك بتحب المجال:</b> لو لقيت نفسك بتبص على اليفط والخطوط في الشارع.</div>",
+ "c0-4": "<p>الإليستريشن هو إنك ترسم بنفسك بدل ما تعتمد على الصور: أيقونات، رسومات فلات، وشخصيات.</p><h3>خطة الأسبوع</h3><ul><li><b>أول يومين:</b> الدروس الأساسية تحت.</li><li><b>تالت ورابع يوم:</b> المشروع الصغير.</li><li><b>خامس يوم:</b> راجع المشروع وقيّم المجال تحت.</li></ul><h3>الدروس الأساسية</h3><ul><li><a href=\"#lesson-c7-1\">أساسيات الرسم</a></li><li><a href=\"#lesson-c7-5\">الرسم الفلات</a></li><li><a href=\"#lesson-c7-6\">إتقان أداة القلم</a></li><li><a href=\"#lesson-c7-7\">تصميم الأيقونات</a></li></ul><h3>المشروع الصغير</h3><ul><li>اختار 3 خدمات تنضيف (كنب، سجاد، مطبخ).</li><li>ارسم أيقونة لكل خدمة على ورق.</li><li>نفّذهم في Illustrator بنفس سُمك الخط ونفس الألوان.</li></ul><div class=\"note\"><b>علامة إنك بتحب المجال:</b> لو الرسم بيريحك حتى لو أخد وقت طويل.</div>",
+ "c0-5": "<p>الصورة والريتاتش والتركيب أساس إعلانات المنتجات: تنضيف الصورة، تظبيط الألوان، ودمج كذا صورة في مشهد واحد.</p><h3>خطة الأسبوع</h3><ul><li><b>أول يومين:</b> الدروس الأساسية تحت.</li><li><b>تالت ورابع يوم:</b> المشروع الصغير.</li><li><b>خامس يوم:</b> راجع المشروع وقيّم المجال تحت.</li></ul><h3>الدروس الأساسية</h3><ul><li><a href=\"#lesson-c5-4\">لوحة Basic في Camera Raw</a></li><li><a href=\"#lesson-c6-1\">أدوات الهيلينج</a></li><li><a href=\"#lesson-c6-6\">ريتاتش المنتجات</a></li><li><a href=\"#lesson-c6-8\">تركيب الصور</a></li></ul><h3>المشروع الصغير</h3><ul><li>اختار منتج وصوّره بموبايلك أو هات صورة مجانية.</li><li>نضّف الصورة وظبط ألوانها.</li><li>ركّبه في خلفية جديدة مع ظل وإضاءة مناسبين.</li><li>ضيف عنوان ولوجو وخلّيه إعلان.</li></ul><div class=\"note\"><b>علامة إنك بتحب المجال:</b> لو الفرق بين «قبل» و«بعد» بيبسطك.</div>",
+ "c0-6": "<p>الموشن هو إنك تحرّك التصميم: لوجوهات، نصوص، وعناصر بتتحرك بإيقاع.</p><h3>خطة الأسبوع</h3><ul><li><b>أول يومين:</b> الدروس الأساسية تحت.</li><li><b>تالت ورابع يوم:</b> المشروع الصغير.</li><li><b>خامس يوم:</b> راجع المشروع وقيّم المجال تحت.</li></ul><h3>الدروس الأساسية</h3><ul><li><a href=\"#lesson-c12-1\">الـ 12 مبدأ للحركة</a></li><li><a href=\"#lesson-c12-2\">أساسيات After Effects</a></li><li><a href=\"#lesson-c12-3\">الـ Easing</a></li><li><a href=\"#lesson-c12-7\">تحريك اللوجو</a></li></ul><h3>المشروع الصغير</h3><ul><li>خد لوجو جاهز (من شغلك أو من مشروع الهوية).</li><li>حرّكه في 5 ثواني بدخول وخروج ناعمين.</li><li>ضيف صوت بسيط وصدّره فيديو.</li></ul><div class=\"note\"><b>علامة إنك بتحب المجال:</b> لو قعدت تظبط ثانية واحدة كتير ومزهقتش.</div>",
+ "c0-7": "<p>المونتاج هو إنك تركّب فيديوهات وصور وصوت في قصة قصيرة، وده مطلوب جدًا للسوشيال.</p><h3>خطة الأسبوع</h3><ul><li><b>أول يومين:</b> الدروس الأساسية تحت.</li><li><b>تالت ورابع يوم:</b> المشروع الصغير.</li><li><b>خامس يوم:</b> راجع المشروع وقيّم المجال تحت.</li></ul><h3>الدروس الأساسية</h3><ul><li><a href=\"#lesson-c13-1\">لغة المونتاج</a></li><li><a href=\"#lesson-c13-3\">القطعات والانتقالات</a></li><li><a href=\"#lesson-c13-6\">الجرافيك والكابشن</a></li><li><a href=\"#lesson-c13-7\">أساسيات CapCut</a></li></ul><h3>المشروع الصغير</h3><ul><li>صوّر 5 لقطات قصيرة بموبايلك (أو استخدم لقطات من الشغل).</li><li>ركّبهم في ريل 15 ثانية على مزيكا.</li><li>ضيف كابشن واضح وجملة في الآخر.</li></ul><div class=\"note\"><b>علامة إنك بتحب المجال:</b> لو استمتعت بالإيقاع وترتيب اللقطات.</div>",
+ "c0-8": "<p>الطباعة والتغليف شغل «إنتاج» دقيق: ألوان CMYK، بليد، ديلاين، وورق وتشطيب.</p><h3>خطة الأسبوع</h3><ul><li><b>أول يومين:</b> الدروس الأساسية تحت.</li><li><b>تالت ورابع يوم:</b> المشروع الصغير.</li><li><b>خامس يوم:</b> راجع المشروع وقيّم المجال تحت.</li></ul><h3>الدروس الأساسية</h3><ul><li><a href=\"#lesson-c10-1\">أساسيات ألوان الطباعة</a></li><li><a href=\"#lesson-c10-2\">تجهيز الملفات للطباعة</a></li><li><a href=\"#lesson-c11-1\">أساسيات التغليف</a></li><li><a href=\"#lesson-c11-3\">الديلاين</a></li></ul><h3>المشروع الصغير</h3><ul><li>اختار منتج بسيط (برطمان أو علبة صغيرة).</li><li>نزّل ديلاين مجاني أو ارسمه.</li><li>صمم الليبل أو العلبة عليه بالبليد الصح.</li><li>اعمل موكاب يوريها شكلها الحقيقي.</li></ul><div class=\"note\"><b>علامة إنك بتحب المجال:</b> لو بيبسطك إن التصميم يتحول لحاجة تتمسك باليد.</div>",
+ "c0-9": "<p>UI هو شكل الشاشة (الألوان والأزرار والخطوط)، وUX هو تجربة المستخدم: الخطوات سهلة ومفهومة ولا لأ. المجال ده مش في خطتك الأساسية، فده درس مستقل.</p><h3>خطة الأسبوع</h3><ul><li><b>أول يومين:</b> افهم الفرق بين UI وUX، واتعلم أساسيات Figma: الـ Frames، الـ Auto Layout، والـ Components.</li><li><b>تالت ورابع يوم:</b> المشروع الصغير.</li><li><b>خامس يوم:</b> راجع المشروع وقيّم المجال تحت.</li></ul><h3>اتعلم إيه</h3><ul><li>الفرق بين UI وUX.</li><li>مقاسات شاشة الموبايل والـ Grid.</li><li>الأزرار والخانات وحالاتها (عادي، مضغوط، مقفول).</li><li>رحلة المستخدم (User Flow): من فتح التطبيق لحد ما يخلّص مهمته.</li></ul><h3>المشروع الصغير</h3><ul><li>ارسم على ورق خطوات حجز خدمة تنضيف (3-4 شاشات).</li><li>صمم شاشة واحدة منهم في Figma بشكل نهائي.</li><li>اسأل حد يجربها ويقولك فهمها ولا لأ.</li></ul><div class=\"note\"><b>علامة إنك بتحب المجال:</b> لو استمتعت بتسهيل الخطوات على الناس، زي ما بتحب تبني المخطط وتطبيقاتك.</div>",
+ "c0-10": "<p>خلصت الاستكشاف! دلوقتي بص على تقييماتك تحت. أعلى مجالين هيبقى منهم <b>تخصصك الأساسي</b> و<b>المهارة اللي جنبه</b>.</p><h3>قبل ما تختار، اسأل نفسك</h3><ul><li>أنهي مشروع لسه فاكره وفخور بيه؟</li><li>أنهي مجال كنت بتأجل الوقت فيه؟ (ده غالبًا مش ليك)</li><li>أنهي مجال ينفع في شغلك دلوقتي ويقرّبك من الآرت دايركشن؟</li></ul><div class=\"note\"><b>الخطوة الجاية:</b> ابعت نتيجتك لـ Claude، وهيعيد ترتيب باقي الخطة على التخصص اللي اخترته.</div>",
  "c1-3": `<p>التسلسل البصري هو ترتيب العناصر حسب أهميتها، بحيث العين تقرأ الأهم الأول. لو كل حاجة في التصميم بتصرخ، مفيش حاجة هتتسمع.</p>
   <h3>أدوات بناء التسلسل</h3>
   <ul><li><b>الحجم:</b> العنصر الأكبر بيتقرا الأول. فرق الحجم لازم يبقى واضح (مثلًا 3 أضعاف) مش 10% بس.</li>
@@ -1965,7 +1996,8 @@ const ACH = [
  { id:"type", t:"عين التايبوجرافي", d:"خلصت التايبوجرافي والخط العربي", ok:()=>courseDone("c3"), ic:"ع" },
  { id:"ch1", t:"أول تحدي", d:"سلّمت أول مشروع تطبيقي", ok:()=>challengesDone()>=1, ic:"✓" },
  { id:"ch5", t:"5 مشاريع", d:"سلّمت 5 تحديات", ok:()=>challengesDone()>=5, ic:"5" },
- { id:"p1", t:"المرحلة الأولى", d:"خلصت مرحلة الأساس كلها", ok:()=>PHASES[0].courses.every(courseDone), ic:"I" },
+ { id:"p1", t:"المرحلة الأولى", d:"خلصت مرحلة الأساس كلها", ok:()=>PHASES.find(p=>p.id==="p1").courses.every(courseDone), ic:"I" },
+ { id:"xp", t:"المستكشف", d:"خلصت مرحلة الاستكشاف", ok:()=>courseDone("c0"), ic:"✦" },
  { id:"en", t:"بتتكلم تصميم", d:"خلصت 10 دروس إنجليزي", ok:()=>C.c15.ls.filter(l=>isDone(l.id)).length>=10, ic:"En" },
  { id:"ad", t:"Art Director", d:"خلصت مسار الآرت دايركشن", ok:()=>courseDone("c14"), ic:"◎" },
 ];
@@ -2188,6 +2220,27 @@ function lessonNeighbors(l){
   const ls=C[l.course].ls; return { prev:ls[l.n-2], next:ls[l.n] };
 }
 const CHECKS = ["فاهم المفهوم وأقدر أشرحه","اتفرجت على التيوتوريال","درست الريفرنسات","خلصت التمرين","راجعت تصميمي ونقدته"];
+const XFIELDS = ["الإعلانات والحملات","الهوية البصرية","التايبوجرافي والخط العربي","الرسم والإليستريشن","الصورة والريتاتش","الموشن جرافيك","المونتاج والفيديو","الطباعة والتغليف","UI/UX"];
+const XQ = [["enjoy","استمتعت ونسيت الوقت؟"],["grow","اتحسّنت بسرعة؟"],["work","ينفع في شغلك الحالي أو الجاي؟"],["ad","بيقرّبك من الآرت دايركشن؟"]];
+const xRate = id => ((S.rate||{})[id]||{});
+const xTotal = id => XQ.reduce((a,[k])=>a+(xRate(id)[k]||0),0);
+function exploreBlock(id){
+  const n=+id.split("-")[1];
+  if(n<=9){
+    const r=xRate(id);
+    return `<section class="block" id="rate"><h2>قيّم المجال <em class="en">RATE</em></h2>
+      <div class="card flat"><p class="meta" style="margin-bottom:12px">بعد ما تخلّص المشروع، قيّم من 1 لـ 5 بصدق.</p>
+      <div style="display:grid;gap:12px">${XQ.map(([k,t])=>{const v=r[k]||0;return `<div class="slider"><label for="rt-${id}-${k}">${t}</label><input type="range" min="0" max="5" value="${v}" id="rt-${id}-${k}" data-act="rate" data-v="${id}" data-k="${k}"><b class="num" id="rv-${id}-${k}">${v||"—"}</b></div>`}).join("")}</div>
+      <p class="meta num" style="margin-top:12px">المجموع: <b id="rt-${id}">${xTotal(id)}</b> من 20</p></div></section>`;
+  }
+  const rows=XFIELDS.map((f,i)=>({f,id:"c0-"+(i+1),t:xTotal("c0-"+(i+1))})).sort((a,b)=>b.t-a.t);
+  const rated=rows.filter(x=>x.t>0).length;
+  return `<section class="block" id="rate"><h2>نتيجة الاستكشاف <em class="en">RESULTS</em></h2>
+    <p class="meta" style="margin-bottom:12px">قيّمت ${rated} من ${XFIELDS.length} مجالات.${rated<XFIELDS.length?" المجالات اللي لسه ما اتقيّمتش مجموعها صفر.":""}</p>
+    <div class="tbl-wrap"><table><thead><tr><th>#</th><th>المجال</th>${XQ.map(([,t])=>`<th>${t}</th>`).join("")}<th>المجموع</th></tr></thead><tbody>
+    ${rows.map((x,i)=>`<tr style="${i<2&&x.t?"background:rgba(139,92,246,.14)":""}"><td class="num">${i+1}</td><td><a href="#lesson-${x.id}"><b>${x.f}</b></a>${i===0&&x.t?" · الأساسي":i===1&&x.t?" · جنبه":""}</td>${XQ.map(([k])=>`<td class="num">${xRate(x.id)[k]||"—"}</td>`).join("")}<td class="num"><b>${x.t}</b></td></tr>`).join("")}
+    </tbody></table></div></section>`;
+}
 function pageLesson(id){
   const l=L[id]; if(!l) return notFound();
   const c=C[l.course], ph=phaseOf(c.id), done=isDone(id), nb=lessonNeighbors(l);
@@ -2246,6 +2299,7 @@ function pageLesson(id){
         <div class="kw">${allKw.map(k=>`<div class="kw-row"><span class="k en" style="text-align:right">${esc(k)}</span><button class="copy" data-act="copy" data-v="${esc(k)}">نسخ</button><a href="${yt(k)}" target="_blank" rel="noopener">YouTube</a><a href="${pin(k)}" target="_blank" rel="noopener">Pinterest</a><a href="${be(k)}" target="_blank" rel="noopener">Behance</a></div>`).join("")}</div>
       </section>
 
+      ${l.course==="c0"?exploreBlock(id):""}
       <section class="block" id="ex"><h2>التمرين العملي <em class="en">EXERCISE</em></h2>
         <div class="card exercise">
           <span class="eyebrow" style="color:var(--ok)">${Math.round(l.mins*.8)} دقيقة تطبيق</span>
@@ -2395,12 +2449,12 @@ function pageProgress(){
 }
 
 function pagePlan(){
-  const cols={p1:"#2F80FF",p2:"#14B8A6",p3:"#A855F7",p4:"#06B6D4",p5:"#F43F5E",p6:"#F59E0B"};
-  const weeks={p1:8,p2:7,p3:5,p4:5,p5:5,p6:6};
+  const cols={p0:"#8B5CF6",p1:"#2F80FF",p2:"#14B8A6",p3:"#A855F7",p4:"#06B6D4",p5:"#F43F5E",p6:"#F59E0B"};
+  const weeks={p0:10,p1:8,p2:7,p3:5,p4:5,p5:5,p6:6};
   return `
-  <div class="ph"><div><div class="eyebrow">خطة المذاكرة · 36 أسبوع</div><h1 style="margin-top:6px">من الميد ليفل للسنيور ثم الآرت دايركتور</h1><p>19 موضوع طلبتهم اتجمعوا في 6 مراحل و 14 مسار. اللي شبه بعض بيتذاكر مع بعض، واللي محتاج أساس بييجي بعد الأساس. ساعتين في اليوم، 6 أيام في الأسبوع.</p></div><a class="btn btn-p" href="#today">ابدأ اليوم ${todayLesson().day}</a></div>
+  <div class="ph"><div><div class="eyebrow">خطة المذاكرة · 46 أسبوع</div><h1 style="margin-top:6px">من الميد ليفل للسنيور ثم الآرت دايركتور</h1><p>بتبدأ بمرحلة استكشاف تجرّب فيها كل مجال وتختار تخصصك. بعدها 19 موضوع في 6 مراحل و 14 مسار. اللي شبه بعض بيتذاكر مع بعض، واللي محتاج أساس بييجي بعد الأساس. ساعتين في اليوم، 6 أيام في الأسبوع.</p></div><a class="btn btn-p" href="#today">ابدأ اليوم ${todayLesson().day}</a></div>
 
-  <div class="card"><h2 style="font-size:18px;margin-bottom:14px">الخطة على 9 شهور</h2>
+  <div class="card"><h2 style="font-size:18px;margin-bottom:14px">الخطة على 11 شهر تقريبًا</h2>
     <div class="timebar">${PHASES.map(p=>`<div style="flex:${weeks[p.id]};background:${cols[p.id]}" title="${esc(p.name)}">${weeks[p.id]} أسابيع</div>`).join("")}</div>
     <div class="legend">${PHASES.map(p=>`<span><i style="background:${cols[p.id]}"></i>${esc(p.name.split("·")[1])}</span>`).join("")}</div>
   </div>
@@ -2579,6 +2633,7 @@ document.addEventListener("input",e=>{
   const a=e.target.closest("[data-act]"); if(!a) return; const act=a.dataset.act, v=a.dataset.v;
   if(act==="note"){ S.notes[v]=a.value; save(); }
   else if(act==="chnote"){ (S.ch[v]||(S.ch[v]={scores:{},notes:""})).notes=a.value; save(); }
+  else if(act==="rate"){ const R=S.rate||(S.rate={}); const r=R[v]||(R[v]={}); r[a.dataset.k]=+a.value; document.getElementById("rv-"+v+"-"+a.dataset.k).textContent=a.value>0?a.value:"—"; const t=document.getElementById("rt-"+v); if(t) t.textContent=xTotal(v); save(); }
   else if(act==="score"){ const st=S.ch[v]||(S.ch[v]={scores:{},notes:""}); st.scores[a.dataset.k]=+a.value; document.getElementById("sv-"+a.dataset.k).textContent=a.value; save(); }
   else if(act==="libq"){ libQ=a.value; const pos=a.selectionStart; render(); const i=document.getElementById("libq"); i.focus(); try{i.setSelectionRange(pos,pos)}catch(_){} }
   else if(act==="gq"){ searchQ=a.value; searchF="all"; document.getElementById("sres").innerHTML=searchResults(); }
