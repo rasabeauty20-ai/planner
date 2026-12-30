@@ -893,7 +893,12 @@
   var SKIP={titlepage:1,imprint:1,colophon:1,uncopyright:1,loi:1,halftitlepage:1,toc:1,endnotes:1};
   var KEEP={p:1,h1:1,h2:1,h3:1,h4:1,h5:1,h6:1,blockquote:1,em:1,i:1,b:1,strong:1,br:1,hr:1,figure:1,figcaption:1,ol:1,ul:1,li:1,table:1,thead:1,tbody:1,tr:1,td:1,th:1,sup:1,sub:1,small:1,cite:1,abbr:1,pre:1,code:1,dl:1,dt:1,dd:1};
   var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
-  var ORIGS=[],META={},have={},busy=false,dlDone=0,dlTotal=0,dlErr=0,cacheP=null;
+  var ORIGS=[],META={},have={},busy=false,dlDone=0,dlTotal=0,dlErr=0,cacheP=null,EXTRA={},riLeft=0,riTot=0;
+  function hs(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h.toString(36)}
+  function riKey(u){return "r/"+hs(u)+".jpg"}
+  function riAll(){var out=[],seen={};ORIGS.forEach(function(b){(b.full.chapters||[]).forEach(function(c){var re=/data-ri="([^"]+)"/g,m;while((m=re.exec(c.h))){var u=m[1].replace(/&amp;/g,"&");if(!seen[u]){seen[u]=1;out.push(u)}}})});for(var id in EXTRA)(EXTRA[id]||[]).forEach(function(e){if(!seen[e[2]]){seen[e[2]]=1;out.push(e[2])}});return out}
+  async function loadExtra(){var o=await cGet("ill.json");if(o)EXTRA=o;try{var r=await fetch("books/ill.json",{cache:"no-cache"});if(r.ok){var j=await r.json();await cPut("ill.json",JSON.stringify(j));EXTRA=j}}catch(e){}}
+  async function ensureRi(){var L=riAll();riTot=L.length;var miss=[];for(var i=0;i<L.length;i++)if(!(await cHas(riKey(L[i]))))miss.push(L[i]);riLeft=miss.length;if(window.__vpLibTick)window.__vpLibTick();for(i=0;i<miss.length;i++){if(!navigator.onLine)break;try{var bl=await convImg(miss[i]);await cPut(riKey(miss[i]),bl,"image/jpeg")}catch(e){}riLeft--;if(i%4===3&&window.__vpLibTick)window.__vpLibTick()}riLeft=0}
   function cache(){if(!cacheP)cacheP=caches.open(CN);return cacheP}
   async function cGet(k,type){try{var c=await cache(),r=await c.match(CK+k);if(!r)return null;return type==="blob"?await r.blob():await r.json()}catch(e){return null}}
   async function cPut(k,body,ct){var c=await cache();await c.put(CK+k,new Response(body,{headers:{"Content-Type":ct||"application/json"}}))}
@@ -954,6 +959,7 @@
     for(i=0;i<CAT.length;i++){b=CAT[i];if(have[b.id])continue;if(!navigator.onLine)break;try{bk=await getBook(b.id,true);b.n=bk.chapters.length;have[b.id]=b.imgs?"part":true}catch(e){have[b.id]=false}onTick()}
     var ord=CAT.filter(function(x){return x.imgs==="auto"}).concat(CAT.filter(function(x){return x.imgs==="lazy"}));
     for(i=0;i<ord.length;i++){b=ord[i];if(have[b.id]!=="part")continue;if(!navigator.onLine)break;try{bk=await getBook(b.id,false);if(bk&&await ensureImgs(b,bk))have[b.id]=true}catch(e){}onTick()}
+    try{await loadExtra();await ensureRi()}catch(e){}
   }finally{busy=false;onTick()}}
 
   function boot(){
@@ -995,7 +1001,7 @@
       if(!h)h='<div class="lbEmpty">'+T("مفيش كتاب بالاسم ده","No book found")+'</div>';
       $("lbBody").innerHTML=h;tick()}
     window.__vpLibRender=function(){if(sec.classList.contains("on"))render()};
-    function tick(){var el=$("lbSt");if(!el)return;var tot=CAT.length+ORIGS.length,full=ORIGS.length+CAT.filter(function(b){return have[b.id]===true}).length,txt=ORIGS.length+CAT.filter(function(b){return !!have[b.id]}).length;
+    window.__vpLibTick=function(){tick()};function tick(){var el=$("lbSt");if(!el)return;if(busy&&riLeft>0&&navigator.onLine){el.className="lbSt";el.innerHTML='<div>🖼️ '+T("بحفظ الصور التوضيحية للكتب عشان تتشاف من غير نت…","Saving book illustrations for offline reading…")+'</div><div class="bar"><i style="width:'+Math.round((riTot-riLeft)/Math.max(1,riTot)*100)+'%"></i></div><div class="mute sm">'+(riTot-riLeft)+" / "+riTot+" · "+T("سيب المخطط مفتوح شوية","keep the planner open a bit")+'</div>';return}var tot=CAT.length+ORIGS.length,full=ORIGS.length+CAT.filter(function(b){return have[b.id]===true}).length,txt=ORIGS.length+CAT.filter(function(b){return !!have[b.id]}).length;
       if(full>=tot){el.className="lbSt ok";el.innerHTML='<span>✅</span><span>'+T("كل الكتب ("+tot+") محفوظة على الجهاز وتتقري من غير نت.","All "+tot+" books are saved for offline reading.")+'</span>';return}
       el.className="lbSt";var on=navigator.onLine;
       el.innerHTML='<div>'+(on?"📥 "+(busy?(txt<tot?T("بحفظ الكتب على الجهاز عشان تتقري من غير نت…","Saving books for offline reading…"):T("الكتب اتحفظت، وبحفظ صور القصص المرسومة…","Books saved, now saving the story pictures…")):T("فيه كتب لسه ما اتحفظتش","Some books aren't saved yet")):"📴 "+T("النت مقفول. الكتب المحفوظة ("+txt+") تتقري عادي، واللي عليها ☁︎ محتاجة تفتح النت مرة.","Offline. Saved books ("+txt+") open normally; ☁︎ ones need internet once."))+'</div><div class="bar"><i style="width:'+Math.round((txt+full)/(2*tot)*100)+'%"></i></div><div class="mute sm">'+T("جاهز بالكامل: ","Fully ready: ")+full+" / "+tot+(on&&busy?" · "+T("سيب المخطط مفتوح شوية","keep the planner open a bit"):"")+'</div>'}
@@ -1018,7 +1024,7 @@
         "#vpRd .rs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}#vpRd .rc{max-width:700px;margin:0 auto;padding:22px 22px 40px;font-size:var(--rfs);line-height:1.75;word-wrap:break-word}"+
         "#vpRd .rc.en{font-family:Georgia,'Times New Roman',serif;direction:ltr;text-align:left;line-height:1.7}#vpRd .rc.ar{direction:rtl;text-align:right}"+
         "#vpRd .rc h1,#vpRd .rc h2,#vpRd .rc h3,#vpRd .rc h4{line-height:1.3;margin:1.2em 0 .5em;font-family:inherit}#vpRd .rc h2{font-size:1.4em}#vpRd .rc h3{font-size:1.15em}#vpRd .rc p{margin:0 0 .9em}"+
-        "#vpRd .rc img{display:block;max-width:100%;height:auto;margin:16px auto;border-radius:10px;background:#fff;min-height:40px}#vpRd .rc figure{margin:16px 0}#vpRd .rc figcaption{font-size:.85em;color:var(--rmute);text-align:center}"+
+        "#vpRd .rc img{display:block;max-width:100%;height:auto;margin:16px auto;border-radius:10px;background:#fff;min-height:40px}#vpRd .rc figure{margin:16px 0}#vpRd .rc figcaption{font-size:.85em;color:var(--rmute);text-align:center}#vpRd .rc figcaption small{display:block;font-size:.78em;opacity:.75;margin-top:3px;direction:ltr}#vpRd .rc figure img{margin-bottom:6px}"+
         "#vpRd .rc blockquote{margin:1em 0;padding:.2em 1em;border-inline-start:3px solid var(--racc);background:var(--rcard);border-radius:8px}#vpRd .rc .verse{margin:1em 1.2em;font-style:italic}"+
         "#vpRd .rc table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.88em;font-family:inherit}#vpRd .rc td,#vpRd .rc th{border:1px solid var(--rline);padding:7px 9px;text-align:start;vertical-align:top}#vpRd .rc th{background:var(--rcard)}"+
         "#vpRd .rc details{margin:4px 0 14px;padding:8px 12px;border-radius:10px;background:var(--rcard)}#vpRd .rc summary{cursor:pointer;font-weight:700;color:var(--racc)}"+
@@ -1053,17 +1059,19 @@
       if(m.imgs&&navigator.onLine&&!busy&&!(await cHas("ok/"+id))){ensureImgs(m,bk,function(a,b){RD.querySelector("#rdC").textContent=T("بحمّل الصور للقراءة من غير نت ","Saving pictures ")+a+"/"+b}).then(function(){if(cur&&cur.id===id){have[id]=true;RD.querySelector("#rdC").textContent=chTitle();fillImgs()}})}}
     function chTitle(){return cur.chapters.length>1?cur.chapters[ci].t:(cur.lang==="en"?(cur.author||""):"")}
     function show(i,f){stopSpk();urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[];ci=i;var ch=cur.chapters[i],B=RD.querySelector("#rdB");
-      B.className="rc "+(cur.lang==="en"?"en":"ar");B.innerHTML=(/^\s*<h[1-3]/.test(ch.h)?"":"<h2>"+esc(ch.t)+"</h2>")+ch.h;fillImgs();
+      B.className="rc "+(cur.lang==="en"?"en":"ar");B.innerHTML=(/^\s*<h[1-3]/.test(ch.h)?"":"<h2>"+esc(ch.t)+"</h2>")+ch.h;addExtra(ch);fillImgs();
       RD.querySelector("#rdC").textContent=chTitle();var n=cur.chapters.length,rtl=cur.lang!=="en";
       var pv=RD.querySelector('[data-r="prev"]'),nx=RD.querySelector('[data-r="next"]');pv.disabled=i===0;nx.disabled=i>=n-1;
       pv.textContent=rtl?"→ "+T("اللي قبله","Previous"):"← "+T("اللي قبله","Previous");nx.textContent=i>=n-1?T("خلص الكتاب 🎉","The end 🎉"):(rtl?T("اللي بعده","Next")+" ←":T("اللي بعده","Next")+" →");
       RD.querySelector(".rf").style.direction=rtl?"rtl":"ltr";RD.querySelector("#rdN").textContent=(i+1)+" / "+n;
       var sc=RD.querySelector("#rdS");sc.scrollTop=0;if(f){requestAnimationFrame(function(){setTimeout(function(){sc.scrollTop=f*(sc.scrollHeight-sc.clientHeight)},60)})}
       if(i>=n-1){var lib=st();lib.p[cur.id]={c:i,f:1,n:n,d:Date.now()};sv()}else savePos()}
+    function addExtra(ch){var L=EXTRA[cur.id];if(!L||!L.length)return;var nt=norm(ch.t),B2=RD.querySelector("#rdB");L.forEach(function(e){var hit=e[1]?norm(e[1])===nt:e[0]===ci;if(!hit&&e[1]&&e[0]===ci&&!cur.chapters.some(function(c){return norm(c.t)===norm(e[1])}))hit=true;if(!hit)return;var f=document.createElement("figure");f.innerHTML='<img data-ri="'+esc(e[2])+'" alt="'+esc(e[3]||"")+'"><figcaption>'+esc(e[3]||"")+'<small>📷 '+esc(e[4]||"Wikimedia Commons")+'</small></figcaption>';var ps=B2.querySelectorAll("p"),at=ps[Math.min(ps.length-1,Math.max(0,(e[5]||0)))];if(at)at.parentNode.insertBefore(f,at.nextSibling);else B2.appendChild(f)})}
     async function fillImgs(){if(!cur)return;var m=META[cur.id]||{},ims=RD.querySelectorAll("#rdB img[data-li]");
       for(var k=0;k<ims.length;k++){var im=ims[k];if(im.getAttribute("src"))continue;var fn=im.getAttribute("data-li"),bl=await cGet("i/"+cur.id+"/"+fn+".jpg","blob");
         if(!bl&&navigator.onLine&&m.repo){try{bl=await convImg(RAW+m.repo+"/master/src/epub/images/"+fn);await cPut("i/"+cur.id+"/"+fn+".jpg",bl,"image/jpeg")}catch(e){}}
-        if(bl){var u=URL.createObjectURL(bl);urls.push(u);im.src=u}else{im.alt=im.alt||"🖼";im.style.display="none"}}}
+        if(bl){var u=URL.createObjectURL(bl);urls.push(u);im.src=u}else{im.alt=im.alt||"🖼";im.style.display="none"}}
+      var rs=RD.querySelectorAll("#rdB img[data-ri]");for(k=0;k<rs.length;k++){var ri=rs[k];if(ri.getAttribute("src"))continue;var ru=ri.getAttribute("data-ri"),rb=await cGet(riKey(ru),"blob");if(!rb&&navigator.onLine){try{rb=await convImg(ru);await cPut(riKey(ru),rb,"image/jpeg")}catch(e){}}var fg=ri.closest("figure");if(rb){var u2=URL.createObjectURL(rb);urls.push(u2);ri.src=u2;if(fg)fg.style.display=""}else if(fg)fg.style.display="none"}}
     function toc(){var tl=RD.querySelector("#rdTl");tl.style.direction=cur.lang==="en"?"ltr":"rtl";tl.innerHTML=cur.chapters.map(function(c,i){return '<button data-ch="'+i+'" class="'+(i===ci?"on":"")+'"><i>'+(i+1)+'</i><span>'+esc(c.t)+'</span></button>'}).join("");RD.querySelector("#rdToc").classList.add("on");var on=tl.querySelector(".on");if(on)on.scrollIntoView({block:"center"})}
     function close(fromPop){stopSpk();if(cur)savePos();RD.hidden=true;RD.querySelector("#rdToc").classList.remove("on");cur=null;urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[];if(!fromPop&&history.state==="vpRd"){try{history.back()}catch(e){}}if(sec.classList.contains("on"))render()}
     /* الصوت */
@@ -1095,7 +1103,7 @@
       if(!e.target.closest("#rdB"))return;
       var w=wordAt(e.clientX,e.clientY);if(!w||w.length<2)return;var lang=langOf(w);if(lang!=="en-US"&&cur&&cur.lang!=="en")return;
       say(w,lang);var wt=RD.querySelector("#rdW");wt.textContent="🔊 "+w;wt.style.left=e.clientX+"px";wt.style.top=e.clientY+"px";wt.classList.add("on");clearTimeout(wt._t);wt._t=setTimeout(function(){wt.classList.remove("on")},1300)}
-    loadOrig();
+    loadOrig();loadExtra();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(boot,600)});else setTimeout(boot,600);
 })();
