@@ -6,6 +6,6 @@
 (function(){
   if(window.__vpLoader)return;window.__vpLoader=1;
   function add(src){var s=document.createElement("script");s.src=src;s.async=false;document.body.appendChild(s);}
-  function go(){var n=window.__vpN||Date.now();add("vp.js?v=1&n="+n);add("vp-extra.js?v=1&n="+n);}
+  function go(){var n=window.__vpN||Date.now();add("vp.js?v=1&n="+n);add("vp-extra.js?v=1&n="+n);add("planner-plus.js?v=1&n="+n);}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
 })();
