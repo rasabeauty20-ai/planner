@@ -1984,3 +1984,110 @@ var EW_OPP=[
     document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(check,2500)})}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
+
+/* الطقس في الرئيسية: درجة الحرارة وحالة الجو النهارده، ولما تدوس: الأسبوع كله (Open-Meteo، من غير مفتاح) */
+(function(){
+  if(window.__vpWx)return;window.__vpWx=1;
+  var LK="vp-wx-loc",DK="vp-wx-data",DEF={lat:30.0444,lon:31.2357,name:"القاهرة",def:1};
+  var en=function(){var h=document.getElementById("vpHost");return h&&h.getAttribute("lang")==="en"};
+  var T=function(a,b){return en()?b:a};
+  var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+  function codeInfo(c,day){
+    var M={0:[day?"☀️":"🌙","صافي","Clear"],1:[day?"🌤️":"🌙","صافي غالبًا","Mostly clear"],2:["⛅","غيوم متفرقة","Partly cloudy"],3:["☁️","غايم","Cloudy"],
+      45:["🌫️","شبورة","Fog"],48:["🌫️","شبورة","Fog"],51:["🌦️","رذاذ خفيف","Light drizzle"],53:["🌦️","رذاذ","Drizzle"],55:["🌧️","رذاذ تقيل","Heavy drizzle"],
+      56:["🌧️","رذاذ متجمد","Freezing drizzle"],57:["🌧️","رذاذ متجمد","Freezing drizzle"],61:["🌦️","مطر خفيف","Light rain"],63:["🌧️","مطر","Rain"],65:["🌧️","مطر غزير","Heavy rain"],
+      66:["🌧️","مطر متجمد","Freezing rain"],67:["🌧️","مطر متجمد","Freezing rain"],71:["🌨️","تلج خفيف","Light snow"],73:["🌨️","تلج","Snow"],75:["❄️","تلج كتير","Heavy snow"],77:["🌨️","حبيبات تلج","Snow grains"],
+      80:["🌦️","زخات مطر","Showers"],81:["🌧️","زخات مطر","Showers"],82:["⛈️","زخات قوية","Heavy showers"],85:["🌨️","زخات تلج","Snow showers"],86:["🌨️","زخات تلج","Snow showers"],
+      95:["⛈️","عاصفة رعدية","Thunderstorm"],96:["⛈️","عاصفة رعدية وبَرَد","Storm with hail"],99:["⛈️","عاصفة رعدية وبَرَد","Storm with hail"]};
+    var x=M[c]||["🌡️","—","—"];return{e:x[0],t:en()?x[2]:x[1]}}
+  function loc(){try{return JSON.parse(localStorage.getItem(LK)||"null")||DEF}catch(e){return DEF}}
+  function data(){try{return JSON.parse(localStorage.getItem(DK)||"null")}catch(e){return null}}
+  function askLoc(cb){if(!navigator.geolocation)return cb&&cb();navigator.geolocation.getCurrentPosition(function(p){var L={lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3),name:""};
+      fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+L.lat+"&longitude="+L.lon+"&localityLanguage=ar").then(function(r){return r.json()}).then(function(j){L.name=j.city||j.locality||j.principalSubdivision||"";}).catch(function(){}).then(function(){try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}cb&&cb(true)})},
+    function(){cb&&cb()},{timeout:12000,maximumAge:6*3600e3})}
+  function load(force,cb){var d=data(),L=loc();if(!force&&d&&Date.now()-d.at<30*60e3&&d.lat===L.lat&&d.lon===L.lon){cb&&cb();return}
+    if(!navigator.onLine){cb&&cb();return}
+    fetch("https://api.open-meteo.com/v1/forecast?latitude="+L.lat+"&longitude="+L.lon+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7")
+      .then(function(r){return r.json()}).then(function(j){if(!j||!j.current||!j.daily)return;j.at=Date.now();j.lat=L.lat;j.lon=L.lon;try{localStorage.setItem(DK,JSON.stringify(j))}catch(e){}}).catch(function(){}).then(function(){cb&&cb()})}
+  var R=null,btn=null,sheet=null;
+  var css="#wxB{display:flex;align-items:center;gap:8px;width:auto;max-width:min(270px,56vw);margin:0 0 2px;padding:8px 12px;border:0;border-radius:16px;background:var(--glass,rgba(255,255,255,.7));color:var(--ink);font:inherit;cursor:pointer;box-shadow:var(--shadow);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:start}"+
+    "#wxB .e{font-size:24px;line-height:1}#wxB .t{font-size:22px;font-weight:700;letter-spacing:-.5px}#wxB .d{flex:1;min-width:0;font-size:12.5px;line-height:1.35}#wxB .d b{display:block;font-size:13px}#wxB .d span{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}#wxB .ar{color:var(--mute);font-size:12px}"+
+    "#wxS{position:fixed;inset:0;z-index:2000;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35);animation:wxF .25s}#wxS[hidden]{display:none}@keyframes wxF{from{opacity:0}}"+
+    "#wxS .bx{width:min(560px,100%);max-height:88vh;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 22px);animation:wxU .3s cubic-bezier(.2,.9,.3,1)}@keyframes wxU{from{transform:translateY(40px)}}"+
+    "@media (min-width:700px){#wxS{align-items:center}#wxS .bx{border-radius:24px}}"+
+    "#wxS .top{display:flex;align-items:center;gap:12px}#wxS .top .e{font-size:46px}#wxS .top .t{font-size:40px;font-weight:700}#wxS .top .c{flex:1}#wxS .top .c b{display:block;font-size:16px}#wxS .top .c span{font-size:12.5px;color:var(--mute)}"+
+    "#wxS .x{width:38px;height:38px;border-radius:99px;border:0;background:var(--card2);color:var(--ink);font-size:16px;cursor:pointer}"+
+    "#wxS .mt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}#wxS .mt div{background:var(--card2);border-radius:14px;padding:8px;text-align:center;font-size:11.5px;color:var(--mute)}#wxS .mt b{display:block;font-size:15px;color:var(--ink)}"+
+    "#wxS .dy{display:flex;align-items:center;gap:10px;padding:11px 4px;border-top:1px solid var(--line)}#wxS .dy .n{width:74px;font-weight:700;font-size:14px}#wxS .dy .n small{display:block;font-weight:400;color:var(--mute);font-size:11px}#wxS .dy .e{font-size:24px;width:30px;text-align:center}#wxS .dy .c{flex:1;font-size:13px;color:var(--mute)}#wxS .dy .r{font-size:11.5px;color:#4a86c5;width:42px;text-align:center}#wxS .dy .tt{font-size:14px;white-space:nowrap}#wxS .dy .tt b{font-size:15px}#wxS .dy .tt span{color:var(--mute)}"+
+    "#wxS .ft{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}#wxS .ft button{border:0;border-radius:99px;padding:9px 14px;background:var(--card2);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}#wxS .nt{font-size:11.5px;color:var(--mute);margin-top:10px}";
+  var DN=["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"],DNE=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  function dayName(s,i){if(i===0)return T("النهارده","Today");if(i===1)return T("بكرة","Tomorrow");var d=new Date(s+"T12:00");return en()?DNE[d.getDay()]:DN[d.getDay()]}
+  function hm(s){return s?s.slice(11,16):""}
+  function paint(){if(!btn)return;var d=data(),L=loc();
+    if(!d){btn.innerHTML='<span class="e">🌡️</span><span class="d"><b>'+T("الطقس","Weather")+'</b><span>'+T(navigator.onLine?"بيحمّل…":"محتاج نت أول مرة","Loading…")+'</span></span>';return}
+    var c=d.current,k=codeInfo(c.weather_code,c.is_day),mx=Math.round(d.daily.temperature_2m_max[0]),mn=Math.round(d.daily.temperature_2m_min[0]);
+    btn.innerHTML='<span class="e">'+k.e+'</span><span class="t">'+Math.round(c.temperature_2m)+'°</span><span class="d"><b>'+esc(k.t)+'</b><span>'+esc(L.name||T("موقعك","Your area"))+' · '+T("العظمى ","H ")+mx+'° '+T("الصغرى ","L ")+mn+'°</span></span><span class="ar">'+T("الأسبوع ‹","Week ›")+'</span>'}
+  function openWeek(){var d=data(),L=loc();if(!sheet){sheet=document.createElement("div");sheet.id="wxS";sheet.hidden=true;R.appendChild(sheet);
+      sheet.addEventListener("click",function(e){if(e.target===sheet||e.target.closest("[data-wxx]")){sheet.hidden=true;return}
+        if(e.target.closest("[data-wxloc]")){e.target.textContent=T("بيحدد مكانك…","Locating…");askLoc(function(){load(true,function(){paint();openWeek()})})}
+        if(e.target.closest("[data-wxre]")){load(true,function(){paint();openWeek()})}})}
+    if(!d){sheet.innerHTML='<div class="bx"><p>'+T("لسه ما فيش بيانات طقس. اتأكد إن النت شغال.","No weather data yet.")+'</p><div class="ft"><button data-wxre>'+T("حاول تاني","Retry")+'</button><button data-wxx>'+T("قفل","Close")+'</button></div></div>';sheet.hidden=false;return}
+    var c=d.current,k=codeInfo(c.weather_code,c.is_day),D=d.daily,rows="";
+    for(var i=0;i<D.time.length;i++){var q=codeInfo(D.weather_code[i],1),pp=D.precipitation_probability_max?D.precipitation_probability_max[i]:null;
+      rows+='<div class="dy"><span class="n">'+dayName(D.time[i],i)+'<small>'+(+D.time[i].slice(8))+'/'+(+D.time[i].slice(5,7))+'</small></span><span class="e">'+q.e+'</span><span class="c">'+esc(q.t)+'</span><span class="r">'+(pp!=null&&pp>=10?"💧"+pp+"%":"")+'</span><span class="tt"><b>'+Math.round(D.temperature_2m_max[i])+'°</b> <span>'+Math.round(D.temperature_2m_min[i])+'°</span></span></div>'}
+    var ago=Math.round((Date.now()-d.at)/60000);
+    sheet.innerHTML='<div class="bx"><div class="top"><span class="e">'+k.e+'</span><span class="t">'+Math.round(c.temperature_2m)+'°</span><span class="c"><b>'+esc(k.t)+'</b><span>'+esc(L.name||T("موقعك","Your area"))+'</span></span><button class="x" data-wxx aria-label="'+T("قفل","Close")+'">✕</button></div>'+
+      '<div class="mt"><div>'+T("بتحس بيها","Feels")+'<b>'+Math.round(c.apparent_temperature)+'°</b></div><div>'+T("الرطوبة","Humidity")+'<b>'+Math.round(c.relative_humidity_2m)+'%</b></div><div>'+T("الرياح","Wind")+'<b>'+Math.round(c.wind_speed_10m)+'</b>'+T("كم/س","km/h")+'</div><div>'+T("الشروق/الغروب","Sun")+'<b style="font-size:12.5px">'+hm(D.sunrise[0])+' / '+hm(D.sunset[0])+'</b></div></div>'+
+      '<h3 style="margin:6px 0 2px;font-size:15px">'+T("الطقس طول الأسبوع","This week")+'</h3>'+rows+
+      '<div class="ft"><button data-wxloc>📍 '+T(L.def?"استخدم مكاني الحالي":"حدّث مكاني","Use my location")+'</button><button data-wxre>↻ '+T("تحديث","Refresh")+'</button></div>'+
+      '<div class="nt">'+T("آخر تحديث من ","Updated ")+(ago<1?T("دقيقة","1 min"):ago+T(" دقيقة"," min"))+(navigator.onLine?"":T(" · إنت أوفلاين"," · offline"))+' · Open-Meteo</div></div>';
+    sheet.hidden=false}
+  function place(){var host=document.getElementById("vpHost");if(!host||!host.shadowRoot)return false;R=host.shadowRoot;var stats=R.querySelector("#p-home .stats");if(!stats)return false;
+    if(!R.getElementById("wxCss")){var s=document.createElement("style");s.id="wxCss";s.textContent=css;R.appendChild(s)}
+    btn=R.getElementById("wxB");if(!btn){btn=document.createElement("button");btn.id="wxB";btn.type="button";btn.setAttribute("aria-label",T("الطقس","Weather"));btn.addEventListener("click",openWeek);stats.insertBefore(btn,stats.firstChild)}
+    paint();return true}
+  function boot(){if(!place())return setTimeout(boot,500);
+    var L=loc();if(L.def&&!localStorage.getItem("vp-wx-asked")){try{localStorage.setItem("vp-wx-asked","1")}catch(e){}askLoc(function(ok){load(true,paint)})}else load(false,paint);
+    setInterval(function(){if(!R||!R.getElementById("wxB"))place();load(false,paint)},10*60e3);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden){if(!R.getElementById("wxB"))place();load(false,paint)}});
+    new MutationObserver(function(){if(R&&!R.getElementById("wxB"))place()}).observe(R,{childList:true,subtree:true})}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+
+/* شكل صفحة الكتاب من جوه: ورق كتاب حقيقي (لون الورق، ملمسه، حواف الصفحات، وظل الكعب، وخط كتب) */
+(function(){
+  if(window.__vpPaper)return;window.__vpPaper=1;
+  var noise="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+  var fib="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='turbulence' baseFrequency='.012 .35' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .22 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E\")";
+  var css=
+    "#vpRd{--rbg:#d8ccb1 !important;--rink:#2f2519 !important;--rmute:#7b6a52 !important;--racc:#8a5a2b !important;--rline:rgba(90,65,35,.2) !important;--rcard:#ece1c6 !important;"+
+      "background:#d8ccb1 radial-gradient(ellipse at 50% 30%,#e2d7bd,#cbbd9e) !important}"+
+    "#vpRd .rh{background:linear-gradient(#e6dbc2,#dccfb2) !important;border-bottom:1px solid rgba(90,65,35,.25) !important;box-shadow:0 2px 8px -4px rgba(60,40,15,.35)}"+
+    "#vpRd .rs{padding:14px 8px 0}"+
+    "#vpRd .rc{position:relative;background-color:#f5eedb !important;background-image:"+noise+","+fib+",linear-gradient(90deg,rgba(120,90,45,.13),rgba(120,90,45,0) 5%,rgba(0,0,0,0) 95%,rgba(120,90,45,.08)) !important;"+
+      "border-radius:3px 6px 6px 3px;max-width:680px !important;padding:34px 30px 46px !important;color:#2f2519;"+
+      "box-shadow:0 1px 0 #fff8e6 inset,0 0 0 1px rgba(110,80,40,.12),3px 3px 0 -1px #efe6cf,3px 3px 0 0 rgba(110,80,40,.18),6px 6px 0 -1px #ebe1c8,6px 6px 0 0 rgba(110,80,40,.16),9px 9px 0 -1px #e7dcc2,9px 9px 0 0 rgba(110,80,40,.14),14px 16px 28px -10px rgba(50,32,10,.45) !important}"+
+    "#vpRd .rc.ar{font-family:'Amiri','Noto Naskh Arabic','Traditional Arabic','Times New Roman',serif !important;font-size:calc(var(--rfs) * 1.08) !important;line-height:1.95 !important;"+
+      "background-image:"+noise+","+fib+",linear-gradient(270deg,rgba(120,90,45,.16),rgba(120,90,45,0) 6%,rgba(0,0,0,0) 94%,rgba(120,90,45,.08)) !important}"+
+    "#vpRd .rc.en{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif !important;line-height:1.72 !important;text-align:justify;hyphens:auto}"+
+    "#vpRd .rc.ar p{text-align:justify}"+
+    "#vpRd .rc h1,#vpRd .rc h2,#vpRd .rc h3{color:#3a2a17;text-align:center;font-weight:700;letter-spacing:.2px}#vpRd .rc h2:after{content:'❦';display:block;font-size:.7em;color:#9a7a4a;margin-top:.35em;font-weight:400}"+
+    "#vpRd .rc > h2:first-child,#vpRd .rc > h1:first-child{margin-top:.2em}"+
+    "#vpRd .rc.en p+p{text-indent:1.4em;margin-top:-.5em}"+
+    "#vpRd .rc strong,#vpRd .rc b{color:#24190c}"+
+    "#vpRd .rc blockquote{background:rgba(140,105,55,.08) !important;border-inline-start-color:#9a7a4a !important}"+
+    "#vpRd .rc .ar,#vpRd .rc details,#vpRd .rc pre{background:rgba(140,105,55,.09) !important;border:1px solid rgba(110,80,40,.14)}"+
+    "#vpRd .rc .smry{font-size:.85em;color:#6e5c43;border:1px dashed rgba(110,80,40,.35);border-radius:8px;padding:8px 12px;background:rgba(140,105,55,.06)}"+
+    "#vpRd .rc img{background:#efe6cf !important;mix-blend-mode:multiply;border-radius:2px !important;box-shadow:0 0 0 1px rgba(110,80,40,.12)}"+
+    "#vpRd .rc ul{padding-inline-start:1.3em}#vpRd .rc li{margin:.25em 0}#vpRd .rc li::marker{color:#9a7a4a}"+
+    "#vpRd .rc table td,#vpRd .rc table th{border-color:rgba(110,80,40,.25) !important}#vpRd .rc th{background:rgba(140,105,55,.12) !important}"+
+    "#vpRd .rc ::selection{background:rgba(196,150,70,.35)}"+
+    "#vpRd .rf{padding-top:16px}"+
+    "html[data-theme=dark] #vpRd{background:#2a241b radial-gradient(ellipse at 50% 30%,#3a3125,#211c15) !important}"+
+    "html[data-theme=dark] #vpRd .rh{background:linear-gradient(#3a3125,#30291f) !important;color:#efe4cb}"+
+    "html[data-theme=dark] #vpRd .rc{background-color:#e9dfc6 !important;filter:brightness(.9)}"+
+    "@media (max-width:600px){#vpRd .rs{padding:10px 4px 0}#vpRd .rc{padding:26px 20px 40px !important;margin:0 8px 0 4px !important}}";
+  function add(){if(document.getElementById("vpPaperCss"))return;var s=document.createElement("style");s.id="vpPaperCss";s.textContent=css;document.head.appendChild(s);
+    if(!document.querySelector("link[href*='family=Amiri']")){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&display=swap";document.head.appendChild(l)}}
+  if(document.head)add();else document.addEventListener("DOMContentLoaded",add);
+})();
