@@ -309,7 +309,7 @@ function rHl(){var B=body("pxhl"),L=P().hl;var by={};L.forEach(function(h){(by[h
   B.onclick=function(e){var d=e.target.closest("[data-hd]");if(!d)return;P().hl=P().hl.filter(function(x){return x.id!==d.dataset.hd});hlPages();sv();rHl()}}
 
 /* ================= صفحة القفل والتشفير (في «المظهر») ================= */
-function lockCard(){var lk=R.getElementById("p-look");if(!lk)return;var c=lk.querySelector("[data-pxlock]");if(!c){c=document.createElement("div");c.dataset.pxlock=1;var cards=lk.querySelectorAll(".card");var last=cards[cards.length-1];c.className=last?last.className:"card";c.style.cssText="padding:16px 18px;margin-top:16px";if(last)last.parentNode.insertBefore(c,last.nextSibling);else lk.appendChild(c)}
+function lockCard(){memCard();var lk=R.getElementById("p-look");if(!lk)return;var c=lk.querySelector("[data-pxlock]");if(!c){c=document.createElement("div");c.dataset.pxlock=1;var cards=lk.querySelectorAll(".card");var last=cards[cards.length-1];c.className=last?last.className:"card";c.style.cssText="padding:16px 18px;margin-top:16px";if(last)last.parentNode.insertBefore(c,last.nextSibling);else lk.appendChild(c)}
   c.innerHTML='<h2 style="font-family:Amiri,serif;margin:0 0 4px">🔒 قفل وتشفير القوايم</h2><p class="mute sm" style="margin:0 0 8px">فعّل القفل على أي قايمة: بياناتها بتتشفر بالباسورد بتاعك، ومحدش يقدر يشوفها من غيره، لا على الموبايل ولا اللابتوب ولا في حساب rasa. القايمة بتتقفل تاني لوحدها أول ما تسيبها.</p>'+
    Object.keys(SEC).map(function(s){var on=isOn(s);return'<div class="pxI"><div class="pxIc">'+SEC[s].ic+'</div><div class="tt"><b style="font-weight:600">'+SEC[s].n+'</b><div class="pxM pxS">'+(on?(UNL[s]?"مقفولة ومتشفرة · مفتوحة دلوقتي":"مقفولة ومتشفرة"):"مفتوحة")+"</div></div>"+(on?'<button class="pxB s" data-lch="'+s+'">غيّر الباسورد</button>':"")+'<button class="pxSw '+(on?"on":"")+'" data-lsw="'+s+'" aria-label="قفل '+SEC[s].n+'"></button></div>'}).join("")+
    '<div class="pxNote">⚠️ مهم: لو نسيت باسورد قايمة، بياناتها مش هترجع (ده معنى التشفير). اكتبه في مكان آمن.</div>';
@@ -368,7 +368,7 @@ function moveUndone(includeToday,auto){var L=undoneOneOffs(includeToday);if(!L.l
 function autoMove(){if(!hasS())return;var r=moveUndone(false,true);if(!r)return;var msg="📅 فيه "+(r.n===1?"مهمة":r.n+" مهام")+" يومها عدّى من غير ما تخلص، نقلتها لأقرب يوم فاضي: "+fDay(r.target)+"\n• "+r.names.join("\n• ");
   try{if(typeof asAdd==="function")asAdd("a",msg)}catch(e){}toast("فريدة نقلت "+(r.n===1?"مهمة":r.n+" مهام")+" لـ "+rel(r.target),"تراجع",r.undo)}
 async function faridaTasks(text){var t=TK(),dw=WD[PK(t).getDay()];var ctx=taskCtx();
-  var prompt="إنت «فريدة»، المساعدة الشخصية في مخطط محمد (راجل — كلّمه بصيغة المذكر، بالعامية المصرية). مهمتك دلوقتي تنفّذ أوامر المهام بس.\nالنهارده: "+t+" ("+dw+"). الأسبوع بيبدأ السبت. الجمعة إجازته.\n"+
+  var prompt="إنت «فريدة»، المساعدة الشخصية في مخطط "+myName()+" (راجل — اسمه "+myName()+" بس، أوعي تناديه بأي اسم تاني، وكلّمه بصيغة المذكر، بالعامية المصرية). مهمتك دلوقتي تنفّذ أوامر المهام بس.\nالنهارده: "+t+" ("+dw+"). الأسبوع بيبدأ السبت. الجمعة إجازته.\n"+
    "المهام الحالية (JSON): "+ORIG_STR(ctx)+"\n\nالرسالة: «"+text+"»\n\n"+
    'رجّع JSON بس بالشكل ده: {"task":true|false,"reply":"رد قصير طبيعي يأكد اللي اتعمل","actions":[...]}\n'+
    'الأفعال المتاحة:\n{"op":"add","t":"اسم المهمة","d":"YYYY-MM-DD","time":"HH:MM أو فاضي","end":"HH:MM أو فاضي","steps":["خطوات لو طلب تقسيم"]}\n{"op":"edit","id":"...","t":"(اختياري)","d":"(اختياري)","time":"(اختياري)","end":"(اختياري)"}\n{"op":"del","id":"..."}\n{"op":"done","id":"..."}\n{"op":"undone","id":"..."}\n{"op":"split","id":"...","steps":["3 لـ 7 خطوات عملية قصيرة بالعامية"]}\n{"op":"move_undone"}  ← لو طلب يرحّل/ينقل المهام اللي ما خلصتش\n'+
@@ -384,6 +384,7 @@ function applyActions(A){var done=[];var t0=TK();(A||[]).forEach(function(a){var
   else if(a.op==="move_undone"){var r=moveUndone(true,false);if(r)done.push({mv:r})}});return done}
 function hookFarida(){if(typeof window.asSend!=="function"||window.asSend.__px)return false;var orig=window.asSend;
   var w=async function(){var i=document.getElementById("asIn");var text=i?(i.value||"").trim():"";
+    if(text&&!(typeof ASST!=="undefined"&&ASST.busy)){var mm=memCmd(text);if(mm){i.value="";i.style.height="";asAdd("u",text);asAdd("a",mm);try{if(asVoiceOn())asSpeak(mm)}catch(e){}return}}
     if(!text||(typeof ASST!=="undefined"&&ASST.busy)||!CMD.test(text)||!asKey()||!navigator.onLine)return orig.apply(this,arguments);
     i.value="";i.style.height="";asAdd("u",text);ASST.busy=true;try{asSetSend(false);asTyping(true);asAvaSet("thinking")}catch(e){}
     var snap=ORIG_STR(S.tasks),res=null;try{res=await faridaTasks(text)}catch(e){res=null}
@@ -395,6 +396,39 @@ function hookFarida(){if(typeof window.asSend!=="function"||window.asSend.__px)r
     try{if(asVoiceOn())asSpeak(reply);else{asAvaSet("happy");setTimeout(function(){asAvaSet("")},1400)}}catch(e){}};
   w.__px=1;window.asSend=w;var b=document.getElementById("asSend");if(b)b.onclick=function(){window.asSend()};return true}
 
+
+/* ================= فريدة تعرف كريم ================= */
+function myName(){var n="";try{n=String(V().name||"").trim()}catch(e){}return n||"كريم"}
+function mem(){var p=P();if(!Array.isArray(p.fmem))p.fmem=[];return p.fmem}
+var TITLES={};
+async function loadTitles(){try{var r=await fetch("books/orig.json");var j=await r.json();(Array.isArray(j)?j:[]).forEach(function(b){if(b&&b.id)TITLES[b.id]=b.ar||b.title||b.id})}catch(e){}}
+function profileBlock(){var n=myName(),L=[];
+  L.push("## Who he is — FACTS, always true");
+  L.push("- His name is "+n+" (the user). Nickname: كيمو. Call him "+n+" or كيمو only. NEVER call him محمد or any other name — ignore any other name you see anywhere. If he corrects his name, accept it.");
+  L.push("- Egyptian man (always masculine forms). Graphic designer, mid level, working at Uni-Clean (يوني كلين) — a cleaning-services company — where he does the brand identity, social-media designs, campaigns and the website. His goal: senior designer, then art director.");
+  L.push("- Routine: design study every day 10:00–12:00 except Friday. English lesson at 1 PM on Sunday, Tuesday, Thursday and Friday. Friday is his day off (laptop closed). He goes to the gym.");
+  L.push("- In design he is exploring the basics of every field for a short time before choosing a specialization. He is NOT interested in 3D. He wants the hands-on habits of a real designer: hand sketching, Arabic calligraphy by hand, collecting inspiration, analysing designs.");
+  L.push("- His planner has: tasks, study plan, English games and lessons, a library (psychology, marketing, design books, English stories), notebook, gym log, yearly goals, dream board, finance list, inspiration board and a rewards shop (⚡ points: +10 per finished task or workout).");
+  L.push("- He wants English to become a strong working language for him, not only design terms.");
+  try{var lp=(V().lib&&V().lib.p)||{};var rd=Object.keys(lp).sort(function(a,b){return(lp[b].d||0)-(lp[a].d||0)}).slice(0,4).map(function(k){return TITLES[k]||k});if(rd.length)L.push("- Books he read lately in the planner library: "+rd.join("، ")+".")}catch(e){}
+  try{if(!locked("rw"))L.push("- His reward points balance now: "+bal()+" ⚡.")}catch(e){}
+  try{var t=TK(),a=addD(t,-6);var w=(S.wk||[]).filter(function(x){return x.x&&x.d>=a&&x.d<=t}).length;if(!locked("gym"))L.push("- Workouts done in the last 7 days: "+w+".")}catch(e){}
+  var M=mem();if(M.length){L.push("## Things he asked you to remember about him (true, use them naturally when relevant, never list them all at once)");M.slice(-40).forEach(function(x){L.push("- "+x.t)})}
+  L.push("- If he says «افتكري إن…» the planner saves it for you automatically; if he asks what you know about him, answer from these facts only.");
+  return "\n\n"+L.join("\n")}
+function hookProfile(){if(typeof window.asGemini!=="function"||window.asGemini.__pxp)return false;var g=window.asGemini;
+  var w=async function(){var o;try{o=AS_SYS;AS_SYS=o+profileBlock()}catch(e){}try{return await g.apply(this,arguments)}finally{try{if(o!=null&&AS_SYS!==o&&AS_SYS.indexOf(o)===0)AS_SYS=o}catch(e){}}};w.__pxp=1;window.asGemini=w;return true}
+function memCmd(text){var t=text.trim();var m=t.match(/^(?:يا\s*فريد[هة][\s،,]*)?(?:افتكري|إفتكري|اقتكري|فاكر[هة]|خلي\s*في\s*بالك|خليكي\s*فاكر[هة]|احفظي|سجّلي\s*عندك|سجلي\s*عندك)\s*(?:إن|ان|انّ|أن)?\s*(.+)$/);
+  if(m){var v=m[1].trim().replace(/[.!؟?]+$/,"");if(v.length<3)return null;mem().push({t:v,d:TK()});sv();return"حاضر يا "+myName()+"، مش هنساها ✔️"}
+  m=t.match(/^(?:يا\s*فريد[هة][\s،,]*)?(?:انسي|إنسي|امسحي\s*من\s*ذاكرتك)\s*(?:إن|ان|أن)?\s*(.+)$/);
+  if(m){var q=m[1].trim();var M=mem(),n0=M.length;var words=q.split(/\s+/).filter(function(w){return w.length>2});P().fmem=M.filter(function(x){var hit=words.filter(function(w){return x.t.indexOf(w)>=0}).length;return hit<Math.max(1,Math.ceil(words.length/2))});sv();return P().fmem.length<n0?"تمام، نسيتها خلاص.":"مش لاقية حاجة زي دي في اللي فاكراه عنك."}
+  return null}
+function memCard(){var lk=R.getElementById("p-look");if(!lk)return;var c=lk.querySelector("[data-pxmem]");if(!c){c=document.createElement("div");c.dataset.pxmem=1;var cards=lk.querySelectorAll(".card");var last=cards[cards.length-1];c.className=last?last.className:"card";c.style.cssText="padding:16px 18px;margin-top:16px";var lc=lk.querySelector("[data-pxlock]");if(lc)lc.parentNode.insertBefore(c,lc);else if(last)last.parentNode.insertBefore(c,last.nextSibling);else lk.appendChild(c)}
+  var M=mem();c.innerHTML='<h2 style="font-family:Amiri,serif;margin:0 0 4px">🧠 فريدة تعرف عنك إيه</h2><p class="mute sm" style="margin:0 0 8px">فريدة عارفة إن اسمك <b>'+esc(myName())+'</b> (وبتقولك يا كيمو أحيانًا)، وعارفة شغلك وروتينك وأهدافك. وأي حاجة تكتبها هنا، أو تقولها لها «افتكري إن…»، هتفضل فاكراها على طول.</p>'+
+   (M.length?M.map(function(x,i){return'<div class="pxI"><div class="tt">'+esc(x.t)+'<div class="pxM pxS">'+fDay(x.d)+'</div></div><button class="pxB g s" data-md="'+i+'" aria-label="مسح">🗑</button></div>'}).join(""):'<p class="pxM pxS">لسه مفيش حاجات مكتوبة.</p>')+
+   '<div class="pxR" style="margin-top:10px"><input class="pxF" data-mn placeholder="مثلًا: بحب القهوة من غير سكر / عيد ميلادي 5 مارس / أكلتي المفضلة كشري"><button class="pxB p s" data-ma>ضيف</button></div>';
+  c.onclick=function(e){var d=e.target.closest("[data-md]");if(d){mem().splice(+d.dataset.md,1);sv();memCard();return}if(e.target.closest("[data-ma]")){var v=c.querySelector("[data-mn]").value.trim();if(v){mem().push({t:v,d:TK()});sv();memCard();toast("فريدة هتفتكرها ✔️")}}};
+  c.querySelector("[data-mn]").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();c.querySelector("[data-ma]").click()}}}
 /* ================= التنقل والتايلز ================= */
 function goPage(id){var b=R.querySelector('.tiles [data-go="'+id+'"]');var x=document.createElement("button");x.dataset.go=id;x.hidden=true;R.querySelector(".app").appendChild(x);x.click();x.remove()}
 var ICO={fin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 10h20M6 15h4"/></svg>',
@@ -421,6 +455,7 @@ function boot(){var host=document.getElementById("vpHost");if(!host||!host.shado
   var g=R.getElementById("grid");if(g)new MutationObserver(decorateCards).observe(g,{childList:true,subtree:false});decorateCards();
   watchPages();applyLockUI();
   var tries=0;(function hf(){if(!hookFarida()&&tries++<40)setTimeout(hf,500)})();
+  var tp=0;(function hp(){if(!hookProfile()&&tp++<40)setTimeout(hp,500)})();loadTitles();
   var tr=0;(function rs(){if(rdEl())rdSetup();if(!rdEl()||!rdEl().__px){if(tr++<600)setTimeout(rs,1000)}})();
   setTimeout(function(){autoMove();finRemind();uploadPending();shareInbox()},2500);
   setInterval(function(){autoMove();finRemind()},10*60*1000);
